@@ -88,7 +88,7 @@ function linkedCard(s,word){
   if(s.customPlace)return cards.find(c=>c.place===s.customPlace&&tidy(c.word)===tidy(word));
   const source=readings.find(r=>r.words.some(t=>tidy(t[0])===tidy(word)))?.place;
   return cards.find(c=>c.place===source&&tidy(c.word)===tidy(word))||
-    cards.find(c=>!c.customGame&&tidy(c.word)===tidy(word));
+    cards.find(c=>cardGameId(c)==='re7'&&tidy(c.word)===tidy(word));
 }
 function findPractice(card){
   for(const g of games())for(const s of g.scenes){
@@ -168,10 +168,14 @@ $('moreScenes').onclick=()=>{moreOpen=!moreOpen;renderShelf()};
 const re7Index=works.find(g=>g.id==='re7').script;
 function chaptersFor(work){
   if(work.id!=='re7'||!groups.length)return work.chapters;
-  return groups.map(([label,subtitle,slug,items])=>({
-    label,subtitle,url:re7Index+slug+'/',source:'英文稿',personal:true,
-    rows:items.map(([title,word,note,aliases,ipa])=>[title,word,note,ipa,aliases])
-  }));
+  // Backups may have only a subset of chapters, or a different order.
+  return work.chapters.map(ch=>{
+    const saved=groups.find(g=>re7Index+g[2]+'/'===ch.url);
+    if(!saved)return ch;
+    const [label,subtitle,,items]=saved;
+    return {...ch,label,subtitle,personal:true,
+      rows:items.map(([title,word,note,aliases,ipa])=>[title,word,note,ipa,aliases])};
+  });
 }
 function archiveURL(work,index=''){
   return '#resources/'+work.id+(index===''?'':'/'+index);
@@ -206,7 +210,7 @@ function refreshLinks(){
   if(full)$('all').href=full;
   if(files)$('filesLink').href=files;
   $('scriptNote').hidden=!excerpt;
-  $('scriptNote').textContent=excerpt?'第 4、6 章可查官方访谈中的对白节选，其余章节提供英文攻略。点视频可核对实际台词。':'';
+  $('scriptNote').textContent=excerpt?'记词时匹配游戏英文字幕，章节按场景推定。第 4、6 章另有官方访谈节选，其余章节提供攻略和实机视频。':'';
   $('archiveLink').href=archiveURL(currentGame,$('chapter').value);
 }
 function renderSeries(game,scene,browsing,index){
@@ -236,9 +240,17 @@ function chapterTitle(ch){
   return ch.place?ch.label+' · '+ch.place:ch.label;
 }
 function syncPlace(){
-  if($('home').hidden||$('editor').open||$('word').value||$('note').value)return;
-  const place=chapterPlace(currentGame,selectedChapter());
-  addPlaces([place]);$('place').value=place;
+  if($('home').hidden||$('editor').open)return;
+  switchEntry(currentGame,$('chapter').value);
+}
+function still(game,i,cls='chapterShot'){
+  const image=create('img',undefined,cls);
+  image.loading='lazy';image.decoding='async';
+  const source=game.chapters[i];
+  image.src='./assets/chapters/'+game.id+'/'+i+'.jpg';
+  image.alt=chapterTitle(source)+' · 实机画面';
+  image.width=160;image.height=90;
+  return image;
 }
 function renderScenes(){
   if($('home').hidden)return;
@@ -249,6 +261,7 @@ function renderScenes(){
   const lookup=$('lookup');
   const url=selected?.url||currentGame.full||currentGame.script;
   lookup.hidden=!query;
+  $('lookupWord').hidden=!/[a-z]/i.test(query);
   lookup.href=jump(url,query);
   lookup.textContent='在英文资料中查找「'+query+'」 ↗';
   let matches=0;
@@ -268,24 +281,26 @@ function renderScenes(){
     const badge=numbered?pad(numbered[1]):ch.label.startsWith('序章')?'序':
       ch.label==='尾声'?'终':ch.label.startsWith('DLC')?'DLC':
       ch.personal&&i>=7?'D'+(i-6):pad(i+1);
-    head.append(create('span',badge,'num'),title,create('small',rows.length+' 处','rowCount'));
+    const shot=create('span',undefined,'chapterArt');
+    shot.append(still(currentGame,i),create('span',badge,'num'));
+    head.append(shot,title,create('small',rows.length+' 处','rowCount'));
     details.append(head);
     for(const [scene,key,note,ipa] of rows){
       const row=create('div',undefined,'scene'),desc=create('div'),p=create('p');
-      const place=chapterPlace(currentGame,ch)+' · '+scene;
       p.append(create('span',key,'key'),speaker(key),ipaTag(ipaFor(key,ipa)),create('br'),document.createTextNode(note));
       const ref=link(sceneHref(ch,key),scene+' ↗');
       ref.title=ch.source+' · '+key;
       desc.append(ref,p);
       row.append(desc,button('记词',()=>{
-        addPlaces([place]);fill(key,note,place);$('ipa').value=ipaFor(key,ipa);
+        startEntry(currentGame,String(i),{word:key,note,ipa:ipaFor(key,ipa),scene});
+        $('word').focus({preventScroll:true});$('entryPanel').scrollIntoView({block:'center'});
       },'tiny'));
       details.append(row);
     }
     list.append(details);
   });
   $('matchCount').textContent=matches+' 处场景';
-  if(!matches)list.append(create('p',selected?'本章没有匹配的场景，试试选择「全部章节」。':'未找到匹配场景。可以换个关键词，或到英文稿里查找。','muted'));
+  if(!matches)list.append(create('p',/[a-z]/i.test(query)?'推荐词里没有这个词。点「在原文里找这个词」查完整章节。':selected?'本章没有匹配的场景，试试选择「全部章节」。':'未找到匹配场景，可以换个关键词。','muted'));
 }
 $('search').oninput=renderScenes;
 $('clear').onclick=()=>{$('search').value='';renderScenes();$('search').focus()};
@@ -298,10 +313,8 @@ $('chapter').onchange=()=>{
     syncPlace();renderScenes();
   }
 };
-$('gameWord').onclick=()=>{
-  const place=chapterPlace(currentGame,selectedChapter());
-  addPlaces([place]);openEditor(null);$('place').value=place;
-};
+$('gameWord').onclick=()=>openEditor(null,currentGame,$('chapter').value);
+$('lookupWord').onclick=()=>openEditor(null,currentGame,$('chapter').value,$('search').value.trim());
 function routePractice(visible){
   const [page,gid,sid]=location.hash.split('/');
   const isIndex=['#resources','#review','#home'].includes(page);
@@ -337,7 +350,6 @@ function routePractice(visible){
     document.title=game.title+' · 对白与词卡 · 锚点英语';
     if(!sameGame){
       $('search').value='';
-      if(!$('word').value&&!$('note').value)fill();
     }
     syncPlace();renderScenes();refresh();return;
   }
@@ -549,7 +561,10 @@ $('addForm').onsubmit=e=>{
     g.scenes.pop();if(!g.scenes.length)study.custom=study.custom.filter(game=>game!==g);
     return warn('无法保存，请检查本地存储空间。');
   }
-  addPlaces([s.customPlace]);
-  for(const [word,note] of targets)cards.push({word,note,level:0,due:day(),place:s.customPlace,customGame:gid});
+  for(const [word,note] of targets){
+    const card={word,note,level:0,due:day(),place:s.customPlace,customGame:gid};
+    cards.push(card);
+    if(!addingGame)attachTarget(card,currentGame,$('chapter').value);
+  }
   persist();$('composer').close();location.hash=sceneURL(g,s);
 };

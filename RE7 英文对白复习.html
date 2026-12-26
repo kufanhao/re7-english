@@ -2,7 +2,7 @@
 <html lang="zh-CN" spellcheck="false">
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="connect-src https://cdn.jsdelivr.net/gh/Davis24/video-game-text-dataset@e576ec7a26d66bacc9eb4fe5dc2e5f138f713c47/series/ https://www.dawnborn.com/wp-json/wp/v2/pages https://cdn.jsdelivr.net/gh/Rokinas14/tlou-part1-translation@0cd980d27597c61a34307a2712bf497659c19257/data/; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self'; img-src 'self' data:">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>锚点英语 · 游戏库</title>
 <script>
@@ -206,7 +206,7 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
 #speechHint{position:fixed;z-index:9;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:92vw;background:var(--paper);color:var(--accent);border:1px solid var(--edge);border-radius:10px;box-shadow:0 5px 26px #0003;padding:12px 16px;font-size:14px}
 @media(max-width:700px){#saved .wordgrid .wordtext{font-size:17px;white-space:normal;overflow-wrap:anywhere}.spoken{gap:4px}}
 </style>
-<link rel="stylesheet" href="./anchor.css?v=5">
+<link rel="stylesheet" href="./anchor.css?v=6">
 <header><div class="wrap">
 <div class="topline row between">
 <a class="brand" href="#games" aria-label="锚点英语 · 游戏库"><svg width="30" height="32" viewBox="0 0 32 34" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="6" r="3.5"/><path d="M16 10v20m-5-17h10M3 15v10l13 6 13-6V15l-9 5M3 15l9 5"/></g></svg>Anchor English</a>
@@ -321,8 +321,9 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
 <section>
 <div class="row between"><h2>按场景查对白</h2><small id="matchCount" role="status"></small></div>
 <form class="row" id="searchForm"><input type="search" id="search" placeholder="搜章节、画面、人物或英文词" aria-label="筛选场景"><button type="button" id="clear">清空</button></form>
+<button type="button" class="tiny" id="lookupWord" hidden>在原文里找这个词</button>
 <a id="lookup" target="_blank" rel="noreferrer" hidden></a>
-<p class="muted">点场景标题查看出处。若未定位，按 <kbd>⌘ F</kbd> 或 <kbd>Ctrl F</kbd> 搜绿色英文词。</p>
+<p class="muted">这里是场景推荐词。输入其他英文词，也可以直接查台词和记词。</p>
 <div id="chapters"></div>
 <details class="panel" id="ending"><summary>另一条结局路线 · 视频核对（含剧透）</summary>
 <p class="muted">两份主线文字稿都跟随选择 Mia 的路线。选了 Zoe 时，可从视频开头对照。</p>
@@ -332,14 +333,29 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
 <aside>
 <section class="panel" id="review" aria-live="polite"></section>
 <section id="entryPanel" class="panel"><h2 id="formTitle">记一个词</h2>
-<p class="muted">可以改成整段搭配。把当时的画面写进释义里，明天更容易想起来。</p>
+<p class="muted">输入英文，自动查找这部作品里的原句。</p>
 <form id="entry">
-<label>单词或短语<input id="word" required maxlength="150" placeholder="输入英文单词或搭配" lang="en"></label>
+<label id="entryGameLabel" hidden>作品<select id="entryGame"></select></label>
+<label id="entryChapterLabel">章节<select id="place"></select></label>
+<label>单词或短语<input id="word" required maxlength="150" placeholder="输入英文，自动找原句" autocomplete="off" spellcheck="false" lang="en"></label>
+<section id="matchPanel" hidden>
+  <div id="matchStatus" role="status"></div>
+  <div id="matchBody"></div>
+  <div class="row" id="matchNav" hidden><button class="tiny" type="button" id="prevMatch">上一处</button><small id="matchNumber"></small><button class="tiny" type="button" id="nextMatch">下一处</button></div>
+  <div class="row" id="matchActions"></div>
+</section>
+<details id="addPassage">
+  <summary>补充原文或字幕</summary>
+  <p class="muted">粘贴遇到的原文，或选取本章字幕。自动找出含这个词的句子，仅在本机处理。</p>
+  <textarea id="passage" maxlength="5000000" rows="3" lang="en" placeholder="粘贴英文台词、信件或字幕…" aria-label="补充英文原文"></textarea>
+  <input type="file" id="subtitleFile" aria-label="选择英文字幕或文本文件" accept=".txt,.vtt,.srt,text/plain">
+</details>
 <label>美式音标 · IPA<input id="ipa" maxlength="260" spellcheck="false" autocomplete="off" placeholder="从本机资料匹配，也可手填"></label>
-<label>在哪儿听到的<select id="place"></select></label>
-<label>中文意思或场景笔记<textarea id="note" required rows="3" maxlength="1500" placeholder="记录这个词的意思和你遇到它时的画面"></textarea></label>
+
+<label>中文释义或笔记<textarea id="note" rows="2" maxlength="1500" placeholder="匹配后可直接保存，也可补充释义"></textarea></label>
 <div class="row between"><button class="primary" id="save">存入生词本</button><button type="button" id="cancel" hidden>取消编辑</button><a id="dict" target="_blank" rel="noreferrer">去剑桥词典查询此词 ↗</a></div></form>
-<p id="notice" role="status"></p></section>
+<p id="notice" role="status"></p>
+<small id="sourcePrivacy">查原句时只读取公开章节或字幕，不发送输入的词和笔记。匹配结果保存在本机。</small></section>
 <section class="panel"><a id="count" href="#vocabulary">我的生词本 →</a>
 <p class="muted">词库、回译和复习进度只保存在当前浏览器。换设备或清除数据前，请先导出备份。</p>
 <div class="row"><button id="export" class="tiny">导出备份</button><button id="import" class="tiny">导入备份</button><input type="file" id="file" accept=".json,application/json" hidden style="display:none"></div>
@@ -356,7 +372,8 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
   <section id="directory" aria-label="生词目录">
     <div class="filters">
       <input type="search" id="filterWords" placeholder="搜单词、中文、音标或 #编号" aria-label="搜索生词">
-      <select id="placeFilter" aria-label="按场景筛选"><option value="">全部场景</option></select>
+      <select id="workFilter" aria-label="按作品筛选"><option value="">全部作品</option></select>
+      <select id="placeFilter" aria-label="按章节筛选"><option value="">全部章节</option></select>
       <select id="sortWords" aria-label="排序方式">
         <option value="number">编号升序</option><option value="latest">编号降序</option>
         <option value="alpha">字母 A–Z</option><option value="due">复习日优先</option>
@@ -383,7 +400,7 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
   <div id="bookStatus" role="status"></div>
 </main>
 <dialog id="editor" aria-labelledby="formTitle"><button type="button" id="closeEditor" aria-label="关闭编辑">×</button></dialog>
-<footer class="wrap"><p>点击外部链接会打开第三方网站。点击词典链接会将所查的词发给剑桥词典。</p><p>英文资料来自 Dawnborn、Game Scripts Wiki、GameFAQs 等玩家整理稿，以及 Naughty Dog 访谈、Prima Games 和 Gamer Guides 的攻略。版本和分支不同，个别对白可能有出入。</p></footer>
+<footer class="wrap"><p><a href="./sources.html" target="_blank" rel="noreferrer">章节图片与对白来源 ↗</a>　点击外部链接会打开第三方网站。点击词典链接会将所查的词发给剑桥词典。</p><p>英文资料来自 Dawnborn、Game Scripts Wiki、GameFAQs 等玩家整理稿，以及 Naughty Dog 访谈、Prima Games 和 Gamer Guides 的攻略。版本和分支不同，个别对白可能有出入。</p></footer>
 <div id="speechHint" role="status" hidden></div>
 <script>
 // Optional private files are only read when opening a local copy directly.
@@ -418,8 +435,6 @@ function applyMaterial(){
   for(const [word,ipa] of Object.entries(library?.extraIPA||{}))pronunciations.set(word,ipa);
   for(const [,,,items] of groups)for(const [,word,,,ipa] of items)pronunciations.set(tidy(word),ipa);
   for(const {words} of readings)for(const [word,ipa] of words)pronunciations.set(tidy(word),ipa);
-  addPlaces(readings.map(r=>r.place));
-  for(const [zh,,,items] of groups)addPlaces(items.map(([name])=>zh+' · '+name));
 }
 function ipaFor(word,custom=''){
 const val=custom.trim().replace(/^\/+|\/+$/g,'').trim()||pronunciations.get(tidy(word).replace(/-/g,' ').replace(/[.?!]+$/,''));return val?'/'+val+'/':''
@@ -487,11 +502,6 @@ function speaker(word){
 try{speech?.getVoices()}catch{}
 window.addEventListener('pagehide',stopSpeech);
 window.addEventListener('hashchange',stopSpeech);
-function addPlaces(names){
-  const known=new Set(Array.from($('place').options,opt=>opt.value));
-  for(const name of names)if(!known.has(name)){known.add(name);$('place').add(new Option(name,name))}
-}
-addPlaces(['自由记录']);
 const storage='re7-english-cards-v1';
 const day=()=>{let d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000};
 const intervals=[1,3,7,14,30];
@@ -515,7 +525,6 @@ function loadBook(seed=false){
     const data=raw===null?[]:JSON.parse(raw);
     if(!Array.isArray(data)||!data.every(valid))throw Error();
     cards=data;
-    addPlaces(cards.map(c=>c.place));
     if(!seed)return;
     const index=raw===null?null:localStorage.getItem(seenKey);
     if(index!==null){
@@ -549,29 +558,6 @@ function loadBook(seed=false){
   }
 }
 function dict(){const word=$('word').value.trim();$('dict').href='https://dictionary.cambridge.org/dictionary/english-chinese-simplified/'+encodeURIComponent(word.toLowerCase().replace(/\s+/g,'-'))}
-$('word').oninput=()=>{dict();const w=$('word').value;$('ipa').value=ipaFor(w,edit&&tidy(edit.word)===tidy(w)?edit.ipa:'')};
-function fill(word='',note='',place='自由记录',card=null){
-$('word').value=word;$('note').value=note;$('place').value=place;edit=card;$('save').textContent=edit?'保存修改':'存入生词本';$('cancel').hidden=!edit;$('notice').textContent='';dict();
-$('ipa').value=ipaFor(word,card?.ipa);
-if(word&&!$('editor').open){$('word').focus({preventScroll:true});$('entry').scrollIntoView({block:'center'})}
-}
-$('cancel').onclick=()=>$('editor').open?$('editor').close():fill();
-const same=(a,b)=>tidy(a.word)===tidy(b.word)&&a.place===b.place;
-$('entry').onsubmit=e=>{
-e.preventDefault();
-const c={word:$('word').value.trim(),note:$('note').value.trim(),place:$('place').value};
-const work=workForPlace(c.place);
-if(work)c.customGame=work.id;
-const ipa=ipaFor(c.word,$('ipa').value);
-if(ipa&&ipa!==ipaFor(c.word))c.ipa=ipa;
-if(!c.word||!c.note){$('notice').textContent='请填好英文和释义。';return}
-if(cards.some(x=>x!==edit&&same(x,c))){$('notice').textContent='这个场景的词已经存过了，可以在生词本中编辑。';return}
-const changed=!!edit;
-if(edit){delete edit.ipa;Object.assign(edit,c);delete edit.untouched}else{cards.unshift({...c,level:0,due:day()});resetList();$('sortWords').value='latest'}
-persist();
-if($('editor').open)$('editor').close();else{fill();syncPlace()}
-notifyBook(changed?'已更新 '+c.word+'。':'已收录 '+c.word+'。')
-};
 // A separate view under the original file URL preserves file-based storage.
 const serialKey=storage+'-serial';
 let lastSerial=0;
@@ -607,11 +593,12 @@ function setFilter(value){
   stateFilter=value;pageIndex=0;renderList();
 }
 function resetList(){
-  $('filterWords').value='';$('placeFilter').value='';$('sortWords').value='number';
+  $('filterWords').value='';$('workFilter').value='';$('placeFilter').value='';$('sortWords').value='number';
   stateFilter='all';pageIndex=0;
 }
 $('resetFilters').onclick=()=>{resetList();renderList()};
 $('filterWords').oninput=()=>{pageIndex=0;renderList()};
+$('workFilter').onchange=()=>{$('placeFilter').value='';pageIndex=0;renderList()};
 for(const id of ['sortWords','placeFilter','perPage'])$(id).onchange=()=>{pageIndex=0;renderList()};
 function changePage(index){
   pageIndex=index;renderList();
@@ -681,7 +668,14 @@ function record(c,now){
     if(notes.hidden||notes.hasChildNodes())return;
     const actions=create('div',undefined,'row');
     const reading=readings.find(r=>r.place===c.place),work=workForPlace(c.place);
-    if(work){
+    const context=cardSource(c);
+    if(context){
+      const {game,ref}=context;
+      const preview=create('div',undefined,'savedMatch');
+      renderSource(preview,game,ref);
+      notes.append(preview);
+      if(game.series)actions.append(localLink(archiveURL(game,ref.chapter??''),'查场景 →'));
+    }else if(work){
       const chapter=work.chapters.find(ch=>c.place===work.title+' · '+ch.label||c.place.startsWith(work.title+' · '+ch.label+' · '));
       if(chapter)actions.append(link(sceneHref(chapter,c.word),chapter.source+' ↗'));
       else actions.append(link(work.script,work.excerpt?'对白节选 ↗':'英文剧本 ↗'));
@@ -692,6 +686,7 @@ function record(c,now){
       const group=groups.find(([zh,,,items])=>items.some(([name])=>zh+' · '+name===c.place));
       if(group)actions.append(link(jump(re7Index+group[2]+'/',c.word),'章节原文 ↗'))
     }
+    if(!context&&cardGameId(c)&&works.some(g=>g.id===cardGameId(c)))actions.append(button('匹配原句',()=>openEditor(c),'tiny'));
     const sceneLink=findPractice(c);
     if(sceneLink)actions.append(localLink(sceneLink,'回译这段情节 →'));
     actions.append(link('https://dictionary.cambridge.org/dictionary/english-chinese-simplified/'+encodeURIComponent(c.word.toLowerCase().replace(/\s+/g,'-')),'查词 ↗'));
@@ -707,17 +702,15 @@ function renderList(){
   if(!viewBook())return;
   const now=day(),size=Number($('perPage').value);
   overview(now);
-  const place=$('placeFilter').value,options=[...new Set(cards.map(c=>c.place))];
-  $('placeFilter').replaceChildren(new Option('全部场景',''),...options.map(v=>new Option(v,v)));
-  if(options.includes(place))$('placeFilter').value=place;
+  const inScope=bookScope();
   const q=tidy($('filterWords').value),serial=q.match(/^#(\d+)$/);
   const results=cards.filter(c=>{
     if(stateFilter==='due'&&c.due>now)return false;
     if(stateFilter==='later'&&c.due<=now)return false;
     if(stateFilter.startsWith('day')&&c.due!==now+Number(stateFilter.slice(3)))return false;
-    if($('placeFilter').value&&c.place!==$('placeFilter').value)return false;
+    if(!inScope(c))return false;
     if(serial)return c.serial===Number(serial[1]);
-    return !q||tidy([c.word,ipaFor(c.word,c.ipa),c.note,c.place].join(' ')).includes(q)
+    return !q||tidy([c.word,ipaFor(c.word,c.ipa),c.note,c.place,c.origin?.who,c.origin?.text].join(' ')).includes(q)
   });
   const sort=$('sortWords').value;
   results.sort((a,b)=>{
@@ -730,21 +723,6 @@ function renderList(){
   $('saved').replaceChildren(...slice.map(c=>record(c,now)));
   if(!slice.length)$('saved').append(create('div',cards.length?'没有符合条件的词卡，试试重置筛选。':'生词本还是空的，点「记一个词」开始吧。','empty'));
 }
-let draft;
-function openEditor(c){
-  draft=['word','note','place','ipa'].map(id=>$(id).value);
-  $('editor').append($('entryPanel'));
-  $('formTitle').textContent=c?'编辑词卡 '+serialLabel(c):'记一个词';
-  $('editor').showModal();
-  if(c)fill(c.word,c.note,c.place,c);else fill();
-  $('word').focus();
-}
-$('editor').onclose=()=>{
-  $('review').after($('entryPanel'));$('formTitle').textContent='记一个词';
-  fill(draft[0],draft[1],draft[2]);$('ipa').value=draft[3];
-};
-$('closeEditor').onclick=()=>$('editor').close();
-$('newCard').onclick=()=>openEditor(null);
 $('bookExport').onclick=()=>$('export').click();
 $('bookImport').onclick=()=>$('file').click();
 function notifyBook(message){
@@ -755,13 +733,13 @@ function notifyBook(message){
 function refresh(){
 $('count').textContent='我的生词本 · '+cards.length+' 个 →';renderList();
 $('shelfExport').disabled=$('bookExport').disabled=$('export').disabled=!(cards.length||study.material||study.custom.length||Object.keys(study.rounds).length);
-const scope=$('home').hidden||location.hash==='#review'?cards:cards.filter(c=>
-  (c.customGame||workForPlace(c.place)?.id||'re7')===currentGame.id);
+const scope=$('home').hidden?cards:cards.filter(c=>cardGameId(c)===currentGame.id);
 const due=scope.filter(c=>c.due<=day()).sort((a,b)=>a.due-b.due);
 const panel=$('review');panel.replaceChildren(create('div','DAILY RECALL　 /　 '+due.length,'eyebrow'));
 if(!due.length){panel.append(create('h2',scope.length?'今日复习完成':'这部作品还没有词卡'),create('p',scope.length?'下一次复习在 '+(Math.min(...scope.map(c=>c.due))-day())+' 天后。':'在左侧或上方选一个场景，点「记词」再保存。也可以直接在下方输入你听到的表达。','muted'));return}
-const c=due[0],ans=create('p',c.note),actions=create('div',undefined,'row');
-panel.append(create('div',c.word,'term'),create('small',c.place),ans,actions);ans.id='answer';ans.hidden=true;
+const c=due[0],ans=create('div',undefined,'reviewNote'),actions=create('div',undefined,'row');
+panel.append(create('div',c.word,'term'),create('small',c.place),ans,actions);ans.id='answer';ans.hidden=true;ans.append(create('p',c.note));
+const context=cardSource(c);if(context)renderSource(ans,context.game,context.ref);
 panel.querySelector('.term').append(speaker(c.word));
 const ipa=ipaFor(c.word,c.ipa);if(ipa)panel.querySelector('.term').after(ipaTag(ipa));
 actions.append(button('看释义',()=>{ans.hidden=false;actions.replaceChildren(button('明天再练',()=>{delete c.untouched;c.level=0;c.due=day()+1;persist()}),button('记住了 · '+intervals[c.level]+' 天后',()=>{delete c.untouched;c.due=day()+intervals[c.level];c.level=Math.min(c.level+1,intervals.length-1);persist()}))}))
@@ -775,7 +753,6 @@ if(!canSave||!studyWritable)throw Error('storage');
 if(!Array.isArray(backup))importStudy(backup);
 const before=cards.length;
 if(backup.kind==='material')loadBook(true);
-addPlaces(data.map(c=>c.place));
 let added=cards.length-before,restored=0;
 const cardKey=c=>JSON.stringify([tidy(c.word),c.place]);
 const existing=new Map(cards.map((c,i)=>[cardKey(c),i]));
@@ -783,7 +760,7 @@ const defaults=new Map(cards.flatMap((c,i)=>c.untouched?[[tidy(c.word),i]]:[]));
 for(const c of data){
 const key=cardKey(c),word=tidy(c.word),idx=existing.get(key)??(c.customGame?undefined:defaults.get(word)),old=cards[idx];
 if(!old){existing.set(key,cards.length);cards.push(c);added++}
-else if(old.untouched&&!c.untouched){if(edit===old)fill();existing.delete(cardKey(old));defaults.delete(word);existing.set(key,idx);cards[idx]={...c,serial:old.serial};restored++}
+else if(old.untouched&&!c.untouched){if(edit===old)$('editor').close();existing.delete(cardKey(old));defaults.delete(word);existing.set(key,idx);cards[idx]={...c,serial:old.serial};restored++}
 }
 resetList();
 if(!persist())throw Error('storage');
@@ -791,9 +768,13 @@ showView();
 notifyBook('已导入本机，新增 '+added+' 个词'+(restored?'，恢复 '+restored+' 张词卡':'')+'。')
 }catch(error){notifyBook(error.message==='storage'?'本机存储不可用或空间不足，请先导出备份。':'无法读取，请选择有效的 JSON 资料包或备份。')}e.target.value=''};
 </script>
-<script src="./dialogues.js?v=5"></script>
-<script src="./catalog.js?v=5"></script>
-<script src="./anchor.js?v=5"></script>
+<script src="./dialogues.js?v=6"></script>
+<script src="./catalog.js?v=6"></script>
+<script src="./anchor.js?v=6"></script>
+<script src="./source-reader.js?v=6"></script>
+<script src="./line-index.js?v=6"></script>
+<script src="./concordance.js?v=6"></script>
+<script src="./entry.js?v=6"></script>
 <script>
 const offlineSource=location.protocol==='file:'&&window.RE7_LIBRARY&&window.anchorGames?.[0];
 if(offlineSource)study.material={library:window.RE7_LIBRARY,scenes:offlineSource.scenes};

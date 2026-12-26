@@ -209,3 +209,62 @@ main .start:enabled:hover,[data-theme=dark] main .start:enabled:hover,#addForm .
   #practice.browsing #seriesPanel{margin-bottom:15px}
   .scriptBar .row{grid-template-columns:minmax(0,1fr) auto}
 }
+
+/* Identifiable stills and an inline concordance for the same active game. */
+#home .chapter>summary{padding:10px 14px 10px 10px}
+.chapterArt{position:relative;flex:0 0 min(31%,158px)}
+.chapterShot,.sourceStill{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:6px;background:var(--faint)}
+.chapterArt .num{position:absolute;bottom:5px;left:5px;min-width:24px;padding:2px 6px;color:#fff9e8;background:#0f211ded;font:600 12px/1.45 system-ui}
+#home summary strong{min-width:0;overflow-wrap:anywhere}
+#lookupWord{background:var(--faint);margin:0 8px 8px 0}
+#entryPanel{min-width:0}
+#entryPanel label,#addPassage summary{font-size:14px}
+#entryPanel select{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#entryPanel .muted{margin-bottom:13px}
+#entryPanel #notice{margin:8px 0}
+#sourcePrivacy{display:block;font-size:12px;line-height:1.6;color:var(--muted)}
+#matchPanel{background:var(--faint);border-radius:9px;padding:13px;margin:8px 0 12px;overflow-wrap:anywhere}
+#matchStatus{color:var(--accent);font-weight:600;font-size:13px}
+#matchNav,#matchActions{margin-top:9px;font-size:13px;gap:7px}
+#matchActions:empty{display:none}
+#matchNav{justify-content:space-between}
+#matchNav button{font-size:13px}
+#addPassage{margin:6px 0 10px}
+#addPassage summary{color:var(--accent);font-weight:500}
+#subtitleFile{padding:5px;font-size:13px}
+.original{margin-top:9px;font-size:14px;line-height:1.5;overflow-wrap:anywhere;min-width:0}
+.sourceHead{display:flex;gap:10px;align-items:center}
+.sourceHead strong,.sourceHead small{display:block}
+.sourceHead small{font-size:12px;margin-top:3px}
+.sourceStill{width:31%;max-width:148px;flex:none}
+.original blockquote{margin:10px 0 6px;padding:0 0 0 12px;border-left:3px solid var(--tea);font:500 17px/1.6 Georgia,serif}
+.original mark{border-radius:3px;background:#ffe3a4;color:#342712;padding:0 2px}
+.original a{font-size:13px;display:inline-block;margin-top:6px}
+#review .original a{color:inherit}
+#review .original{margin-bottom:8px}
+#review .original .listen{color:var(--accent);background:var(--paper)}
+#editor{max-height:90dvh;width:min(500px,95vw);overscroll-behavior:contain}
+#editor #formTitle{padding-right:24px}
+#editor .row.between{gap:7px}
+#editor #entry>.row.between{position:sticky;bottom:-1px;background:var(--paper);padding:10px 0 7px;z-index:1}
+#entry .primary{flex-shrink:0}
+#entry #dict{font-size:13px}
+#entryPanel .original .listen{vertical-align:middle}
+.savedMatch{max-width:720px;margin-bottom:12px}
+@media(max-width:640px){
+ #home .chapter>summary{padding:8px}
+ #home .chapter>summary:after{display:none}
+ #home .chapter>summary .rowCount{font-size:12px}
+ .chapterArt{flex-basis:31%}
+ .chapterArt .num{font-size:11px;padding:1px 4px;min-width:20px}
+ #editor>.panel{padding:14px}
+}
+#editor #entryPanel{overflow:visible}
+#editor #entry>.row.between{box-shadow:0 -6px 9px var(--paper)}
+#editor .original .listen{min-width:29px;width:29px;height:29px;padding:4px}
+#directory .filters{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) minmax(106px,.65fr) auto}
+@media(max-width:800px){
+ #directory .filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+ #filterWords{grid-column:1/3}
+ #sortWords{grid-column:3;grid-row:1}
+}
