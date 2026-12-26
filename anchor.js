@@ -70,9 +70,18 @@ function importStudy(backup){
   applyMaterial();
 }
 function games(){
-  const baseGames=[{id:'re7',title:'生化危机 7',subtitle:'RESIDENT EVIL 7',scenes:study.material?.scenes||[]}];
-  return baseGames.map(game=>({...game,scenes:game.scenes.concat(study.custom.find(g=>g.id===game.id)?.scenes||[])}))
-    .concat(study.custom.filter(g=>!baseGames.some(base=>base.id===g.id)));
+  const re7={id:'re7',title:'生化危机 7',subtitle:'RESIDENT EVIL 7',art:'re7'};
+  const personal=new Map(study.custom.map(g=>[g.id,g]));
+  const builtIn=[re7,...works].map(game=>{
+    const saved=personal.get(game.id);
+    personal.delete(game.id);
+    const base=game.id==='re7'?study.material?.scenes||[]:[];
+    return {...game,scenes:base.concat(saved?.scenes||[])};
+  });
+  return builtIn.concat([...personal.values()].map(({id,title,scenes})=>({id,title,scenes})));
+}
+function workForPlace(place){
+  return works.find(g=>place===g.title||place.startsWith(g.title+' · '));
 }
 function linkedCard(s,word){
   if(s.customPlace)return cards.find(c=>c.place===s.customPlace&&tidy(c.word)===tidy(word));
@@ -99,31 +108,41 @@ function suggested(game){
   const index=pending>=0?pending:states.findIndex(o=>o.due);
   return game.scenes[Math.max(0,index)];
 }
+function renderTile(entry,members,queue){
+  const scenes=members.flatMap(g=>g.scenes.map((s,i)=>({g,s,i,st:available(g,s)})));
+  for(const item of scenes)if(item.st.pending||item.st.due)queue.push(item);
+  const count=scenes.filter(({g,s})=>study.rounds[sceneKey(g,s)]?.last).length;
+  const pending=scenes.find(({st})=>st.pending);
+  const next=pending||scenes.find(({st})=>st.due)||scenes[0];
+  const tile=localLink(sceneURL(next?.g||members[0]),'','tile '+(entry.art?'featured':'personal'));
+  if(entry.art){
+    tile.style.setProperty('--hero','url("./assets/'+entry.art+'-hero.jpg")');
+    const cover=create('img',undefined,'cover');
+    cover.src='./assets/'+entry.art+'-cover.jpg';cover.alt='';cover.width=300;cover.height=450;
+    tile.append(cover);
+  }
+  const isSeries=members.length>1,number=$('gameTiles').childElementCount+1;
+  const total=new Set(scenes.flatMap(({s})=>s.targets.map(t=>tidy(t[0])))).size;
+  const info=isSeries?members.length+' 部作品　·　'+scenes.length+' 段情节':
+    scenes.length?scenes.length+' 段情节　·　'+total+' 个目标词':'还没有回译情节';
+  tile.append(create('span',(isSeries?'SERIES':'GAME')+'  /  '+pad(number),'tileNo'),
+    create('strong',entry.title),create('span',entry.subtitle||'个人游戏','subtitle'),create('span',info,'tileInfo'));
+  const foot=create('div',undefined,'tileFoot');
+  const action=!scenes.length?(isSeries?'选择作品':'进入游戏'):count||pending?'继续回译':'开始回译';
+  foot.append(create('span',action+'  →','tileBtn'));
+  if(scenes.length)foot.append(create('span','已练 '+count+' / '+scenes.length+' 段'));
+  tile.append(foot);$('gameTiles').append(tile);
+}
 function renderShelf(){
   const libraryGames=games(),queue=[];
   $('wordTotal').textContent=cards.length;
   $('gameTiles').replaceChildren();
-  libraryGames.forEach((g,i)=>{
-    const tile=localLink(sceneURL(g),'','tile '+(g.id==='re7'?'re7':'personal'));
-    if(g.id==='re7'){
-      const cover=create('img',undefined,'cover');
-      cover.src='./assets/re7-cover.jpg';cover.alt='';cover.width=300;cover.height=450;
-      tile.append(cover);
-    }
-    const count=g.scenes.filter(s=>study.rounds[sceneKey(g,s)]?.last).length;
-    const n=new Set(g.scenes.flatMap(s=>s.targets.map(t=>tidy(t[0])))).size;
-    tile.append(create('span','GAME  /  '+pad(i+1),'tileNo'),create('strong',g.title),create('span',g.subtitle||'个人游戏','subtitle'),
-      create('span',g.scenes.length?g.scenes.length+' 段情节　·　'+n+' 个目标词':'还没有回译情节','tileInfo'));
-    const foot=create('div',undefined,'tileFoot');
-    const resume=count||g.scenes.some(s=>available(g,s).pending);
-    foot.append(create('span',!g.scenes.length?'进入游戏  →':resume?'继续回译  →':'开始回译  →','tileBtn'));
-    if(g.scenes.length)foot.append(create('span','已练 '+count+' / '+g.scenes.length+' 段'));
-    tile.append(foot);$('gameTiles').append(tile);
-    g.scenes.forEach((s,i)=>{const st=available(g,s);if(st.pending||st.due)queue.push({g,s,i,st})});
-  });
-  const add=button('',()=>showComposer(true),'addGame');
-  add.append(create('span','＋'),create('strong','添加游戏'),create('small','用你熟悉的剧情练英语'));
-  $('gameTiles').append(add);
+  const [re7,...others]=libraryGames;
+  renderTile(re7,[re7],queue);
+  for(const series of seriesCatalog){
+    renderTile({...series,art:series.id},others.filter(g=>g.series===series.id),queue);
+  }
+  for(const g of others)if(!g.series)renderTile(g,[g],queue);
   queue.sort((a,b)=>Number(!!b.st.pending)-Number(!!a.st.pending));
   $('queueCount').textContent=queue.length;
   $('resume').hidden=!queue.length;
@@ -140,7 +159,45 @@ function renderShelf(){
   $('moreScenes').hidden=queue.length<=4;
   $('moreScenes').textContent=moreOpen?'收起 ↑':'展开其余 '+(queue.length-4)+' 段 ↓';
 }
+$('addGame').onclick=()=>showComposer(true);
 $('moreScenes').onclick=()=>{moreOpen=!moreOpen;renderShelf()};
+
+function selectedChapter(){
+  return currentGame.chapters?.[$('chapter').value];
+}
+function refreshLinks(){
+  const chapter=selectedChapter();
+  const {script,video,excerpt}=currentGame;
+  $('scriptLink').href=script+(chapter?.fragment||'');
+  $('scriptLink').textContent=excerpt?'官方对白节选 ↗':chapter?.fragment?'本章英文稿 ↗':'英文剧本 ↗';
+  $('videoLink').href='https://www.youtube.com/watch?v='+video+(chapter?'&t='+chapter.seconds+'s':'');
+  $('videoLink').textContent=chapter?'本章视频 ↗':'流程视频 ↗';
+  $('scriptNote').textContent=excerpt?'官方访谈含游戏对白节选。选好章节后，可跳到视频核对原句。':
+    '英文稿为玩家整理，可能有遗漏。用 ⌘ F 或 Ctrl F 搜关键词，选好章节可跳到对应视频。';
+}
+function renderSeries(game,scene){
+  $('seriesPanel').hidden=!game.series;
+  if(!game.series)return;
+  const members=games().filter(g=>g.series===game.series);
+  $('chooseWork').replaceChildren(...members.map(g=>new Option(g.title+' · '+g.scenes.length+' 段',sceneURL(g),false,g.id===game.id)));
+  $('workTitle').textContent=game.title;
+  $('workEnglish').textContent=game.subtitle;
+  $('workCover').src='./assets/'+game.art+'-cover.jpg';
+  $('seriesPanel').classList.toggle('trilogy',game.art==='trilogy');
+  $('seriesPanel').style.setProperty('--hero','url("./assets/'+game.art+'-hero.jpg")');
+  $('chapter').replaceChildren(new Option('选择章节',''),...game.chapters.map((ch,i)=>new Option(ch.label,String(i))));
+  if(game.chapters[scene?.chapter])$('chapter').value=String(scene.chapter);
+  refreshLinks();
+}
+$('chooseWork').onchange=e=>location.hash=e.target.value;
+$('chapter').onchange=refreshLinks;
+$('gameWord').onclick=()=>{
+  const chapter=selectedChapter();
+  const place=currentGame.title+(chapter?' · '+chapter.label:'');
+  addPlaces([place]);
+  openEditor(null);
+  $('place').value=place;
+};
 function routePractice(visible){
   const [,gid,sid]=location.hash.split('/');
   const game=visible&&location.hash.startsWith('#game/')&&games().find(g=>g.id===gid);
@@ -162,7 +219,8 @@ function routePractice(visible){
   if(location.hash!==path)history.replaceState(null,'',path);
   $('studyLink').href=path;
   $('archiveLink').hidden=game.id!=='re7';
-  $('gameName').textContent=game.title;
+  $('gameName').textContent=seriesCatalog.find(item=>item.id===game.series)?.title||game.title;
+  renderSeries(game,currentScene);
   $('emptyGame').hidden=!!currentScene;
   document.querySelector('.practiceGrid').hidden=$('addScene').hidden=!currentScene;
   if(!currentScene){document.title=game.title+' · 锚点英语';return}
@@ -267,7 +325,8 @@ function showReference(){
   const audio=speaker(en);audio.title='听参考译文';audio.setAttribute('aria-label',audio.title);
   $('refTools').replaceChildren(audio);
   const file=readings.find(r=>r.words.some(([w])=>w===targets[0][0]))?.file;
-  if(file&&!currentScene.customPlace)$('refTools').append(link('https://www.evilresource.com/resident-evil-7/files/'+file,'查看游戏原文 ↗'));
+  if(currentGame.script&&!currentGame.excerpt)$('refTools').append(link(currentGame.script+(currentGame.chapters[currentScene.chapter]?.fragment||''),'查看英文剧本 ↗'));
+  else if(file&&!currentScene.customPlace)$('refTools').append(link('https://www.evilresource.com/resident-evil-7/files/'+file,'查看游戏原文 ↗'));
 }
 function showComparison(){
   showReference();
@@ -336,7 +395,8 @@ let addingGame=false;
 function showComposer(addGame){
   addingGame=addGame;$('addForm').reset();
   $('newTitle').hidden=!addGame;$('gameTitle').required=addGame;
-  $('dialogTitle').textContent=addGame?'添加游戏和第一段情节':'添加情节';
+  const chapter=!addGame&&selectedChapter();
+  $('dialogTitle').textContent=addGame?'添加游戏和第一段情节':'添加情节'+(chapter?' · '+chapter.label:'');
   $('addError').textContent='';$('composer').showModal();
 }
 $('firstScene').onclick=$('addScene').onclick=()=>showComposer(false);
@@ -347,8 +407,10 @@ $('addForm').onsubmit=e=>{
   const warn=s=>{$('addError').textContent=s};
   const title=addingGame?value('gameTitle'):currentGame.title;
   if(!title||!value('customTitle')||!value('customZh')||!value('customEn'))return warn('请补全标题和中英文情节。');
-  if(addingGame&&games().some(g=>tidy(g.title)===tidy(title)))return warn('已有同名游戏，可以从游戏内添加情节。');
-  if(!addingGame&&currentGame.scenes.some(s=>tidy(s.title)===tidy(value('customTitle'))))return warn('请换一个不同的情节标题。');
+  if(addingGame&&games().concat(seriesCatalog).some(g=>tidy(g.title)===tidy(title)))return warn('已有同名游戏，可以从游戏内添加情节。');
+  const chapter=!addingGame&&selectedChapter();
+  const place=[title,chapter?.label,value('customTitle')].filter(Boolean).join(' · ');
+  if(!addingGame&&currentGame.scenes.some(s=>s.customPlace===place||(!s.customPlace&&tidy(s.title)===tidy(value('customTitle')))))return warn('请换一个不同的情节标题。');
   const targets=[];
   for(const line of value('customWords').split(/\r?\n/).filter(isText)){
     const pair=line.trim().match(/^(.+?)\s+([\u3400-\u9fff].*)$/);
@@ -359,8 +421,8 @@ $('addForm').onsubmit=e=>{
   }
   if(!targets.length)return warn('至少添加一个目标词。');
   const gid=addingGame?newID():currentGame.id;
-  const s={id:newID(),title:value('customTitle'),source:'个人情节',zh:value('customZh'),en:value('customEn'),targets};
-  s.customPlace=title+' · '+s.title;
+  const s={id:newID(),title:value('customTitle'),source:chapter?.label||'个人情节',zh:value('customZh'),en:value('customEn'),targets,customPlace:place};
+  if(chapter)s.chapter=Number($('chapter').value);
   let g=study.custom.find(game=>game.id===gid);
   if(!g){g={id:gid,title,scenes:[]};study.custom.push(g)}
   g.scenes.push(s);

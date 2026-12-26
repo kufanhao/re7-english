@@ -6,7 +6,10 @@
 
 ## 开始使用
 
-- 打开《生化危机 7》并添加第一段情节，或选择「添加游戏」创建另一个游戏。目标词会进入生词本。
+- 从《生化危机 7》《神秘海域》《最后生还者》进入练习。也可以用「添加游戏」创建自己的游戏。
+- 《神秘海域》收录第 1–4 部与《失落的遗产》，《最后生还者》收录第一部、《遗落》（Left Behind）与第二部。使用「切换作品」选择当前游戏。每部作品单独记录情节和进度。
+- 在作品页选择章节，可以直接回看对应的流程视频。查英文稿时，可用 ⌘ F 或 Ctrl F 搜关键词。玩家整理的剧本可能漏掉支线对白或与重制版有出入。《遗落》提供[顽皮狗官方访谈中的对白节选](https://www.naughtydog.com/podcasts/thelastofus/en/ep-03)与分章视频。
+- 选择章节后，「记一个词」和「添加情节」会自动填入作品和章节。情节中的目标词会进入生词本。
 - 在「生词本」可以单独记词，添加音标和笔记，按复习日期或场景筛选。美式朗读需要设备安装本地英语（美国）语音。
 - 已有 JSON 资料包或备份时，点首页的「导入资料」。支持旧版词卡数组和第 2 版备份。相同的练习会保留本地进度。
 
@@ -22,4 +25,8 @@
 
 只发布 Git 中跟踪的静态文件。请勿将含私人资料的工作目录直接作为服务器根目录。项目忽略 `private/` 和 JSON 备份。发布前请核对文件列表。
 
-《生化危机 7》的封面与横幅来自 [Steam 商品页](https://store.steampowered.com/app/418370/Resident_Evil_7_Biohazard/) 的[封面](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/418370/library_600x900.jpg)与[横幅](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/418370/library_hero.jpg)素材，相关权利归 CAPCOM 等权利人所有。本项目为非官方学习工具。
+## 素材与参考资料
+
+封面和横幅取自 [生化危机 7](https://store.steampowered.com/app/418370/Resident_Evil_7_Biohazard/)、[德雷克合集](https://www.playstation.com/en-us/games/uncharted-the-nathan-drake-collection/)、[盗贼传奇合辑](https://store.steampowered.com/app/1659420/UNCHARTED)、[最后生还者 第一部](https://store.steampowered.com/app/1888930/)和[第二部](https://store.steampowered.com/app/2531310/The_Last_of_Us_Part_II_Remastered/)的 PlayStation 或 Steam 宣传素材。相关权利归各自权利人所有。本项目为非官方学习工具。
+
+`catalog.js` 维护系列、作品、外部英文稿和流程视频章节时间。时间对应各自的视频版本。外部网站仅在点击链接后打开。作品 ID 用于关联本机进度，更新目录时应保留已有 ID。

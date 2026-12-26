@@ -63,10 +63,11 @@ details.chapter>summary:after{content:"＋";margin-left:auto;color:#40735b}detai
 [data-theme=dark] .num{color:var(--amber);background:#363022}
 [data-theme=dark] :is(input,textarea,select){background:#111814;border-color:#435249;color:var(--ink)}
 [data-theme=dark] :is(input,textarea)::placeholder{color:#8e9d93}
-[data-theme=dark] main button{background:#24372d;color:#bde2cc;border-color:#466451}
-[data-theme=dark] main button:hover{background:#304b3c}
-[data-theme=dark] main .primary{background:#306149;color:#e0f1e5}
-[data-theme=dark] main .primary:hover{background:#397355}
+[data-theme=dark] :is(main,dialog) button{background:#24372d;color:#bde2cc;border-color:#466451}
+[data-theme=dark] :is(main,dialog) button:hover{background:#304b3c}
+[data-theme=dark] :is(main,dialog) .primary{background:#306149;color:#e0f1e5}
+[data-theme=dark] :is(main,dialog) .primary:hover{background:#397355}
+[data-theme=dark] dialog a{color:var(--green)}
 [data-theme=dark] #review{background:#1e332a;color:var(--ink);border-color:#365143}
 [data-theme=dark] #review .ipa{color:#cec9b8}
 [data-theme=dark] .warning{background:#46331f;color:#efd3a9}
@@ -205,7 +206,7 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
 #speechHint{position:fixed;z-index:9;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:92vw;background:var(--paper);color:var(--accent);border:1px solid var(--edge);border-radius:10px;box-shadow:0 5px 26px #0003;padding:12px 16px;font-size:14px}
 @media(max-width:700px){#saved .wordgrid .wordtext{font-size:17px;white-space:normal;overflow-wrap:anywhere}.spoken{gap:4px}}
 </style>
-<link rel="stylesheet" href="./anchor.css?v=3">
+<link rel="stylesheet" href="./anchor.css?v=4">
 <header><div class="wrap">
 <div class="topline row between">
 <a class="brand" href="#games" aria-label="锚点英语 · 游戏库"><svg width="30" height="32" viewBox="0 0 32 34" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="6" r="3.5"/><path d="M16 10v20m-5-17h10M3 15v10l13 6 13-6V15l-9 5M3 15l9 5"/></g></svg>Anchor English</a>
@@ -232,7 +233,10 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
 <main id="shelf" class="wrap" hidden>
   <div class="row between lead">
     <div><h1>我的游戏库</h1><p>读一段熟悉的剧情，试着用英语把它讲出来。</p></div>
-    <a class="cta" href="#vocabulary">我的生词本 <span id="wordTotal"></span> ↗</a>
+    <div class="row shelfActions">
+      <a class="cta" href="#vocabulary">我的生词本 <span id="wordTotal"></span> ↗</a>
+      <button class="addGame" id="addGame">＋ 添加游戏</button>
+    </div>
   </div>
   <div id="gameTiles"></div>
   <section class="localData row between" aria-label="本机资料">
@@ -250,6 +254,22 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
     <div><a href="#games">游戏库</a>　/　<span id="gameName"></span></div>
     <div class="row"><a id="archiveLink" href="#resources">对白与词卡 ↗</a><button class="tiny" id="addScene">＋ 添加情节</button></div>
   </div>
+  <section id="seriesPanel" hidden aria-label="作品与英文对白">
+    <div class="workBanner">
+      <img id="workCover" alt="" width="300" height="450">
+      <div class="workName"><h1 id="workTitle"></h1><p id="workEnglish" lang="en"></p></div>
+      <label>切换作品<select id="chooseWork"></select></label>
+    </div>
+    <div class="scriptBar">
+      <div class="row">
+        <select id="chapter" aria-label="选择游戏章节"></select>
+        <a id="scriptLink" target="_blank" rel="noreferrer"></a>
+        <a id="videoLink" target="_blank" rel="noreferrer"></a>
+        <button class="tiny" id="gameWord">＋ 记一个词</button>
+      </div>
+      <p id="scriptNote"></p>
+    </div>
+  </section>
   <section id="emptyGame" hidden>
     <h2>添加第一段情节</h2>
     <p class="caption">写下你熟悉的中文剧情，再填入英文参考译文和目标词。已有资料包或备份也可以直接导入。</p>
@@ -363,8 +383,8 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
     <div class="row"><button id="bookExport" class="tiny">导出备份</button><button id="bookImport" class="tiny">导入备份</button></div>
   </div>
   <div id="bookStatus" role="status"></div>
-  <dialog id="editor" aria-labelledby="formTitle"><button type="button" id="closeEditor" aria-label="关闭编辑">×</button></dialog>
 </main>
+<dialog id="editor" aria-labelledby="formTitle"><button type="button" id="closeEditor" aria-label="关闭编辑">×</button></dialog>
 <footer class="wrap"><p>点击外部链接会打开第三方网站。点击词典链接会将所查的词发给剑桥词典。</p><p>来源为 Dawnborn 分章对白、Game Scripts Wiki 主线长文、Evil Resource 文件库及 Fredericma45 双结局视频。文字稿为非官方转写，可能漏掉随机喊话、分支或个别字幕。</p></footer>
 <div id="speechHint" role="status" hidden></div>
 <script>
@@ -564,6 +584,8 @@ const same=(a,b)=>tidy(a.word)===tidy(b.word)&&a.place===b.place;
 $('entry').onsubmit=e=>{
 e.preventDefault();
 const c={word:$('word').value.trim(),note:$('note').value.trim(),place:$('place').value};
+const work=workForPlace(c.place);
+if(work)c.customGame=work.id;
 const ipa=ipaFor(c.word,$('ipa').value);
 if(ipa&&ipa!==ipaFor(c.word))c.ipa=ipa;
 if(!c.word||!c.note){$('notice').textContent='请填好英文和释义。';return}
@@ -685,8 +707,9 @@ function record(c,now){
     expand.setAttribute('aria-expanded',String(!notes.hidden));indicator.textContent=notes.hidden?'＋':'−';
     if(notes.hidden||notes.hasChildNodes())return;
     const actions=create('div',undefined,'row');
-    const reading=readings.find(r=>r.place===c.place);
-    if(reading?.file)actions.append(link(jump('https://www.evilresource.com/resident-evil-7/files/'+reading.file,c.word),'游戏原文 ↗'));
+    const reading=readings.find(r=>r.place===c.place),work=workForPlace(c.place);
+    if(work)actions.append(link(jump(work.script,c.word),work.excerpt?'对白节选 ↗':'英文剧本 ↗'));
+    else if(reading?.file)actions.append(link(jump('https://www.evilresource.com/resident-evil-7/files/'+reading.file,c.word),'游戏原文 ↗'));
     else{
       const group=groups.find(([zh,,,items])=>items.some(([name])=>zh+' · '+name===c.place));
       if(group)actions.append(link(jump($('source').href+group[2]+'/',c.word),'章节原文 ↗'))
@@ -778,7 +801,7 @@ const cardKey=c=>JSON.stringify([tidy(c.word),c.place]);
 const existing=new Map(cards.map((c,i)=>[cardKey(c),i]));
 const defaults=new Map(cards.flatMap((c,i)=>c.untouched?[[tidy(c.word),i]]:[]));
 for(const c of data){
-const key=cardKey(c),word=tidy(c.word),idx=existing.get(key)??defaults.get(word),old=cards[idx];
+const key=cardKey(c),word=tidy(c.word),idx=existing.get(key)??(c.customGame?undefined:defaults.get(word)),old=cards[idx];
 if(!old){existing.set(key,cards.length);cards.push(c);added++}
 else if(old.untouched&&!c.untouched){if(edit===old)fill();existing.delete(cardKey(old));defaults.delete(word);existing.set(key,idx);cards[idx]={...c,serial:old.serial};restored++}
 }
@@ -788,7 +811,8 @@ showView();
 notifyBook('已导入本机，新增 '+added+' 个词'+(restored?'，恢复 '+restored+' 张词卡':'')+'。')
 }catch(error){notifyBook(error.message==='storage'?'本机存储不可用或空间不足，请先导出备份。':'无法读取，请选择有效的 JSON 资料包或备份。')}e.target.value=''};
 </script>
-<script src="./anchor.js?v=3"></script>
+<script src="./catalog.js?v=4"></script>
+<script src="./anchor.js?v=4"></script>
 <script>
 const offlineSource=location.protocol==='file:'&&window.RE7_LIBRARY&&window.anchorGames?.[0];
 if(offlineSource)study.material={library:window.RE7_LIBRARY,scenes:offlineSource.scenes};

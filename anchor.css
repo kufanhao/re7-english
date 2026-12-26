@@ -21,11 +21,11 @@ header,body.inbook header{padding:0;background:#112b24}
 .cta:hover{border-color:var(--accent)}
 .cta span,#queueCount{font:600 14px/1.55 ui-monospace,monospace;color:var(--accent);background:var(--selected);padding:1px 8px;border-radius:5px}
 #gameTiles{display:grid;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr))}
-#gameTiles .tile{display:flex;flex-direction:column;border-radius:18px;position:relative;overflow:hidden;isolation:isolate;padding:31px 36px 32px;min-height:304px;text-decoration:none;color:#fff6e6;box-shadow:0 8px 22px #172d2110}
+#gameTiles .tile{display:flex;flex-direction:column;border-radius:16px;position:relative;overflow:hidden;isolation:isolate;padding:23px;min-height:256px;text-decoration:none;color:#fff6e6;box-shadow:0 8px 22px #172d2110}
 #gameTiles .tile:hover .tileBtn{background:#ffdfa2}
-.re7{grid-column:span 2;background:linear-gradient(90deg,#14110ffa 0%,#161510cb 38%,#18171244 82%),#221d18 url('./assets/re7-hero.jpg') center/cover}
-#gameTiles .tile.re7{padding-right:35%}
-.re7 .cover{position:absolute;right:5%;top:50%;transform:translateY(-50%);height:auto;width:min(30%,170px);border-radius:5px;box-shadow:0 8px 23px #0008}
+#gameTiles .featured{padding-right:41%;background:linear-gradient(90deg,#0e1419f2,#0e1419a6 47%,#0e141922 100%),#172629 var(--hero) center/cover}
+.featured .cover{position:absolute;right:5%;top:50%;transform:translateY(-50%);height:auto;width:min(34%,133px);border-radius:5px;box-shadow:0 8px 23px #0008}
+.shelfActions button{font-size:14px;padding:10px 15px;border-radius:9px}
 .localData{margin-top:18px;border:1px solid var(--edge);border-radius:14px;background:var(--panel);padding:17px 22px}
 .localData h2{font-size:16px;margin-bottom:3px}
 .localData p{font-size:14px;color:var(--dim)}
@@ -37,17 +37,11 @@ header,body.inbook header{padding:0;background:#112b24}
 .personal:before{position:absolute;inset:0;content:'';background:repeating-radial-gradient(ellipse at 120% -40%,transparent 0 22px,#d9c7902e 23px 24px);z-index:-1}
 .tileNo,#origin,.subtitle{letter-spacing:.14em;font:600 12px/1.5 ui-monospace,Menlo,monospace}
 .tileNo{color:#f6ca83}
-.tile strong{font-size:clamp(28px,3.6vw,42px);line-height:1.25;margin-top:25px;letter-spacing:.035em;overflow-wrap:anywhere}
-.personal strong{font-size:26px}
-.subtitle{margin-top:7px;color:#dbdfd1}
-.tileInfo{font-size:14px;margin:14px 0 24px;color:#e2e9df}
-.tileFoot{margin-top:auto;display:flex;align-items:center;flex-wrap:wrap;gap:18px;font-size:13px;color:#e5e9df}
-.tileBtn{background:#f5c77e;border-radius:8px;color:#1e352b;font-weight:650;padding:10px 20px;font-size:15px}
-#gameTiles .addGame{display:flex;align-items:center;justify-content:center;flex-direction:column;border:1px dashed color-mix(in srgb,var(--dim) 62%,transparent);background:var(--softbg);border-radius:18px;gap:6px;color:var(--ink)}
-#gameTiles .addGame:hover{background:var(--selected);border-color:var(--accent)}
-.addGame span{width:49px;height:49px;border:1px solid var(--edge);border-radius:50%;background:var(--paper);color:var(--accent);font-size:26px;margin-bottom:9px;display:grid;place-items:center}
-.addGame strong{font-size:18px}
-.addGame small{font-weight:400}
+.tile strong{font-size:clamp(24px,2.35vw,29px);line-height:1.25;margin-top:19px;letter-spacing:.025em;overflow-wrap:anywhere}
+.subtitle{margin-top:6px;color:#e6e7df;font-size:11px;letter-spacing:.1em}
+.tileInfo{font-size:13px;margin:12px 0 18px;color:#e2e9df}
+.tileFoot{margin-top:auto;display:flex;align-items:flex-start;flex-direction:column;gap:5px;font-size:12px;color:#e5e9df}
+.tileBtn{background:#f5c77e;border-radius:8px;color:#1e352b;font-weight:650;padding:8px 15px;font-size:14px}
 #queue{margin-top:32px}
 #queue h2{display:flex;align-items:center;gap:10px}
 #queueRows,.exercise,.sceneIndex{border:1px solid var(--edge);border-radius:14px;background:var(--panel)}
@@ -67,6 +61,20 @@ main .start:enabled:hover,[data-theme=dark] main .start:enabled:hover,#addForm .
 .gameHead{margin-bottom:18px;font-size:15px;overflow-wrap:anywhere}
 .gameHead a,.sceneIndex a{text-decoration:none}
 .gameHead .row{gap:20px}
+#seriesPanel{margin-bottom:20px;background:var(--panel);border:1px solid var(--edge);border-radius:15px;overflow:hidden}
+.workBanner{display:flex;align-items:center;padding:19px 26px;gap:20px;background:linear-gradient(90deg,#0e1419ee 4%,#0e1419ac 43%,#0e141959 63%,#0e1419e0),#1f2927 var(--hero) center 42%/cover;color:#fff9ec}
+.trilogy .workBanner{background-position:center 23%}
+#workCover{height:102px;width:68px;border-radius:4px;box-shadow:0 3px 12px #0006}
+.workName h1{margin:0 0 3px;font-size:clamp(20px,2.4vw,28px);line-height:1.35}
+.workName p{font:500 15px/1.45 Georgia,serif;color:#f3dab1}
+.workBanner label{margin-left:auto;font-size:13px;color:#fff}
+#chooseWork{width:min(31vw,290px);margin:5px 0 0;font-size:14px;cursor:pointer;background:#151f20cf;color:white;border-color:#ffffff73;color-scheme:dark}
+.scriptBar{padding:17px 26px}
+.scriptBar .row{gap:12px 23px}
+#chapter{margin:0;width:auto;min-width:156px;cursor:pointer;font-size:14px;padding:7px 11px}
+.scriptBar a{font-size:14px;font-weight:600}
+#gameWord{margin-left:auto}
+#scriptNote{margin-top:9px;color:var(--dim);font-size:13px}
 .practiceGrid{display:grid;grid-template-columns:minmax(275px,29%) minmax(0,1fr);align-items:start;gap:22px}
 .sceneIndex{padding:18px 11px}
 .sceneIndex>.row{margin:0 9px 12px}
@@ -111,9 +119,8 @@ main .start:enabled:hover,[data-theme=dark] main .start:enabled:hover,#addForm .
 #closeAdd{font-size:20px;padding:2px 10px}
 @media(max-width:900px){
 .topline{gap:15px}.topnav{gap:12px}.theme-switch button{padding:6px}
-#gameTiles{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
-.re7{grid-column:auto;background-position:65% center}
-#gameTiles .tile{padding:26px;min-height:260px}
+#gameTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+#gameTiles .tile{padding-left:19px;min-height:240px}
 .practiceGrid{gap:14px}
 .story,.writing,#comparison{padding:22px}
 }
@@ -133,14 +140,25 @@ main .start:enabled:hover,[data-theme=dark] main .start:enabled:hover,#addForm .
 #shelf{padding-top:21px}
 .lead{position:relative}.lead h1{font-size:25px}.lead p{font-size:14px}.lead .cta{display:none}
 #gameTiles{grid-template-columns:1fr;gap:12px}
-#gameTiles .tile{min-height:236px;padding:20px}
-.re7 .cover{width:min(33%,130px);right:4%}
-.re7 .tileFoot{gap:8px}
-.re7 .tileInfo{font-size:13px}
+#gameTiles .tile{min-height:214px;padding:17px 18px}
+.featured .cover{width:min(33%,122px)}
+.tile .tileInfo{margin:9px 0 14px}
+.shelfActions{position:absolute;top:0;right:0}
+.shelfActions button{padding:6px 11px;font-size:13px}
+.lead p{margin-top:10px}
+.workBanner{padding:16px;gap:12px;flex-wrap:wrap}
+.trilogy .workBanner{background-position:center 23%}
+#workCover{height:78px;width:52px}
+.workName{flex:1}
+.workName p{font-size:13px}
+.workBanner label{width:100%;display:flex;align-items:center;gap:12px}
+#chooseWork{width:0;flex:1;padding:7px;margin:0}
+.scriptBar{padding:14px 16px}
+.scriptBar .row{display:grid;grid-template-columns:1fr auto;gap:12px}
+#chapter{grid-area:1/1;min-width:0;width:100%}
+#gameWord{grid-area:1/2}
 .localData{padding:16px}
-.tile strong{margin-top:16px}.tileInfo{margin-bottom:16px}
-#gameTiles .addGame{flex-direction:row;min-height:72px;gap:9px;border-radius:12px}
-.addGame span{width:32px;height:32px;font-size:19px;margin:0}.addGame strong{font-size:15px}.addGame small{font-size:12px}
+.tile strong{margin-top:14px}
 #queue{margin-top:22px}#queue h2{font-size:18px}
 #practice{padding-top:13px}
 .story,.writing,#comparison{padding:18px}
@@ -152,14 +170,12 @@ main .start:enabled:hover,[data-theme=dark] main .start:enabled:hover,#addForm .
 .theme-switch button{padding:6px 7px}.theme-switch svg{display:none}
 #draftStatus{font-size:12px}
 }
-@media(max-width:390px){.brand{font-size:17px;gap:5px}.theme-switch button{padding:5px 4px}.topnav{gap:20px}.addGame small{display:none}.gameHead{font-size:13px}}
+@media(max-width:390px){.brand{font-size:17px;gap:5px}.theme-switch button{padding:5px 4px}.topnav{gap:20px}.gameHead{font-size:13px}}
 #pastRound{margin-top:15px}
 #beforeHint{font-size:14px;color:var(--dim)}
 #beforeText{white-space:pre-wrap;margin-top:10px}
-@media(max-width:480px){
-  #gameTiles .tile.re7{padding-right:40%}
-  .re7 .tileFoot{align-items:flex-start;flex-direction:column;gap:4px}
-  .re7 .tileFoot span:last-child:not(.tileBtn){font-size:12px}
-  .re7 .tileInfo{margin:10px 0 14px}
-  .re7 .tileBtn{padding:8px 15px}
+@media(min-width:901px) and (max-width:1040px){
+  #gameTiles{gap:12px}
+  #gameTiles .tile{padding-left:16px}
+  .tileInfo{font-size:12px}
 }
