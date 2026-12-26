@@ -30,7 +30,7 @@ function bookScope(){
   const ids=new Map(cards.map(c=>[c,cardGameId(c)||'free']));
   const present=new Set(ids.values());
   work.replaceChildren(new Option('全部作品',''));
-  for(const game of list)if(present.has(game.id))work.add(new Option(game.title,game.id));
+  for(const game of list)if(!game.free&&present.has(game.id))work.add(new Option(game.title,game.id));
   if(present.has('free'))work.add(new Option('自由记录','free'));
   if(Array.from(work.options).some(o=>o.value===chosen))work.value=chosen;
   const current=list.find(g=>g.id===work.value);
@@ -47,7 +47,8 @@ function bookScope(){
 }
 function captureDraft(){
   return {game:entry.game,chapter:$('place').value,word:$('word').value,note:$('note').value,ipa:$('ipa').value,
-    scene:entry.scene,passage:$('passage').value,ref:entry.matches?.[entry.cursor]};
+    photoId:entry.photoId,photoData:entry.photoData,sceneName:$('customLocation').value,promptZh:$('customPrompt').value,
+    autoNote:entry.autoNote,scene:entry.scene,passage:$('passage').value,ref:entry.matches?.[entry.cursor]};
 }
 function switchEntry(game,chapter){
   if(entry.game?.id!==game.id){
@@ -62,10 +63,15 @@ function switchEntry(game,chapter){
 }
 function startEntry(game,chapter='',data={},card=null){
   edit=card;
-  entry={game,scene:data.scene,matches:[],cursor:0};
+  if(game?.free)game=null;
+  entry={game,scene:data.scene,matches:[],cursor:0,photoId:data.photoId,photoData:data.photoData,autoNote:data.autoNote};
+  ScenePhotos.picker($('entryPhoto'),entry);
+  $('customLocation').value=data.sceneName||'';
+  $('customPrompt').value=data.promptZh||'';
+  $('personalize').open=false;
   const choices=game?.chapters||[];
   const free=!game?.series;
-  const all=games();
+  const all=games().filter(g=>!g.free);
   const inBook=$('editor').open&&viewBook();
   $('entryGameLabel').hidden=!inBook;
   $('entryGame').replaceChildren();
@@ -81,6 +87,7 @@ function startEntry(game,chapter='',data={},card=null){
   $('formTitle').textContent=edit?'编辑词卡 '+serialLabel(edit):'记一个词';
   $('formTitle').nextElementSibling.textContent=game?.series&&!inBook?game.title:'输入英文词或短语，查找对应原文。';
   $('word').value=data.word||'';$('note').value=data.note||'';
+  if(!data.note)autoMeaning();
   $('ipa').value=data.ipa||ipaFor($('word').value,edit?.ipa);
   $('notice').textContent='';
   $('passage').value=data.passage||'';$('subtitleFile').value='';
@@ -112,16 +119,25 @@ $('newCard').onclick=()=>openEditor(null);
 $('cancel').onclick=$('closeEditor').onclick=()=>$('editor').close();
 $('entryGame').onchange=()=>{
   const game=games().find(g=>g.id===$('entryGame').value);
-  const {word,ipa,note}=captureDraft();
-  startEntry(game,'',{word,ipa,note},edit);
+  const {word,ipa,note,autoNote,photoId,photoData}=captureDraft();
+  startEntry(game,'',{word,ipa,note:note===autoNote?'':note,photoId,photoData},edit);
 };
 $('place').onchange=()=>{
-  entry.scene=undefined;
+  entry.scene=undefined;autoMeaning();
   $('notice').textContent='';
   searchEntry();
 };
+function autoMeaning(){
+  const word=$('word').value.trim();
+  const cue=Concordance.findCue(entry.game,$('place').value,word);
+  const ref=entry.word===word&&entry.matches[entry.cursor];
+  const meaning=Recall.contextGloss(ref,word)||cue?.note.split('。')[0]||Lexicon.lookup(word).zh;
+  if(!$('note').value||$('note').value===entry.autoNote){
+    $('note').value=entry.autoNote=meaning;
+  }
+}
 $('word').oninput=()=>{
-  dict();entry.scene=undefined;
+  dict();entry.scene=undefined;autoMeaning();
   const w=$('word').value;
   $('ipa').value=ipaFor(w,edit&&tidy(edit.word)===tidy(w)?edit.ipa:'');
   $('notice').textContent='';
@@ -137,15 +153,17 @@ $('subtitleFile').onchange=async e=>{
     $('passage').value=text;searchEntry();
   }catch{$('notice').textContent='请选取 5 MB 以内的文本、SRT 或 VTT 字幕。'}
 };
-function renderSource(host,game,ref){
+function renderSource(host,game,ref,card){
   const ch=game?.chapters?.[ref.chapter];
   const box=create('div',undefined,'original');
   const head=create('div',undefined,'sourceHead');
-  if(ch)head.append(still(game,ref.chapter,'sourceStill'));
+  const img=ScenePhotos.picture(game,ref,card?.word||ref.term,card);
+  if(img)head.append(img);
   const caption=create('div');
   caption.append(create('strong',ch?chapterTitle(ch):'本机补充'));
   const kind={line:ref.sourceId==='alternate'?'对白 · 备用稿':'对白',file:'档案',clip:'补充原文',cue:ch?.source||'场景线索',subtitle:ref.corrected?'字幕 · 自选章节':'字幕 · 按场景推定'}[ref.kind];
-  caption.append(create('small',[kind,ref.who,ref.line&&!ref.sourceId?'第 '+ref.line+(ref.kind==='file'?' 段':' 行'):''].filter(Boolean).join(' · ')));
+  const name=ref.file?documentTitles[game.id]?.[ref.file]||ref.who:ref.who;
+  caption.append(create('small',[kind,name,ref.line&&!ref.sourceId?'第 '+ref.line+(ref.kind==='file'?' 段':' 行'):''].filter(Boolean).join(' · ')));
   head.append(caption);box.append(head);
   if(ref.text){
     const q=create('blockquote');q.lang='en';
@@ -191,6 +209,7 @@ function showMatch(version){
   $('matchNumber').textContent=(cursor+1)+' / '+matches.length;
   $('matchActions').replaceChildren();body.replaceChildren();
   $('save').textContent=edit?'保存修改':'存入生词本';
+  autoMeaning();
   if(!active)return;
   if((ref?.kind==='line'||ref?.kind==='file'&&ref.readable)&&!ref.text&&!ref.tried){
     entry.loading=true;
@@ -210,7 +229,7 @@ function showMatch(version){
   }else{
     const partial=Concordance.words(ref.term).join(' ')!==Concordance.words(word).join(' ');
     status.textContent=(ref.kind==='file'?'已定位档案':ref.kind==='cue'?'找到场景线索，尚未核实原句':entry.loading?'已定位，正在读取原句…':ref.text?'已匹配原文':'已定位，点链接看原句')+(partial?' · 词形 '+ref.term:'');
-    renderSource(body,game,ref);
+    renderSource(body,game,ref,{word,photoId:entry.photoId});
   }
   if(!ref||ref.unverified||ref.kind==='cue'){
     if(!edit)$('save').textContent=entry.loading?'正在匹配…':'暂存待定位';
@@ -282,7 +301,7 @@ function applySavedLine(card,game,ref){
     if(!cards.includes(card)||card.origin!==ref)return;
     if(!line)return;
     card.origin=line;saveLocal();
-    if(viewBook())renderList();else if(!$('home').hidden)refresh();
+    syncAfterSave();
   });
 }
 $('entry').onsubmit=async e=>{
@@ -309,9 +328,12 @@ $('entry').onsubmit=async e=>{
   const detail=ref?.kind==='file'?ref.who:entry.scene||cue?.title;
   const sameSource=edit&&cardGameId(edit)===(game?.id||'')&&cardChapter(edit,game)===scope&&tidy(edit.word)===tidy(word);
   const place=sameSource&&(!ref||ref.chapter===Number(scope))?edit.place:[game?.title||'自由记录',ch&&chapterTitle(ch),detail].filter(Boolean).join(' · ');
-  const note=$('note').value.trim()||cue?.note||(!ref?'待补充释义':detail||[ref.who,ch&&chapterTitle(ch)].filter(Boolean).join(' · ')||'补充原文');
+  const note=$('note').value.trim()||cue?.note||Lexicon.lookup(word).zh||'待补充释义';
   const c={word,place,note};
   if(game)c.customGame=game.id;
+  const sceneName=$('customLocation').value.trim(),promptZh=$('customPrompt').value.trim();
+  if(sceneName)c.sceneName=sceneName;
+  if(promptZh)c.promptZh=promptZh;
   if(ref){
     const {tried,variant,...origin}=ref;
     c.origin=origin;
@@ -321,18 +343,28 @@ $('entry').onsubmit=async e=>{
   if(cards.some(x=>x!==edit&&same(x,c)))return warn('这个场景的词已经存过了，可以在生词本中编辑。');
   const changed=!!edit;
   const before=edit&&{...edit};
+  if($('save').disabled)return;
+  $('save').disabled=true;
+  let photoId;
+  try{
+    if(changed)await Vault.before('编辑词卡前');
+    photoId=await ScenePhotos.stage(state);
+    if(entry!==state||word!==$('word').value.trim()){ScenePhotos.discard(photoId);return}
+    if(photoId)c.photoId=photoId;
+  }catch(error){return warn(error.message)}
+  finally{$('save').disabled=false}
   const card=edit||{level:0,due:day()};
-  for(const key of ['ipa','customGame','origin','untouched'])delete card[key];
+  for(const key of ['ipa','customGame','origin','untouched','photoId','sceneName','promptZh'])delete card[key];
   Object.assign(card,c);
   if(!edit)cards.unshift(card);
   assignSerials();
   if(!saveLocal()){
     if(!edit)cards.shift();else{for(const k in card)delete card[k];Object.assign(card,before)}
-    return warn('未保存。请导出备份，检查浏览器的可用空间。');
+    ScenePhotos.discard(photoId);return warn('未保存。请导出备份，检查浏览器的可用空间。');
   }
   if(!edit){resetList();$('sortWords').value='latest'}
-  refresh();applySavedLine(card,game,card.origin);
+  ScenePhotos.discard(before?.photoId);syncAfterSave();applySavedLine(card,game,card.origin);
   if($('editor').open)$('editor').close();
   else startEntry(game,scope);
-  notifyBook((changed?'已更新 ':'已收录 ')+c.word+(ref&&ref.kind!=='cue'?'，已关联原文。':game?.series?'，原句待定位。':'。'));
+  showSaved((changed?'已更新 ':'已收录 ')+c.word+(ref&&ref.kind!=='cue'?'，已关联原文。':game?.series?'，原句待定位。':'。'),findPractice(card));
 };

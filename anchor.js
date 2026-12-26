@@ -8,9 +8,10 @@ const safeID=s=>typeof s==='string'&&/^[a-z0-9-]{1,64}$/.test(s);
 const isText=s=>typeof s==='string'&&!!s.trim();
 const ratingNames=['独立想起','提示后想起','还需练习'];
 let study={custom:[],rounds:{}},studyWritable=true;
-let currentGame,currentScene,round,moreOpen=false;
+let currentGame,currentScene,round,moreOpen=false,gameCache;
+function invalidateGames(){gameCache=null}
 
-const validScenes=list=>Array.isArray(list)&&list.every(s=>s&&safeID(s.id)&&[s.title,s.zh,s.en,s.source].every(isText)&&
+const validScenes=list=>Array.isArray(list)&&list.every(s=>s&&!s.auto&&!s.members&&safeID(s.id)&&[s.title,s.zh,s.en,s.source].every(isText)&&
   Array.isArray(s.targets)&&s.targets.length&&s.targets.every(t=>Array.isArray(t)&&t.length>=2&&t.every(isText)));
 function validMaterial(m){
   const lib=m?.library;
@@ -28,15 +29,16 @@ function validStudy(x){
     x.rounds&&typeof x.rounds==='object'&&!Array.isArray(x.rounds)&&Object.entries(x.rounds).every(([k,r])=>
       /^[a-z0-9-]+\/[a-z0-9-]+$/.test(k)&&r&&typeof r.text==='string'&&['write','compare','done'].includes(r.phase)&&
       Array.isArray(r.hints)&&r.hints.every(v=>[0,1,2].includes(v))&&Array.isArray(r.ratings)&&
-      r.ratings.every(v=>[-1,0,1,2].includes(v))&&(!r.last||Number.isSafeInteger(r.last)));
+      r.ratings.every(v=>[-1,0,1,2].includes(v))&&(!r.last||Number.isSafeInteger(r.last))&&
+      (r.members===undefined||Array.isArray(r.members)&&r.members.every(Number.isSafeInteger)));
 }
 try{
   const raw=localStorage.getItem(sessionKey);
   if(raw){const saved=JSON.parse(raw);if(!validStudy(saved))throw Error();study=saved}
 }catch{studyWritable=false;$('warning').hidden=false}
 function saveStudy(){
-  if(!studyWritable)return false;
-  try{localStorage.setItem(sessionKey,JSON.stringify(study));return true}
+  if(!studyWritable||window.Vault?.stale())return false;
+  try{localStorage.setItem(sessionKey,JSON.stringify(study));window.Vault?.changed();return true}
   catch{$('warning').hidden=false;return false}
 }
 function exportStudy(){return {version:3,cards,study}}
@@ -65,11 +67,14 @@ function importStudy(backup){
     if(!local)study.custom.push(incoming);
     else for(const s of incoming.scenes)if(!local.scenes.some(x=>x.id===s.id))local.scenes.push(s);
   }
-  for(const [key,value] of Object.entries(backup.study.rounds))if(!study.rounds[key])study.rounds[key]=value;
-  if(!saveStudy()){study=previous;throw Error('storage')}
+  // Dynamic scene IDs must be remapped after serial numbers are assigned.
+  for(const [key,value] of Object.entries(backup.study.rounds)){
+    if(!study.rounds[key]&&!/\/auto-\d+$/.test(key))study.rounds[key]=value;
+  }
   applyMaterial();
 }
 function games(){
+  if(gameCache)return gameCache;
   const personal=new Map(study.custom.map(g=>[g.id,g]));
   // Removed catalog entries must not reappear as new custom games after a backup import.
   for(const id of ['uc1','uc2','uc3'])personal.delete(id);
@@ -79,12 +84,22 @@ function games(){
     const base=game.id==='re7'?study.material?.scenes||[]:[];
     return {...game,chapters:chaptersFor(game),scenes:base.concat(saved?.scenes||[])};
   });
-  return builtIn.concat([...personal.values()].map(({id,title,scenes})=>({id,title,scenes})));
+  const result=builtIn.concat([...personal.values()].map(({id,title,scenes})=>({id,title,scenes})));
+  const byGame=new Map();
+  for(const c of cards){
+    const id=cardGameId(c)||'free';
+    if(!byGame.has(id))byGame.set(id,[]);
+    byGame.get(id).push(c);
+  }
+  if(byGame.has('free'))result.push({id:'free',title:'自由记录',scenes:[],free:true});
+  for(const g of result)Recall.build(g,byGame.get(g.id)||[]);
+  return gameCache=result;
 }
 function workForPlace(place){
   return works.find(g=>place===g.title||place.startsWith(g.title+' · '));
 }
 function linkedCard(s,word){
+  if(s.auto)return s.members.find(c=>tidy(c.word)===tidy(word));
   if(s.customPlace)return cards.find(c=>c.place===s.customPlace&&tidy(c.word)===tidy(word));
   const source=readings.find(r=>r.words.some(t=>tidy(t[0])===tidy(word)))?.place;
   return cards.find(c=>c.place===source&&tidy(c.word)===tidy(word))||
@@ -146,18 +161,22 @@ function renderShelf(){
   }
   for(const g of libraryGames)if(!g.series)renderTile(g,[g],queue);
   queue.sort((a,b)=>Number(!!b.st.pending)-Number(!!a.st.pending));
-  $('queueCount').textContent=queue.length;
+  $('queueCount').textContent=queue.length+' 段';
+  const dueWords=queue.reduce((n,{s})=>n+Recall.dueCount(s),0);
+  $('queueWords').textContent=dueWords?'共 '+dueWords+' 个到期表达':'';
+  const first=queue[0]||libraryGames.filter(g=>g.scenes.length).map(g=>({g,s:suggested(g)}))[0];
+  $('studyLink').href=first?sceneURL(first.g,first.s):'#game/re7';
   $('resume').hidden=!queue.length;
   $('resume').onclick=()=>location.hash=sceneURL(queue[0].g,queue[0].s);
   $('queueRows').replaceChildren();
   for(const {g,s,i,st} of queue.slice(0,moreOpen?queue.length:4)){
     const a=localLink(sceneURL(g,s),'','queueLine');
-    a.append(create('span',pad(i+1),'queueNo'),create('strong',s.title),create('small',g.title+'　/　'+s.source),
-      create('span',st.pending?'继续练习':s.targets.length+' 个表达','qty'),create('span','→','arrow'));
+    a.append(Recall.image(g,s,'queueFrame')||create('span',pad(i+1),'queueNo'),create('strong',s.title),create('small',g.title+'　/　'+s.source),
+      create('span',st.pending?'继续练习':Recall.dueCount(s)+' 个表达','qty'),create('span','→','arrow'));
     $('queueRows').append(a);
   }
   if(!queue.length)$('queueRows').append(create('p',libraryGames.some(g=>g.scenes.length)?
-    '今天的情节已练完。仍可点开游戏，自选任意一段重练。':'进入游戏添加一段情节，或导入已有资料。待练习的情节会出现在这里。','caption'));
+    '今天的情节已练完。仍可点开游戏，自选任意一段重练。':'从游戏中记一个词，或粘贴一批生词。这里会按场景排好今天的练习。','caption'));
   $('moreScenes').hidden=queue.length<=4;
   $('moreScenes').textContent=moreOpen?'收起 ↑':'展开其余 '+(queue.length-4)+' 段 ↓';
 }
@@ -291,6 +310,8 @@ function renderScenes(){
       const ref=link(sceneHref(ch,key),scene+' ↗');
       ref.title=ch.source+' · '+key;
       desc.append(ref,p);
+      const image=ScenePhotos.picture(currentGame,{chapter:i},key,null,'cueFrame',true);
+      if(image)row.append(image);
       row.append(desc,button('记词',()=>{
         startEntry(currentGame,String(i),{word:key,note,ipa:ipaFor(key,ipa),scene});
         $('word').focus({preventScroll:true});$('entryPanel').scrollIntoView({block:'center'});
@@ -330,6 +351,8 @@ function routePractice(visible){
     if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   }
   if($('composer').open)$('composer').close();
+  if($('batch').open)$('batch').close();
+  $('savedTip').hidden=true;
   if(!visible)return;
   if(!game){
     document.title='游戏库 · 锚点英语';renderShelf();return;
@@ -345,7 +368,8 @@ function routePractice(visible){
   renderSeries(game,currentScene,browsing,sid);
   $('emptyGame').hidden=browsing||!!currentScene;
   document.querySelector('.practiceGrid').hidden=browsing||!currentScene;
-  $('addScene').hidden=!browsing&&!currentScene;
+  $('addScene').hidden=!!game.free||!browsing&&!currentScene;
+  document.querySelector('[data-batch="game"]').hidden=!!game.free;
   if(browsing){
     document.title=game.title+' · 对白与词卡 · 锚点英语';
     if(!sameGame){
@@ -354,15 +378,14 @@ function routePractice(visible){
     syncPlace();renderScenes();refresh();return;
   }
   if(!currentScene){document.title=game.title+' · 锚点英语';return}
+  currentScene=Recall.exercise(game,currentScene);
   document.title=currentScene.title+' · '+game.title+' · 锚点英语';
   const id=sceneKey(game,currentScene);
-  round=study.rounds[id]||freshRound();
-  // Never display yesterday's answers when starting another translation.
-  if(round.phase==='done')round=freshRound(round.last);
+  round=Recall.roundFor(currentScene,study.rounds[id]);
   displayRound();
 }
 function freshRound(last=0){
-  return {text:'',last,phase:'write',hints:currentScene.targets.map(()=>0),ratings:currentScene.targets.map(()=>-1)};
+  return {text:'',last,phase:'write',...(currentScene.auto?{members:currentScene.members.map(c=>c.serial)}:{}),hints:currentScene.targets.map(()=>0),ratings:currentScene.targets.map(()=>-1)};
 }
 function keepRound(){
   $('pastRound').hidden=true;
@@ -370,7 +393,7 @@ function keepRound(){
   return saveStudy();
 }
 function sceneMenu(){
-  const scenes=currentGame.scenes,idx=scenes.indexOf(currentScene);
+  const scenes=currentGame.scenes,idx=scenes.findIndex(s=>s.id===currentScene.id);
   $('sceneCount').textContent=(idx+1)+' / '+scenes.length;
   $('sceneList').replaceChildren();$('chooseScene').replaceChildren();
   scenes.forEach((s,i)=>{
@@ -397,17 +420,22 @@ function displayRound(){
   $('origin').textContent=currentScene.source;
   $('storyTitle').textContent=currentScene.title;
   $('chinese').textContent=currentScene.zh;
+  PracticeTools.guide(currentGame,currentScene,writing);
   $('translation').value=round.text;
   $('translation').readOnly=!writing;
   $('translation').placeholder=writing?'用自己的话写下来，或者先口述，再展开对照。':'本次为口述练习';
   $('translationLabel').textContent=writing?'你的英文回译':'你的原回答';
   $('beforeHint').hidden=writing||!isText(round.original)||round.original===round.text;
   $('beforeText').textContent=writing?'':round.original||'';
-  $('pastRound').hidden=!writing||study.rounds[sceneKey(currentGame,currentScene)]?.phase!=='done';
+  const prior=study.rounds[sceneKey(currentGame,currentScene)];
+  $('pastRound').hidden=!writing||prior?.phase!=='done'||(currentScene.auto&&prior?.members?.join(',')!==round.members.join(','));
   $('draftStatus').textContent=writing?(round.text?'已恢复草稿':'可输入，也可口述'):'';
   $('tryTools').hidden=!writing;$('hintBlock').hidden=true;
   $('comparison').hidden=writing;$('gradeActions').hidden=done;$('done').hidden=!done;
-  if(writing)renderHints();else showComparison();
+  if(writing){
+    $('reference').replaceChildren();$('refTools').replaceChildren();$('sourceNotes').replaceChildren();$('wordChecks').replaceChildren();
+    renderHints();
+  }else showComparison();
 }
 $('pastRound').onclick=()=>{
   round=study.rounds[sceneKey(currentGame,currentScene)];
@@ -454,6 +482,8 @@ function showReference(){
   text.append(en.slice(pos));
   const audio=speaker(en);audio.title='听参考译文';audio.setAttribute('aria-label',audio.title);
   $('refTools').replaceChildren(audio);
+  PracticeTools.reference(currentGame,currentScene);
+  if(currentScene.auto)return;
   const file=readings.find(r=>r.words.some(([w])=>w===targets[0][0]))?.file;
   const ch=currentGame.chapters?.[currentScene.chapter];
   if(file&&currentGame.id==='re7'&&!currentScene.customPlace)$('refTools').append(link('https://www.evilresource.com/resident-evil-7/files/'+file,'查看游戏原文 ↗'));
@@ -506,18 +536,30 @@ function gradeStatus(){
 $('finish').onclick=()=>{
   if(round.phase!=='compare'||round.ratings.some(n=>n<0))return;
   const now=day();
-  let changed=false;
+  const previous=new Map();
   currentScene.targets.forEach(([word],i)=>{
     const c=linkedCard(currentScene,word);
     if(!c||c.due>now)return;
+    previous.set(c,{...c});
     delete c.untouched;
     if(round.ratings[i]===0){c.due=now+intervals[c.level];c.level=Math.min(c.level+1,intervals.length-1)}
     else{c.due=now+1;if(round.ratings[i]===2)c.level=0}
-    changed=true;
   });
+  if(previous.size&&!saveLocal()){
+    for(const [card,snapshot] of previous)Object.assign(card,snapshot);
+    $('gradeNote').textContent='进度未保存。请检查浏览器存储空间或其他标签页的更改，再试一次。';
+    return;
+  }
+  const last=round.last;
   round.phase='done';round.last=now;
-  if(changed)persist();
-  keepRound();displayRound();$('done').scrollIntoView({block:'nearest'});
+  if(!keepRound()){
+    for(const [card,snapshot] of previous)Object.assign(card,snapshot);
+    if(previous.size)saveLocal();
+    round.phase='compare';round.last=last;
+    $('gradeNote').textContent='进度未保存。请先导出备份，检查浏览器的可用空间。';
+    return;
+  }
+  displayRound();$('done').scrollIntoView({block:'nearest'});
 };
 
 // Additional games and scenes stay private. A single entry creates a usable first exercise.
@@ -566,5 +608,5 @@ $('addForm').onsubmit=e=>{
     cards.push(card);
     if(!addingGame)attachTarget(card,currentGame,$('chapter').value);
   }
-  persist();$('composer').close();location.hash=sceneURL(g,s);
+  invalidateGames();persist();$('composer').close();location.hash=sceneURL(g,s);
 };

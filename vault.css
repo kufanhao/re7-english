@@ -1,0 +1,31 @@
+[data-vault-status]{display:block;color:var(--dim);font-size:13px;margin-top:4px;overflow-wrap:anywhere}
+[data-vault-status].vaultWarn{color:var(--glint)}
+#vaultDialog{width:min(530px,94vw);max-height:86vh;max-height:86dvh;padding:22px;color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:15px;overscroll-behavior:contain}
+#vaultDialog::backdrop{background:#07110ebd}
+#vaultDialog h2{font-size:21px}
+#vaultDialog button.tiny{padding:7px 12px;font-size:14px}
+#vaultDialog button.primary{background:var(--focus);color:var(--focusText);border-color:var(--focus)}
+#vaultDialog button.primary:hover{filter:brightness(.92)}
+#vaultDialog>p{font-size:14px;color:var(--dim);margin:12px 0}
+#vaultDialog [role=status]{color:var(--glint)}
+#vaultDialog .vaultList{margin-top:15px}
+#vaultDialog details{border-top:1px solid var(--edge);padding:0 10px}
+#vaultDialog details[open]{background:var(--faint);padding-bottom:14px}
+#vaultDialog summary{display:flex;gap:10px;align-items:center;padding:12px 0;list-style:none;color:var(--ink);font-size:15px}
+#vaultDialog summary::-webkit-details-marker{display:none}
+#vaultDialog summary div{min-width:0;flex:1}
+#vaultDialog summary small{display:block;font-size:13px;color:var(--dim)}
+#vaultDialog summary span{font-size:14px;color:var(--accent);white-space:nowrap}
+#vaultDialog summary:after{content:'＋';color:var(--accent)}
+#vaultDialog details[open] summary:after{content:'−'}
+#vaultDialog .vaultList p{margin:0 0 10px;font-size:14px;color:var(--dim);overflow-wrap:anywhere}
+#vaultDialog .vaultList p.vaultExamples{font:500 16px/1.55 Georgia,serif;color:var(--ink)}
+#vaultDialog .danger{margin-left:auto;background:none;border-color:transparent}
+#vaultDialog .vaultEmpty{padding:14px;background:var(--faint);border-radius:8px}
+@media(max-width:500px){
+ #vaultDialog{padding:16px}
+ #vaultDialog button.tiny{padding:7px 9px;font-size:13px}
+ #vaultDialog .row{gap:6px}
+ #vaultDialog details{padding-left:7px;padding-right:7px}
+ #vaultDialog summary{font-size:14px}
+}

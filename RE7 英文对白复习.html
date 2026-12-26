@@ -2,7 +2,7 @@
 <html lang="zh-CN" spellcheck="false">
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="connect-src https://cdn.jsdelivr.net/gh/Davis24/video-game-text-dataset@e576ec7a26d66bacc9eb4fe5dc2e5f138f713c47/series/ https://www.dawnborn.com/wp-json/wp/v2/pages https://cdn.jsdelivr.net/gh/Rokinas14/tlou-part1-translation@0cd980d27597c61a34307a2712bf497659c19257/data/; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self'; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="connect-src https://cdn.jsdelivr.net/gh/Davis24/video-game-text-dataset@e576ec7a26d66bacc9eb4fe5dc2e5f138f713c47/series/ https://www.dawnborn.com/wp-json/wp/v2/pages https://cdn.jsdelivr.net/gh/Rokinas14/tlou-part1-translation@0cd980d27597c61a34307a2712bf497659c19257/data/; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self'; img-src 'self' data: blob:">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>锚点英语 · 游戏库</title>
 <script>
@@ -206,7 +206,9 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
 #speechHint{position:fixed;z-index:9;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:92vw;background:var(--paper);color:var(--accent);border:1px solid var(--edge);border-radius:10px;box-shadow:0 5px 26px #0003;padding:12px 16px;font-size:14px}
 @media(max-width:700px){#saved .wordgrid .wordtext{font-size:17px;white-space:normal;overflow-wrap:anywhere}.spoken{gap:4px}}
 </style>
-<link rel="stylesheet" href="./anchor.css?v=6">
+<link rel="stylesheet" href="./anchor.css?v=7">
+<link rel="stylesheet" href="./learning.css?v=7">
+<link rel="stylesheet" href="./vault.css?v=7">
 <header><div class="wrap">
 <div class="topline row between">
 <a class="brand" href="#games" aria-label="锚点英语 · 游戏库"><svg width="30" height="32" viewBox="0 0 32 34" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="6" r="3.5"/><path d="M16 10v20m-5-17h10M3 15v10l13 6 13-6V15l-9 5M3 15l9 5"/></g></svg>Anchor English</a>
@@ -218,33 +220,34 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
 </div></div>
 <div id="bookHeading" class="row between" hidden>
   <h1>我的生词本</h1>
-  <button id="newCard">＋ 记一个词</button>
+  <div class="row"><button data-batch>批量记词</button><button id="newCard">＋ 记一个词</button></div>
 </div>
 </div></header>
 <div id="warning" class="warning" hidden>浏览器无法保存记录。关闭本页前请导出备份。</div>
 <main id="shelf" class="wrap" hidden>
   <div class="row between lead">
-    <div><h1>我的游戏库</h1><p>读一段熟悉的剧情，试着用英语把它讲出来。</p></div>
+    <div><h1>我的游戏库</h1><p>看中文情节，试着用英语讲出来。</p></div>
     <div class="row shelfActions">
       <a class="cta" href="#vocabulary">我的生词本 <span id="wordTotal"></span> ↗</a>
+      <button data-batch class="start">＋ 批量记词</button>
       <button class="addGame" id="addGame">＋ 添加游戏</button>
     </div>
   </div>
   <div id="gameTiles"></div>
-  <section class="localData row between" aria-label="本机资料">
-    <div><h2>本机资料</h2><p>只保存在当前浏览器。换设备或清除数据前，请先导出备份。</p></div>
-    <div class="row"><button id="shelfImport">导入资料</button><button id="shelfExport">导出备份</button></div>
-  </section>
   <section id="queue">
-    <div class="row between"><h2>今天待回译 <span id="queueCount"></span></h2><button id="resume" class="start">继续回译 →</button></div>
+    <div class="row between"><h2>今天待回译 <span id="queueCount"></span><small id="queueWords"></small></h2><button id="resume" class="start">继续回译 →</button></div>
     <div id="queueRows"></div>
     <button id="moreScenes" hidden>展开其余情节</button>
+  </section>
+  <section class="localData row between" aria-label="本机资料">
+    <div><h2>本机资料</h2><p>记录和截图仅保存在当前浏览器。换设备前请导出备份。</p><small data-vault-status></small></div>
+    <div class="row"><button type="button" data-vault-open>备份历史</button><button id="shelfImport">导入资料</button><button id="shelfExport">导出备份</button></div>
   </section>
 </main>
 <main id="practice" class="wrap" hidden>
   <div class="row between gameHead">
     <div><a href="#games">游戏库</a>　/　<span id="gameName"></span></div>
-    <div class="row"><button class="tiny" id="addScene">＋ 添加情节</button></div>
+    <div class="row"><button class="tiny" data-batch="game">批量记词</button><button class="tiny" id="addScene">＋ 添加情节</button></div>
   </div>
   <section id="seriesPanel" hidden aria-label="作品与英文对白">
     <div class="workBanner">
@@ -269,8 +272,8 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
     </div>
   </section>
   <section id="emptyGame" hidden>
-    <h2>添加第一段情节</h2>
-    <p class="caption">写下你熟悉的中文剧情，再填入英文参考译文和目标词。已有资料包或备份也可以直接导入。</p>
+    <h2>开始第一段回译</h2>
+    <p class="caption">在「对白与词卡」中记下新词，系统会按情节生成练习。也可以自己写一段中文剧情和英文参考译文。</p>
     <div class="row"><button id="firstScene" class="start">＋ 添加情节</button><button id="emptyImport">导入资料</button><a href="#vocabulary">打开生词本 →</a></div>
   </section>
   <div class="practiceGrid">
@@ -279,22 +282,28 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
       <div id="sceneList"></div><select id="chooseScene" aria-label="切换情节"></select>
     </aside>
     <section class="exercise">
-      <article class="story"><div id="origin"></div><h1 id="storyTitle"></h1><p id="chinese"></p></article>
+      <article class="story">
+        <button type="button" id="scenePicture" aria-label="放大场景画面" title="放大场景画面"></button>
+        <div id="origin"></div><h1 id="storyTitle"></h1><p id="chinese"></p>
+        <div id="translationMode" class="row"></div>
+      </article>
       <section class="writing">
         <div class="row between"><label for="translation" id="translationLabel">你的英文回译</label><small id="draftStatus" role="status"></small></div>
         <textarea id="translation" rows="5" maxlength="5000" lang="en" spellcheck="false" autocapitalize="sentences" autocomplete="off" placeholder="用自己的话写下来，或者先口述，再展开对照。"></textarea>
         <details id="beforeHint" hidden><summary>回看第一次提示前的回答</summary><p id="beforeText" lang="en"></p></details>
         <div class="row between" id="tryTools">
           <button id="hintBtn">给我一点提示</button>
+          <button id="hearLine" title="使用本机美式语音朗读">听英文朗读</button>
           <button id="compare" class="start">我译好了，开始对照 →</button>
         </div>
         <div id="hintBlock" hidden aria-live="polite"></div>
         <button class="tiny" id="pastRound" hidden>查看上次对照</button>
       </section>
       <section id="comparison" hidden>
-        <div class="row between"><h2>参考译文</h2><span id="refTools" class="row"></span></div>
+        <div class="row between"><h2 id="refTitle">参考译文</h2><span id="refTools" class="row"></span></div>
         <p id="reference" lang="en"></p>
-        <p class="caption">根据游戏内容改写。标记只检查目标词和常见词形，同义表达也可以成立。</p>
+        <div id="sourceNotes" class="row"></div>
+        <p class="caption" id="refCaption">根据游戏内容改写。标记只检查目标词和常见词形，同义表达也可以成立。</p>
         <h2>你是怎么想起来的？</h2>
         <div id="wordChecks"></div>
         <div class="row between" id="gradeActions"><small id="gradeNote" role="status"></small><button class="start" id="finish">保存本段回忆</button></div>
@@ -304,6 +313,7 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
     </section>
   </div>
 </main>
+<dialog id="largeFrame" aria-label="场景画面"><button type="button" aria-label="关闭大图">×</button><img alt=""></dialog>
 <dialog id="composer" aria-labelledby="dialogTitle">
   <form id="addForm">
     <div class="row between"><h2 id="dialogTitle">添加游戏</h2><button type="button" id="closeAdd" aria-label="关闭">×</button></div>
@@ -353,6 +363,11 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
 <label>美式音标 · IPA<input id="ipa" maxlength="260" spellcheck="false" autocomplete="off" placeholder="从本机资料匹配，也可手填"></label>
 
 <label>中文释义或笔记<textarea id="note" rows="2" maxlength="1500" placeholder="匹配后可直接保存，也可补充释义"></textarea></label>
+<div id="entryPhoto" class="photoPicker"></div>
+<details id="personalize"><summary>调整回译场景</summary>
+  <label>场景名<input id="customLocation" maxlength="80" placeholder="同章同名的词会一起复习"></label>
+  <label>中文回译提示<textarea id="customPrompt" maxlength="1000" rows="2" placeholder="留空时根据原文和场景自动生成"></textarea></label>
+</details>
 <div class="row between"><button class="primary" id="save">存入生词本</button><button type="button" id="cancel" hidden>取消编辑</button><a id="dict" target="_blank" rel="noreferrer">去剑桥词典查询此词 ↗</a></div></form>
 <p id="notice" role="status"></p>
 <small id="sourcePrivacy">查原句时只读取公开章节或字幕，不发送输入的词和笔记。匹配结果保存在本机。</small></section>
@@ -395,10 +410,34 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
     <div id="saved"></div>
   </section>
   <div class="row between book-foot"><small>点开单词查看完整笔记、原文和编辑选项。</small>
-    <div class="row"><button id="bookExport" class="tiny">导出备份</button><button id="bookImport" class="tiny">导入备份</button></div>
+    <div class="row"><small data-vault-status></small><button type="button" data-vault-open class="tiny">备份历史</button><button id="bookExport" class="tiny">导出备份</button><button id="bookImport" class="tiny">导入备份</button></div>
   </div>
   <div id="bookStatus" role="status"></div>
 </main>
+<dialog id="batch" aria-labelledby="batchTitle">
+  <div class="batchTop"><div class="row between"><h2 id="batchTitle">批量记词</h2><button id="batchClose" type="button" aria-label="关闭批量记词">×</button></div>
+    <p id="batchInfo" class="caption"></p>
+  </div>
+  <div id="batchBody">
+    <section id="batchInput">
+      <div class="batchFields">
+        <label>作品<select id="batchWork"></select></label>
+        <label id="batchChapterLabel">章节<select id="batchChapter"></select></label>
+      </div>
+      <label>粘贴这一轮的词<textarea id="batchText" rows="8" spellcheck="false" placeholder="power outage&#10;investigation&#10;clearance  通行权限"></textarea></label>
+      <p class="caption">在本机匹配释义、音标和游戏场景。你可以逐条核对，再一起保存。</p>
+    </section>
+    <section id="batchPreview" hidden>
+      <div id="batchPhoto" class="photoPicker" aria-label="给选中的词添加相同的截图"></div>
+      <div id="batchRows"></div>
+    </section>
+  </div>
+  <div class="batchBottom row between">
+    <small id="batchMessage" role="status"></small>
+    <div class="row"><button type="button" id="batchBack" hidden>返回修改</button><button id="batchAnalyze" type="button" class="primary">匹配词义与场景 →</button><button id="batchSubmit" class="primary" type="button" hidden>保存</button></div>
+  </div>
+</dialog>
+<div id="savedTip" hidden role="status"></div>
 <dialog id="editor" aria-labelledby="formTitle"><button type="button" id="closeEditor" aria-label="关闭编辑">×</button></dialog>
 <footer class="wrap"><p><a href="./sources.html" target="_blank" rel="noreferrer">章节图片与对白来源 ↗</a>　点击外部链接会打开第三方网站。点击词典链接会将所查的词发给剑桥词典。</p><p>英文资料来自 Dawnborn、Game Scripts Wiki、GameFAQs 等玩家整理稿，以及 Naughty Dog 访谈、Prima Games 和 Gamer Guides 的攻略。版本和分支不同，个别对白可能有出入。</p></footer>
 <div id="speechHint" role="status" hidden></div>
@@ -425,6 +464,7 @@ const jump=(url,word)=>url+'#:~:text='+encodeURIComponent(word.trim()).replaceAl
 const tidy=s=>s.toLowerCase().trim().replace(/[’‘]/g,"'").replace(/\s+/g,' ');
 const pronunciations=new Map();
 function applyMaterial(){
+  invalidateGames();
   const library=study.material?.library;
   groups=library?.groups||[];
   readings=library?.readings||[];
@@ -437,7 +477,7 @@ function applyMaterial(){
   for(const {words} of readings)for(const [word,ipa] of words)pronunciations.set(tidy(word),ipa);
 }
 function ipaFor(word,custom=''){
-const val=custom.trim().replace(/^\/+|\/+$/g,'').trim()||pronunciations.get(tidy(word).replace(/-/g,' ').replace(/[.?!]+$/,''));return val?'/'+val+'/':''
+const val=custom.trim().replace(/^\/+|\/+$/g,'').trim()||pronunciations.get(tidy(word).replace(/-/g,' ').replace(/[.?!]+$/,''));return val?'/'+val+'/':Lexicon.lookup(word).ipa
 }
 function ipaTag(value){const el=create('span',value,'ipa');el.lang='en-US';el.title='美式音标 · IPA';return el}
 const speech=window.speechSynthesis;
@@ -505,13 +545,15 @@ window.addEventListener('hashchange',stopSpeech);
 const storage='re7-english-cards-v1';
 const day=()=>{let d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000};
 const intervals=[1,3,7,14,30];
-const valid=c=>c&&typeof c.word==='string'&&c.word.trim()&&(c.ipa===undefined||typeof c.ipa==='string')&&typeof c.note==='string'&&c.note.trim()&&typeof c.place==='string'&&c.place.trim()&&Number.isInteger(c.level)&&c.level>=0&&c.level<intervals.length&&Number.isSafeInteger(c.due)&&c.due>0&&c.due<1000000;
+const valid=c=>c&&[c.word,c.note,c.place].every(v=>typeof v==='string'&&v.trim())&&
+  [c.ipa,c.promptZh,c.sceneName,c.customGame].every(v=>v===undefined||typeof v==='string')&&
+  Number.isInteger(c.level)&&c.level>=0&&c.level<intervals.length&&Number.isSafeInteger(c.due)&&c.due>0&&c.due<1000000;
 let cards=[],edit=null,canSave=true;
 const batchKey=storage+'-main-house-files-1';
 const seenKey=storage+'-library-seen';
 function saveLocal(){
-if(!canSave)return false;
-try{localStorage.setItem(storage,JSON.stringify(cards));return true}
+if(!canSave||window.Vault?.stale())return false;
+try{localStorage.setItem(storage,JSON.stringify(cards));invalidateGames();window.Vault?.changed();return true}
 catch{$('warning').hidden=false;return false}
 }
 function persist(){assignSerials();const ok=saveLocal();refresh();return ok}
@@ -672,7 +714,7 @@ function record(c,now){
     if(context){
       const {game,ref}=context;
       const preview=create('div',undefined,'savedMatch');
-      renderSource(preview,game,ref);
+      renderSource(preview,game,ref,c);
       notes.append(preview);
       if(game.series)actions.append(localLink(archiveURL(game,ref.chapter??''),'查场景 →'));
     }else if(work){
@@ -687,14 +729,22 @@ function record(c,now){
       if(group)actions.append(link(jump(re7Index+group[2]+'/',c.word),'章节原文 ↗'))
     }
     if(!context&&cardGameId(c)&&works.some(g=>g.id===cardGameId(c)))actions.append(button('匹配原句',()=>openEditor(c),'tiny'));
+    if(!context&&c.photoId){
+      const frame=ScenePhotos.picture(null,{},c.word,c,'sourceStill');
+      if(frame)notes.append(frame);
+    }
     const sceneLink=findPractice(c);
     if(sceneLink)actions.append(localLink(sceneLink,'回译这段情节 →'));
     actions.append(link('https://dictionary.cambridge.org/dictionary/english-chinese-simplified/'+encodeURIComponent(c.word.toLowerCase().replace(/\s+/g,'-')),'查词 ↗'));
-    actions.append(button('编辑',()=>openEditor(c),'tiny'),button('删除',()=>{
+    actions.append(button('编辑',()=>openEditor(c),'tiny'),button('删除',async()=>{
       if(!confirm('从生词本删除 '+c.word+'？'))return;
-      cards=cards.filter(x=>x!==c);persist()
+      if(!await Vault.before('删除前')&&!confirm('本机未能创建备份，仍然删除吗？'))return;
+      const old=cards;cards=cards.filter(x=>x!==c);
+      if(!persist()){cards=old;invalidateGames();refresh();return notifyBook('删除失败，原词卡已保留。')}
+      ScenePhotos.discard(c.photoId);
     },'tiny danger'));
     notes.append(create('p',c.word+'  '+ipa+'\n'+c.note),create('small',c.place+'　·　复习等级 '+c.level+' / 4　·　复习日 '+dateLabel(c.due)),actions);
+    PracticeTools.connections(c,notes);
   }
   node.append(row,notes);return node;
 }
@@ -733,52 +783,40 @@ function notifyBook(message){
 function refresh(){
 $('count').textContent='我的生词本 · '+cards.length+' 个 →';renderList();
 $('shelfExport').disabled=$('bookExport').disabled=$('export').disabled=!(cards.length||study.material||study.custom.length||Object.keys(study.rounds).length);
-const scope=$('home').hidden?cards:cards.filter(c=>cardGameId(c)===currentGame.id);
-const due=scope.filter(c=>c.due<=day()).sort((a,b)=>a.due-b.due);
-const panel=$('review');panel.replaceChildren(create('div','DAILY RECALL　 /　 '+due.length,'eyebrow'));
-if(!due.length){panel.append(create('h2',scope.length?'今日复习完成':'这部作品还没有词卡'),create('p',scope.length?'下一次复习在 '+(Math.min(...scope.map(c=>c.due))-day())+' 天后。':'在左侧或上方选一个场景，点「记词」再保存。也可以直接在下方输入你听到的表达。','muted'));return}
-const c=due[0],ans=create('div',undefined,'reviewNote'),actions=create('div',undefined,'row');
-panel.append(create('div',c.word,'term'),create('small',c.place),ans,actions);ans.id='answer';ans.hidden=true;ans.append(create('p',c.note));
-const context=cardSource(c);if(context)renderSource(ans,context.game,context.ref);
-panel.querySelector('.term').append(speaker(c.word));
-const ipa=ipaFor(c.word,c.ipa);if(ipa)panel.querySelector('.term').after(ipaTag(ipa));
-actions.append(button('看释义',()=>{ans.hidden=false;actions.replaceChildren(button('明天再练',()=>{delete c.untouched;c.level=0;c.due=day()+1;persist()}),button('记住了 · '+intervals[c.level]+' 天后',()=>{delete c.untouched;c.due=day()+intervals[c.level];c.level=Math.min(c.level+1,intervals.length-1);persist()}))}))
+const panel=$('review');panel.replaceChildren();
+if(!$('home').hidden)renderSceneReview(panel);
 }
-$('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(exportStudy(),null,2)],{type:'application/json'}));const a=create('a');a.href=url;a.download='Anchor-English-'+dateLabel(day()).replaceAll('/','-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)};
+$('export').onclick=()=>Vault.exportCurrent();
 $('import').onclick=$('shelfImport').onclick=$('emptyImport').onclick=()=>$('file').click();
 $('shelfExport').onclick=()=>$('export').click();
-$('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{
-const backup=JSON.parse(await file.text());const data=Array.isArray(backup)?backup:backup.cards;if(!Array.isArray(data)||!data.every(valid))throw Error();
-if(!canSave||!studyWritable)throw Error('storage');
-if(!Array.isArray(backup))importStudy(backup);
-const before=cards.length;
-if(backup.kind==='material')loadBook(true);
-let added=cards.length-before,restored=0;
-const cardKey=c=>JSON.stringify([tidy(c.word),c.place]);
-const existing=new Map(cards.map((c,i)=>[cardKey(c),i]));
-const defaults=new Map(cards.flatMap((c,i)=>c.untouched?[[tidy(c.word),i]]:[]));
-for(const c of data){
-const key=cardKey(c),word=tidy(c.word),idx=existing.get(key)??(c.customGame?undefined:defaults.get(word)),old=cards[idx];
-if(!old){existing.set(key,cards.length);cards.push(c);added++}
-else if(old.untouched&&!c.untouched){if(edit===old)$('editor').close();existing.delete(cardKey(old));defaults.delete(word);existing.set(key,idx);cards[idx]={...c,serial:old.serial};restored++}
-}
-resetList();
-if(!persist())throw Error('storage');
-showView();
-notifyBook('已导入本机，新增 '+added+' 个词'+(restored?'，恢复 '+restored+' 张词卡':'')+'。')
-}catch(error){notifyBook(error.message==='storage'?'本机存储不可用或空间不足，请先导出备份。':'无法读取，请选择有效的 JSON 资料包或备份。')}e.target.value=''};
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{await mergeBackup(JSON.parse(await f.text()))}
+  catch(error){notifyBook(error.message==='storage'?'存储空间不足，未能导入。':'无法导入，请选择包含完整词卡和截图的 JSON 备份。')}
+  finally{e.target.value=''}
+};
 </script>
-<script src="./dialogues.js?v=6"></script>
-<script src="./catalog.js?v=6"></script>
-<script src="./anchor.js?v=6"></script>
-<script src="./source-reader.js?v=6"></script>
-<script src="./line-index.js?v=6"></script>
-<script src="./concordance.js?v=6"></script>
-<script src="./entry.js?v=6"></script>
+<script src="./dialogues.js?v=7"></script>
+<script src="./catalog.js?v=7"></script>
+<script src="./anchor.js?v=7"></script>
+<script src="./source-reader.js?v=7"></script>
+<script src="./line-index.js?v=7"></script>
+<script src="./concordance.js?v=7"></script>
+<script src="./lexicon-data.js?v=7"></script>
+<script src="./lexicon.js?v=7"></script>
+<script src="./scene-art.js?v=7"></script>
+<script src="./document-titles.js?v=7"></script>
+<script src="./photos.js?v=7"></script>
+<script src="./recall.js?v=7"></script>
+<script src="./study-tools.js?v=7"></script>
+<script src="./entry.js?v=7"></script>
+<script src="./batch.js?v=7"></script>
+<script src="./vault.js?v=7"></script>
+<script src="./library.js?v=7"></script>
 <script>
 const offlineSource=location.protocol==='file:'&&window.RE7_LIBRARY&&window.anchorGames?.[0];
 if(offlineSource)study.material={library:window.RE7_LIBRARY,scenes:offlineSource.scenes};
-applyMaterial();loadBook(!!offlineSource);if(assignSerials())saveLocal();dict();refresh();showView();
-let today=day();window.addEventListener('focus',()=>{if(today!==day()){today=day();refresh();if(!$('shelf').hidden)renderShelf()}});
+applyMaterial();loadBook(!!offlineSource);if(assignSerials())saveLocal();dict();refresh();showView();Vault.init();
+let today=day();window.addEventListener('focus',()=>{if(today!==day()){today=day();invalidateGames();refresh();if(!$('shelf').hidden)renderShelf()}});
 </script>
 </html>

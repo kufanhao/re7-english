@@ -13,10 +13,14 @@ details{padding:14px 0;border-bottom:1px solid var(--edge)}summary{font-weight:6
 </style>
 <a href="./">← 返回游戏库</a><h1>资料来源</h1>
 <p>本站为非官方英语学习工具。游戏名称、画面及文本归原权利人所有。缩略图用于辨认章节，画面可能与台词发生的时刻不同。点开作品即可查看每章的图片和出处。</p>
+<h2>离线词典与回译提示</h2>
+<p>中文释义参考 <a href="https://github.com/skywind3000/ECDICT">ECDICT</a>，美式音标主要由 <a href="https://github.com/cmusphinx/cmudict">CMUdict</a> 转写。部分发音为估算值，释义和音标均可自行修改。<a href="./LEXICON-LICENSES.txt">查看词典来源与许可</a></p>
+<p>中文情境根据章节、说话人、档案和词义整理，供回译练习使用。支持<a href="https://developer.chrome.com/docs/ai/translator-api">本机翻译</a>的浏览器还可翻译匹配到的英文原句。站内朗读使用设备语音。</p>
 <h2>英文对白与文档</h2>
 <p>《生化危机》的分章原文来自 <a href="https://www.dawnborn.com/game-transcripts/">Dawnborn</a>，档案来自 <a href="https://www.evilresource.com/">Evil Resource</a> 和 <a href="https://gamefaqs.gamespot.com/ps4/179835-resident-evil-2/faqs/76889/ghost-survivors">GameFAQs 的 Reala</a>。单页备用稿、《神秘海域》和《最后生还者 第二部》的对白来自 <a href="https://game-scripts-wiki.blogspot.com/">Game Scripts Wiki</a>。</p>
 <p>《最后生还者 第一部》和《遗落》使用 <a href="https://github.com/Rokinas14/tlou-part1-translation/tree/0cd980d27597c61a34307a2712bf497659c19257/data">Rokinas14 整理的英文字幕表</a>，只检索已按情节归类的部分。原表没有章节字段，章节依据场景推定。可对照 <a href="https://gamefaqs.gamespot.com/ps3/652686-the-last-of-us/faqs/68485">Shotgunnova 的英文稿</a>、<a href="https://www.naughtydog.com/podcasts/thelastofus/en/ep-03">顽皮狗官方访谈</a> 和实机视频。《遗落》的攻略线索来自 Prima Games、Gamer Guides。档案补充来自 <a href="https://github.com/Davis24/video-game-text-dataset">Davis24 的 Video Game Text Dataset</a>，位置参考 <a href="https://www.powerpyx.com/the-last-of-us-ps5-remake-collectibles-guide/">PowerPyx</a>。</p>
 <h2>实机画面和游戏资料</h2>
+<p>每部作品的章节列表下还列有场景和档案配图。部分配图取自同一场景的相邻时刻。</p>
 <details id="re7"><summary>生化危机 7 · 10 章</summary>
 <p><a href="https://www.dawnborn.com/game-transcripts/resident-evil-7-biohazard-game-transcript-all-dialogues/">英文资料 ↗</a></p><ol>
 <li>第 1 章 · 客房　<a href="https://www.gamersky.com/handbook/201701/862842_2.shtml">gamersky.com ↗</a>　<a href="https://img1.gamersky.com/image2017/01/20170125_lz_221_1/image005_S.jpg">图片出处 ↗</a></li>
@@ -199,4 +203,26 @@ details{padding:14px 0;border-bottom:1px solid var(--edge)}summary{font-weight:6
 <li>第 10 章 · 圣塔芭芭拉　<a href="https://www.gamepressure.com/the-last-of-us-part-ii/constance-2425/zfd605">gamepressure.com ↗</a>　<a href="https://www.gamepressure.com/the-last-of-us-part-ii/gfx/word/307406515.jpg">图片出处 ↗</a></li>
 <li>第 11 章 · 尾声　<a href="https://www.gamepressure.com/the-last-of-us-part-ii/the-resort/z1d607">gamepressure.com ↗</a>　<a href="https://www.gamepressure.com/the-last-of-us-part-ii/gfx/word/307451328.jpg">图片出处 ↗</a></li>
 </ol></details>
+<script src="./scene-art.js?v=7"></script>
+<script src="./document-titles.js?v=7"></script>
+<script>
+for(const [game,rows] of Object.entries(sceneArt)){
+  const group=document.createElement('details');
+  const title=document.createElement('summary');
+  title.textContent='场景与档案图片 · '+rows.length+' 处';
+  const items=document.createElement('ul');
+  for(const row of rows){
+    const li=document.createElement('li');
+    const label=documentTitles[game]?.[row.term]||row.term;
+    li.append(label+'　');
+    for(const [caption,url] of [['来源页面',row.page],['图片出处',row.image]]){
+      const a=document.createElement('a');a.href=url;a.textContent=caption+' ↗';
+      li.append(a,'　');
+    }
+    items.append(li);
+  }
+  group.append(title,items);
+  document.getElementById(game).append(group);
+}
+</script>
 </html>
