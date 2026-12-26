@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="zh-CN" spellcheck="false">
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; img-src 'self' data:">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>锚点英语 · 游戏库</title>
+<script>
+// Apply the saved palette before first paint.
+const themeKey='re7-theme';
+const systemDark=matchMedia('(prefers-color-scheme: dark)');
+let theme='system';
+try{
+  const savedTheme=localStorage.getItem(themeKey);
+  if(['dark','light'].includes(savedTheme))theme=savedTheme;
+}catch{}
+function applyTheme(){
+  document.documentElement.dataset.theme=theme==='system'?(systemDark.matches?'dark':'light'):theme;
+}
+applyTheme();
+systemDark.addEventListener('change',applyTheme);
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ea;color:#232922;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif}
+header{background:radial-gradient(ellipse at right top,#334e41,transparent 64%),#14241f;color:#f9f6ed;padding:34px 0 28px}
+.wrap{width:min(1100px,92%);margin:auto} h1,h2,h3,p{margin:0} h1{font-size:clamp(24px,4vw,38px);letter-spacing:.025em;margin:6px 0 10px}h1 b{color:#efbd69} h2{font-size:21px}h3{font-size:17px}
+.eyebrow,.num,kbd,.key{font:600 13px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.08em}.eyebrow{color:#efbd69;letter-spacing:.16em}
+a{color:#17604c;text-underline-offset:4px;text-decoration-thickness:1px}
+header p{color:#d9e2da;font-size:15px}nav,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}nav{margin-top:21px}nav a{color:#fff;border:1px solid #7f978d;padding:8px 14px;border-radius:6px;font-size:14px;text-decoration:none}nav a:first-child{background:#f5c77e;color:#202d23;border-color:#f5c77e;font-weight:bold}nav a:hover{border-color:#fff;box-shadow:0 0 0 1px #fff}
+main{display:grid;grid-template-columns:1.75fr 1fr;gap:28px;padding:28px 0}aside{min-width:0}
+.panel,details.chapter{background:#fffef9;border:1px solid #dcded3;border-radius:10px;margin-bottom:12px;overflow:hidden}.panel{padding:19px}.muted,small{color:#606b62;font-size:14px}.muted{margin:5px 0 12px}
+input,select,button,textarea{font:inherit;font-size:15px;border:1px solid #bdc6bb;color:inherit;border-radius:6px;background:#fff;padding:9px 11px;max-width:100%}input,select,textarea{width:100%;display:block;margin:6px 0 10px}textarea{resize:vertical}input:focus,textarea:focus,select:focus{outline:2px solid #30765d}
+button{cursor:pointer;color:#20523f;font-weight:550;line-height:1.5}button:hover{background:#e9efe8}.primary{background:#225d48;color:white;border-color:#225d48}.primary:hover{background:#133f2e}.row.between{justify-content:space-between}
+#search{flex:1;min-width:150px;margin:0}#searchForm{margin:13px 0 8px}#lookup{font-size:14px;display:block;margin:0 0 17px}
+summary{cursor:pointer}summary::marker{color:#39725b}details.chapter>summary{display:flex;align-items:center;gap:14px;padding:14px 16px}details.chapter>summary::-webkit-details-marker{display:none}
+details.chapter>summary:after{content:"＋";margin-left:auto;color:#40735b}details.chapter[open]>summary:after{content:"−"}
+.num{color:#6d5b37;background:#f6edda;min-width:34px;text-align:center;border-radius:4px;padding:5px}summary strong{font-size:17px;line-height:1.45}summary small{display:block;font-weight:400}
+.scene{border-top:1px solid #e6e7e0;padding:13px 18px;display:flex;align-items:center;gap:12px;justify-content:space-between}.scene p{font-size:14px;color:#606b62;margin-top:3px}.scene a{text-decoration:none;font-weight:600}.scene a:hover{text-decoration:underline}.key{letter-spacing:0;color:#1d604c}.scene button,.tiny{font-size:13px;padding:5px 9px;white-space:nowrap}
+#review{background:#233e34;color:#fff;border-color:#233e34}#review .muted,#review small{color:#d4e0da}#review .term{font:600 27px/1.3 Georgia,serif;margin:16px 0 6px;color:#ffcf84;overflow-wrap:anywhere}#review .row{margin-top:14px}#answer{padding:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}label{display:block;font-size:14px;font-weight:500}#saved>div{padding:10px 0;border-top:1px solid #ddd;overflow-wrap:anywhere}#saved small{display:block}#saved p{white-space:pre-wrap;font-size:15px}footer{padding:10px 0 38px;font-size:14px;color:#606b62}footer p{margin:6px 0}.warning{background:#ffe4bf;padding:10px}#notice{font-size:14px;color:#236149}#notice:not(:empty){margin-top:8px}
+@media(max-width:790px){main{grid-template-columns:1fr;gap:12px}header{padding:24px 0}nav a{padding:6px 10px}aside{display:flex;flex-direction:column}.panel{padding:16px}details.chapter>summary{padding:12px}.scene{padding:12px}.wrap{width:93%}}
+.ipa{font:400 16px/1.55 "Charis SIL","Arial","Helvetica Neue",sans-serif;color:#526358;overflow-wrap:anywhere;letter-spacing:normal}
+.scene .ipa{margin-left:9px}#review .ipa{font-size:19px;color:#f3e9d2;display:block;margin:0 0 6px}
+#pager[hidden]{display:none}#pager{margin-top:10px}button:disabled{opacity:.5;cursor:default}
+.theme-switch{display:flex;background:#101e1a;border:1px solid #50675d;border-radius:9px;padding:3px;gap:2px}
+.theme-switch button{display:flex;align-items:center;gap:6px;padding:6px 11px;color:#bbc9c1;border:0;background:transparent;font-size:14px}
+.theme-switch svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.theme-switch button:hover{background:#263a31;color:#f0ebdc}
+.theme-switch button[aria-pressed=true]{color:#ffcf84;background:#35483d}
+:focus-visible{outline:2px solid #7fba9c;outline-offset:3px}
+:root[data-theme=dark]{color-scheme:dark;--line:#323d37;--soft:#a6b3aa;--green:#92ceb0;--ink:#dbdfd5;--amber:#e4ba7a}
+[data-theme=dark] body{background:#101512;color:var(--ink)}
+[data-theme=dark] header{background:radial-gradient(ellipse at right top,#20362c,transparent 68%),#111d19;color:#e1e2d7;border-bottom:1px solid var(--line)}
+[data-theme=dark] :is(header p,nav a,#review small,#review .muted){color:#bdccc1}
+[data-theme=dark] nav a{border-color:#4e655a}
+[data-theme=dark] nav a:first-child{background:#433825;border-color:#79623e;color:#efcc93}
+[data-theme=dark] nav a:hover{border-color:var(--green);box-shadow:none}
+[data-theme=dark] :is(h1 b,.eyebrow,#review .term){color:var(--amber)}
+[data-theme=dark] :is(.panel,details.chapter){background:#19211d;border-color:var(--line)}
+[data-theme=dark] :is(.scene,#saved>div){border-color:var(--line)}
+[data-theme=dark] :is(.muted,small,.scene p,footer){color:var(--soft)}
+[data-theme=dark] .ipa{color:#b4c3b9}
+[data-theme=dark] :is(main a,.key,#notice),[data-theme=dark] summary::marker,[data-theme=dark] details.chapter>summary:after{color:var(--green)}
+[data-theme=dark] .num{color:var(--amber);background:#363022}
+[data-theme=dark] :is(input,textarea,select){background:#111814;border-color:#435249;color:var(--ink)}
+[data-theme=dark] :is(input,textarea)::placeholder{color:#8e9d93}
+[data-theme=dark] main button{background:#24372d;color:#bde2cc;border-color:#466451}
+[data-theme=dark] main button:hover{background:#304b3c}
+[data-theme=dark] main .primary{background:#306149;color:#e0f1e5}
+[data-theme=dark] main .primary:hover{background:#397355}
+[data-theme=dark] #review{background:#1e332a;color:var(--ink);border-color:#365143}
+[data-theme=dark] #review .ipa{color:#cec9b8}
+[data-theme=dark] .warning{background:#46331f;color:#efd3a9}
+@media(max-width:550px){.theme-switch{margin-left:auto}.theme-switch button{padding:6px 9px}.topline .eyebrow{font-size:11px}}
+/* Full-page vocabulary view, shared with the local review schedule. */
+[hidden]{display:none!important}
+:root{--paper:#fffef9;--edge:#d8ded4;--faint:#eff2e9;--muted:#606b62;--accent:#205e48;--gold:#8b5a18;--ochre:#c68c3d;--tea:#52836e;--selected:#e0ecdf}
+[data-theme=dark]{--paper:#19211d;--edge:#36473d;--faint:#1e2b24;--muted:#a6b3aa;--accent:#98d5b8;--gold:#ebc38b;--ochre:#c99655;--tea:#75ad94;--selected:#253e32}
+body.inbook header{padding:16px 0 20px}
+.inbook .topline .eyebrow,.inbook footer,body:not(.inbook) .backHome{display:none}
+.backHome{color:#c7dbcf;font-size:14px;text-decoration:none}
+.backHome:hover{text-decoration:underline}
+#bookHeading h1{font-size:clamp(24px,3vw,32px);margin:5px 0 0}
+#bookHeading .eyebrow{font-size:12px;margin-left:12px}
+#bookHeading button{background:#f1c582;border-color:#f1c582;color:#243229}
+[data-theme=dark] #bookHeading button{background:#433825;border-color:#79623e;color:#efcc93}
+#bookHeading button:hover{filter:brightness(1.12)}
+#libraryPage{display:block;padding:19px 0 32px}
+.overview{display:grid;grid-template-columns:1.55fr 1fr;gap:15px;margin-bottom:17px}
+#stats,.forecast,#directory{background:var(--paper);border:1px solid var(--edge);border-radius:13px;box-shadow:0 3px 8px #091c1104}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px}
+#stats button,#bars button,#saved .wordgrid{background:transparent;border:0;color:inherit}
+#stats button{display:flex;flex-direction:column;align-items:start;justify-content:center;text-align:left;padding:10px 14px;border-radius:9px;gap:5px;font-weight:500;min-width:0}
+#stats button span{font-size:14px;color:var(--muted)}
+#stats b{font:600 31px/1.15 Georgia,serif;color:var(--accent)}
+#stats button:nth-child(2) b{color:var(--gold)}
+#stats i{height:4px;background:var(--edge);border-radius:5px;width:100%;margin-top:5px;overflow:hidden}
+#stats i:before{display:block;content:"";width:var(--pct);height:100%;background:var(--tea);border-radius:inherit}
+#stats button:nth-child(2) i:before{background:var(--ochre)}
+#stats button:hover,#bars button:hover,#saved .wordgrid:hover{background:var(--faint)}
+#stats button[aria-pressed=true],#bars button[aria-pressed=true]{background:var(--selected)}
+.forecast{padding:11px 16px 8px;font-size:14px}
+.forecast small{font-size:12px}
+#bars{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:4px}
+#bars button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:3px 1px;font-size:12px;line-height:1.3;gap:3px;height:69px;font-variant-numeric:tabular-nums;color:var(--muted)}
+#bars b{color:var(--accent)}
+#bars i{width:min(27px,75%);background:var(--tea);border-radius:4px 4px 1px 1px}
+#bars button:first-child i{background:var(--ochre)}
+#bars button:first-child b{color:var(--gold)}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,29%) 144px auto;gap:10px;padding:15px 18px 12px}
+#directory :is(input,select){margin:0;min-width:0;font-size:14px}
+#pager{position:sticky;top:0;z-index:2;margin:0;background:var(--paper);padding:6px 18px 12px;border-bottom:1px solid var(--edge)}
+#pager .row{gap:5px}
+#pager select{width:auto;padding:5px;font-size:13px}
+#pageNum{width:70px;padding:5px 7px}
+#jumpPage{margin-left:6px}
+#numbers button{min-width:31px;padding:5px}
+#numbers [aria-current=page]{color:var(--paper);background:var(--accent);border-color:var(--accent)}
+.wordgrid{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1.94fr) 105px 16px;align-items:center;gap:13px;text-align:left;width:100%}
+#headings{background:var(--faint);padding:7px 20px;color:var(--muted);font-size:12px;font-weight:600}
+#saved .record{padding:0;border-top:1px solid var(--edge)}
+#saved .wordgrid{border-radius:0;padding:10px 20px;line-height:1.4;font-weight:400}
+#saved .wordgrid:has([aria-expanded=true]){background:var(--faint)}
+.serial{color:var(--muted);font:13px ui-monospace,monospace;overflow-wrap:anywhere}
+.wordgrid :is(.gloss,.wordtext,.ipa,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.wordgrid .wordtext{font:600 19px/1.4 Georgia,serif;color:var(--accent)}
+.wordgrid .ipa{font-size:15px}
+.wordgrid small{font-size:13px;color:var(--muted);margin-top:3px}
+.wordgrid .status{color:var(--accent);font-size:13px}
+.wordgrid .status.now{color:var(--gold)}
+.wordgrid .level{display:flex;gap:3px;margin-top:7px}
+.level i{height:5px;width:14px;border-radius:2px;background:var(--edge)}
+.level i.on{background:var(--tea)}
+.more{font-size:18px;color:var(--muted)}
+.notes{padding:15px 24px 17px 97px;background:var(--faint)}
+.notes .row{margin-top:10px}
+.notes .row a{font-size:14px;margin-right:7px}
+#saved .notes small{white-space:normal;margin-top:6px}
+#saved .notes .danger{color:#ad4438;margin-left:auto}
+[data-theme=dark] #saved .notes .danger{color:#ffafa5}
+#saved .empty{text-align:center;padding:40px 10px;color:var(--muted)}
+.book-foot{margin-top:16px}
+#editor{width:min(460px,94vw);padding:0;color:inherit;background:var(--paper);border:1px solid var(--edge);border-radius:13px}
+#editor::backdrop{background:#07110ec2}
+#editor .panel{margin:0;border:none}
+#closeEditor{position:absolute;right:16px;top:14px;font-size:20px;padding:0 9px}
+#bookStatus{font-size:14px;color:var(--accent)}
+@media(max-width:830px){
+.overview{grid-template-columns:1.1fr 1fr;gap:8px}
+#stats button{padding:8px}
+.wordgrid{grid-template-columns:49px minmax(0,1fr) minmax(0,1.45fr) 86px 15px;gap:8px}
+#jumpPage{margin-left:0}
+#pager{padding:8px 11px}
+.filters{grid-template-columns:minmax(0,1fr) minmax(0,26%) 120px auto;padding:12px}
+}
+@media(max-width:700px){
+.overview{grid-template-columns:1fr;margin-bottom:10px}
+#stats button{padding:6px 9px;gap:1px}
+#stats b{font-size:24px}
+.forecast{padding:8px 12px}
+#bars button{height:58px}
+.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px;padding:10px}
+#filterWords{grid-column:1/-1}
+#directory :is(input,select,button){font-size:13px}
+#directory :is(input,select){padding:7px}
+#pager{gap:5px}
+#pager .row{gap:4px}
+#pager select{padding:3px}
+#pageInfo{font-size:13px}
+#numbers{display:none}
+#paging{width:100%;justify-content:space-between}
+#jumpPage{margin-left:auto}
+#headings{display:none}
+#saved .wordgrid{grid-template-columns:43px minmax(0,1fr) 74px 12px;gap:5px;padding:12px 9px}
+.wordgrid .definition{grid-column:2/-1;grid-row:2}
+.wordgrid .wordtext{font-size:18px}
+.wordgrid .ipa{font-size:14px}
+.serial{font-size:11px}
+.status .level i{width:10px}
+.notes{padding:10px 14px 15px}
+#bookHeading .eyebrow{display:none}
+#libraryPage{padding:12px 0 26px}
+#bookHeading{margin-top:7px}
+#bookHeading button{padding:7px 10px}
+.inbook .backHome{font-size:13px}
+}
+/* Pronunciation controls stay separate from the detail toggle. */
+.spoken{display:flex;gap:6px;align-items:center;min-width:0}
+#saved .wordgrid{cursor:pointer}
+#saved .wordgrid button.wordtext{background:none;border:0;border-radius:0;padding:0;min-width:0;text-align:left;color:var(--accent)}
+#saved .wordtext:hover{text-decoration:underline;text-underline-offset:3px}
+main button.listen,[data-theme=dark] main button.listen{
+  display:inline-grid;place-items:center;vertical-align:middle;flex:none;
+  padding:0;width:29px;height:29px;border:0;border-radius:50%;
+  background:var(--faint);color:var(--accent);cursor:pointer;
+}
+.listen svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#review .listen{background:#ffffff18;color:#ffda99;width:33px;height:33px;margin-left:9px}
+.scene .listen{margin-left:6px}
+main button.listen:hover,[data-theme=dark] main button.listen:hover,#review .listen:hover{color:var(--paper);background:var(--accent)}
+main button.listen.playing,[data-theme=dark] main button.listen.playing,#review .listen.playing{background:#ebc182;color:#2e392c}
+@media(prefers-reduced-motion:no-preference){
+  .playing svg path:last-child{animation:voiceWave .65s ease-in-out infinite alternate}
+  @keyframes voiceWave{to{opacity:.2}}
+}
+#speechHint{position:fixed;z-index:9;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:92vw;background:var(--paper);color:var(--accent);border:1px solid var(--edge);border-radius:10px;box-shadow:0 5px 26px #0003;padding:12px 16px;font-size:14px}
+@media(max-width:700px){#saved .wordgrid .wordtext{font-size:17px;white-space:normal;overflow-wrap:anywhere}.spoken{gap:4px}}
+</style>
+<link rel="stylesheet" href="./anchor.css?v=3">
+<header><div class="wrap">
+<div class="topline row between">
+<a class="brand" href="#games" aria-label="锚点英语 · 游戏库"><svg width="30" height="32" viewBox="0 0 32 34" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="6" r="3.5"/><path d="M16 10v20m-5-17h10M3 15v10l13 6 13-6V15l-9 5M3 15l9 5"/></g></svg>Anchor English</a>
+<div class="topnav"><a href="#games">游戏库</a><a id="studyLink" href="#game/re7">情节回译</a><a href="#vocabulary">生词本</a></div>
+<div class="theme-switch" role="group" aria-label="页面外观">
+<button type="button" data-mode="system"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/></svg>跟随系统</button>
+<button type="button" data-mode="light"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>浅色</button>
+<button type="button" data-mode="dark"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11 9.4 9.4 0 1 0 11 11Z"/></svg>深色</button>
+</div></div>
+<div id="homeHeading" hidden><h1>生化危机 <b>7</b>　英文对白复习</h1>
+<p>记得画面，就按场景找。只听清了一个词，就在主线长文里搜。</p>
+<nav>
+<a id="all" href="https://game-scripts-wiki.blogspot.com/2018/12/resident-evil-7-full-transcript.html" target="_blank" rel="noreferrer">主线单页全文 ↗</a>
+<a id="source" href="https://www.dawnborn.com/game-transcripts/resident-evil-7-biohazard-game-transcript-all-dialogues/" target="_blank" rel="noreferrer">分章对白与 DLC ↗</a>
+<a href="https://www.evilresource.com/resident-evil-7/files" target="_blank" rel="noreferrer">信件与笔记 ↗</a>
+<a href="#vocabulary">我的生词本 →</a>
+</nav></div>
+<div id="bookHeading" class="row between" hidden>
+  <h1>我的生词本</h1>
+  <button id="newCard">＋ 记一个词</button>
+</div>
+</div></header>
+<div id="warning" class="warning" hidden>浏览器无法保存记录。关闭本页前请导出备份。</div>
+<main id="shelf" class="wrap" hidden>
+  <div class="row between lead">
+    <div><h1>我的游戏库</h1><p>读一段熟悉的剧情，试着用英语把它讲出来。</p></div>
+    <a class="cta" href="#vocabulary">我的生词本 <span id="wordTotal"></span> ↗</a>
+  </div>
+  <div id="gameTiles"></div>
+  <section class="localData row between" aria-label="本机资料">
+    <div><h2>本机资料</h2><p>只保存在当前浏览器。换设备或清除数据前，请先导出备份。</p></div>
+    <div class="row"><button id="shelfImport">导入资料</button><button id="shelfExport">导出备份</button></div>
+  </section>
+  <section id="queue">
+    <div class="row between"><h2>今天待回译 <span id="queueCount"></span></h2><button id="resume" class="start">继续回译 →</button></div>
+    <div id="queueRows"></div>
+    <button id="moreScenes" hidden>展开其余情节</button>
+  </section>
+</main>
+<main id="practice" class="wrap" hidden>
+  <div class="row between gameHead">
+    <div><a href="#games">游戏库</a>　/　<span id="gameName"></span></div>
+    <div class="row"><a id="archiveLink" href="#resources">对白与词卡 ↗</a><button class="tiny" id="addScene">＋ 添加情节</button></div>
+  </div>
+  <section id="emptyGame" hidden>
+    <h2>添加第一段情节</h2>
+    <p class="caption">写下你熟悉的中文剧情，再填入英文参考译文和目标词。已有资料包或备份也可以直接导入。</p>
+    <div class="row"><button id="firstScene" class="start">＋ 添加情节</button><button id="emptyImport">导入资料</button><a href="#vocabulary">打开生词本 →</a></div>
+  </section>
+  <div class="practiceGrid">
+    <aside class="sceneIndex">
+      <div class="row between"><h2>情节回译</h2><small id="sceneCount"></small></div>
+      <div id="sceneList"></div><select id="chooseScene" aria-label="切换情节"></select>
+    </aside>
+    <section class="exercise">
+      <article class="story"><div id="origin"></div><h1 id="storyTitle"></h1><p id="chinese"></p></article>
+      <section class="writing">
+        <div class="row between"><label for="translation" id="translationLabel">你的英文回译</label><small id="draftStatus" role="status"></small></div>
+        <textarea id="translation" rows="5" maxlength="5000" lang="en" spellcheck="false" autocapitalize="sentences" autocomplete="off" placeholder="用自己的话写下来，或者先口述，再展开对照。"></textarea>
+        <details id="beforeHint" hidden><summary>回看第一次提示前的回答</summary><p id="beforeText" lang="en"></p></details>
+        <div class="row between" id="tryTools">
+          <button id="hintBtn">给我一点提示</button>
+          <button id="compare" class="start">我译好了，开始对照 →</button>
+        </div>
+        <div id="hintBlock" hidden aria-live="polite"></div>
+        <button class="tiny" id="pastRound" hidden>查看上次对照</button>
+      </section>
+      <section id="comparison" hidden>
+        <div class="row between"><h2>参考译文</h2><span id="refTools" class="row"></span></div>
+        <p id="reference" lang="en"></p>
+        <p class="caption">根据游戏内容改写。标记只检查目标词和常见词形，同义表达也可以成立。</p>
+        <h2>你是怎么想起来的？</h2>
+        <div id="wordChecks"></div>
+        <div class="row between" id="gradeActions"><small id="gradeNote" role="status"></small><button class="start" id="finish">保存本段回忆</button></div>
+      </section>
+      <div id="done" hidden></div>
+      <div class="row between sceneNav"><button id="previousScene">← 上一段</button><button id="nextScene">下一段 →</button></div>
+    </section>
+  </div>
+</main>
+<dialog id="composer" aria-labelledby="dialogTitle">
+  <form id="addForm">
+    <div class="row between"><h2 id="dialogTitle">添加游戏</h2><button type="button" id="closeAdd" aria-label="关闭">×</button></div>
+    <label id="newTitle">游戏名称<input id="gameTitle" maxlength="60" required></label>
+    <label>情节标题<input id="customTitle" maxlength="80" required></label>
+    <label>完整中文情节<textarea id="customZh" rows="3" maxlength="2000" required></textarea></label>
+    <label>英文参考译文<textarea id="customEn" rows="3" maxlength="3000" lang="en" required></textarea></label>
+    <label>目标词与释义，每行一组<textarea id="customWords" required rows="2" maxlength="1500" placeholder="escape 逃脱&#10;give up 放弃"></textarea></label>
+    <small>用空格隔开英文和中文，英文请用译文里的词形。内容仅保存在本机浏览器，目标词会加入生词本。</small>
+    <p id="addError" role="alert"></p>
+    <button class="start">保存并进入回译 →</button>
+  </form>
+</dialog>
+<main class="wrap" id="home" hidden>
+<section>
+<h2>今天玩到哪里了？</h2>
+<form class="row" id="searchForm"><input type="search" id="search" placeholder="搜本机场景、人物或词语" aria-label="筛选场景"><button type="button" id="clear">清空</button></form>
+<a id="lookup" target="_blank" rel="noreferrer" hidden></a>
+<p class="muted">点场景标题打开英文稿。若没有自动跳到对应句，按 <kbd>⌘ F</kbd> 或 <kbd>Ctrl F</kbd> 搜绿色英文词。点「记词」可把它带入生词本。</p>
+<div id="chapters"></div>
+<details class="panel"><summary>另一条结局路线 · 视频核对（含剧透）</summary>
+<p class="muted">两份主线文字稿都跟随选择 Mia 的路线。选了 Zoe 时，可从视频开头对照。</p>
+<div class="row between"><a href="https://www.youtube.com/watch?v=i-eq2m5hRgA&t=0s" target="_blank" rel="noreferrer">Zoe　00:00 ↗</a><a href="https://www.youtube.com/watch?v=i-eq2m5hRgA&t=724s" target="_blank" rel="noreferrer">Mia　12:04 ↗</a></div></details>
+<details class="panel"><summary>只听到一团连读，怎么找？</summary><p class="muted" style="margin:10px 0 0">试试把 going to 换成 gonna，把 got to 换成 gotta，把 out of 换成 outta。不同转写稿的拼法可能不一样。整句搜不到，就只搜一个有辨识度的实词。</p></details>
+</section>
+<aside>
+<section class="panel" id="review" aria-live="polite"></section>
+<section id="entryPanel" class="panel"><h2 id="formTitle">记一个词</h2>
+<p class="muted">可以改成整段搭配。把当时的画面写进释义里，明天更容易想起来。</p>
+<form id="entry">
+<label>单词或短语<input id="word" required maxlength="150" placeholder="输入英文单词或搭配" lang="en"></label>
+<label>美式音标 · IPA<input id="ipa" maxlength="260" spellcheck="false" autocomplete="off" placeholder="从本机资料匹配，也可手填"></label>
+<label>在哪儿听到的<select id="place"></select></label>
+<label>中文意思或场景笔记<textarea id="note" required rows="3" maxlength="1500" placeholder="记录这个词的意思和你遇到它时的画面"></textarea></label>
+<div class="row between"><button class="primary" id="save">存入生词本</button><button type="button" id="cancel" hidden>取消编辑</button><a id="dict" target="_blank" rel="noreferrer">去剑桥词典查询此词 ↗</a></div></form>
+<p id="notice" role="status"></p></section>
+<section class="panel"><a id="count" href="#vocabulary">我的生词本 →</a>
+<p class="muted">词库、回译和复习进度只保存在当前浏览器。换设备或清除数据前，请先导出备份。</p>
+<div class="row"><button id="export" class="tiny">导出备份</button><button id="import" class="tiny">导入备份</button><input type="file" id="file" accept=".json,application/json" hidden style="display:none"></div>
+</section>
+</aside>
+</main>
+<main id="libraryPage" class="wrap" hidden>
+  <section class="overview" aria-label="生词概览">
+    <div id="stats" role="group" aria-label="按复习状态筛选"></div>
+    <section class="forecast"><div class="row between"><strong>一周复习安排</strong><small>按下次复习日统计</small></div>
+      <div id="bars"></div>
+    </section>
+  </section>
+  <section id="directory" aria-label="生词目录">
+    <div class="filters">
+      <input type="search" id="filterWords" placeholder="搜单词、中文、音标或 #编号" aria-label="搜索生词">
+      <select id="placeFilter" aria-label="按场景筛选"><option value="">全部场景</option></select>
+      <select id="sortWords" aria-label="排序方式">
+        <option value="number">编号升序</option><option value="latest">编号降序</option>
+        <option value="alpha">字母 A–Z</option><option value="due">复习日优先</option>
+      </select>
+      <button id="resetFilters">重置</button>
+    </div>
+    <div id="pager" class="row between">
+      <div class="row"><small id="pageInfo" role="status"></small>
+        <select id="perPage" aria-label="每页词数"><option value="6">6 词 / 页</option><option value="12">12 词 / 页</option><option value="24">24 词 / 页</option></select>
+      </div>
+      <div class="row" id="paging">
+        <button class="tiny" id="prev">上一页</button>
+        <div id="numbers" class="row"></div>
+        <button class="tiny" id="next">下一页</button>
+        <form id="jumpPage" class="row"><input type="number" id="pageNum" min="1" aria-label="跳到第几页" placeholder="页码" required><button class="tiny">跳转</button></form>
+      </div>
+    </div>
+    <div id="headings" class="wordgrid"><span>编号</span><span>英文 / 美式音标</span><span>释义和场景</span><span>复习进度</span></div>
+    <div id="saved"></div>
+  </section>
+  <div class="row between book-foot"><small>点开单词查看完整笔记、原文和编辑选项。</small>
+    <div class="row"><button id="bookExport" class="tiny">导出备份</button><button id="bookImport" class="tiny">导入备份</button></div>
+  </div>
+  <div id="bookStatus" role="status"></div>
+  <dialog id="editor" aria-labelledby="formTitle"><button type="button" id="closeEditor" aria-label="关闭编辑">×</button></dialog>
+</main>
+<footer class="wrap"><p>点击外部链接会打开第三方网站。点击词典链接会将所查的词发给剑桥词典。</p><p>来源为 Dawnborn 分章对白、Game Scripts Wiki 主线长文、Evil Resource 文件库及 Fredericma45 双结局视频。文字稿为非官方转写，可能漏掉随机喊话、分支或个别字幕。</p></footer>
+<div id="speechHint" role="status" hidden></div>
+<script>
+// Optional private files are only read when opening a local copy directly.
+if(location.protocol==='file:'){
+  for(const file of ['词库','情节'])document.write('<script src="./private/'+file+'.js"><'+'/script>');
+}
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const modes=document.querySelectorAll('[data-mode]');
+function showMode(){for(const btn of modes)btn.setAttribute('aria-pressed',String(btn.dataset.mode===theme))}
+showMode();
+for(const btn of modes)btn.onclick=()=>{
+  theme=btn.dataset.mode;applyTheme();showMode();
+  try{localStorage.setItem(themeKey,theme)}catch{}
+};
+let groups=[],readings=[];
+const create=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n};
+const link=(url,label)=>{const a=create('a',label);a.href=url;a.target='_blank';a.rel='noreferrer';return a};
+const button=(label,fn,cls)=>{const b=create('button',label,cls);b.type='button';b.onclick=fn;return b};
+const jump=(url,word)=>url+'#:~:text='+encodeURIComponent(word.trim()).replaceAll('-','%2D');
+const tidy=s=>s.toLowerCase().trim().replace(/[’‘]/g,"'").replace(/\s+/g,' ');
+const pronunciations=new Map();
+function applyMaterial(){
+  const library=study.material?.library;
+  groups=library?.groups||[];
+  readings=library?.readings||[];
+  pronunciations.clear();
+  for(const [word,ipa] of Object.entries(library?.extraIPA||{}))pronunciations.set(word,ipa);
+  for(const [,,,items] of groups)for(const [,word,,,ipa] of items)pronunciations.set(tidy(word),ipa);
+  for(const {words} of readings)for(const [word,ipa] of words)pronunciations.set(tidy(word),ipa);
+  addPlaces(readings.map(r=>r.place));
+  for(const [zh,,,items] of groups)addPlaces(items.map(([name])=>zh+' · '+name));
+}
+function ipaFor(word,custom=''){
+const val=custom.trim().replace(/^\/+|\/+$/g,'').trim()||pronunciations.get(tidy(word).replace(/-/g,' ').replace(/[.?!]+$/,''));return val?'/'+val+'/':''
+}
+function ipaTag(value){const el=create('span',value,'ipa');el.lang='en-US';el.title='美式音标 · IPA';return el}
+const speech=window.speechSynthesis;
+let activeSpeech=null,hintTimer;
+function speechHint(message){
+  clearTimeout(hintTimer);
+  $('speechHint').textContent=message;
+  $('speechHint').hidden=false;
+  hintTimer=setTimeout(()=>{$('speechHint').hidden=true},6000);
+}
+function americanVoice(){
+  const voices=speech.getVoices().filter(v=>v.localService&&/^en[-_]US\b/i.test(v.lang));
+  const natural=v=>/Samantha|Ava\b|Allison|Alex\b|Zira|David|Aria|Jenny|Google US English/i.test(v.name);
+  return voices.find(v=>/Samantha/i.test(v.name))||voices.find(natural)||voices.find(v=>v.default)||voices[0];
+}
+function clearSpeech(){
+  if(!activeSpeech)return;
+  clearTimeout(activeSpeech.timer);
+  activeSpeech.btn.classList.remove('playing');
+  activeSpeech=null;
+}
+function stopSpeech(){
+  if(!activeSpeech)return;
+  clearSpeech();
+  speech.cancel();
+}
+function pronounce(word,btn){
+  if(!speech||!window.SpeechSynthesisUtterance){
+    speechHint('这个浏览器不支持朗读。请用 Safari、Chrome 或 Edge 打开网页。');return;
+  }
+  $('speechHint').hidden=true;
+  const failed=()=>{clearSpeech();speechHint('未能播放美式发音。请检查设备是否已安装英语（美国）语音，再试一次。')};
+  try{
+    stopSpeech();
+    const utterance=new SpeechSynthesisUtterance(word.trim());
+    const voice=americanVoice();
+    if(!voice){speechHint('请在设备上安装英语（美国）语音后重试。朗读只使用本机语音。');return}
+    utterance.voice=voice;
+    utterance.lang='en-US';
+    utterance.rate=0.9;
+    const current={btn,utterance};
+    activeSpeech=current;
+    btn.classList.add('playing');
+    // Late events from a cancelled word must not interrupt the next one.
+    utterance.onend=()=>{if(activeSpeech===current)clearSpeech()};
+    utterance.onerror=()=>{if(activeSpeech===current)failed()};
+    current.timer=setTimeout(()=>{
+      if(activeSpeech===current){stopSpeech();failed()}
+    },Math.max(12000,word.length*450));
+    if(speech.paused)speech.resume();
+    speech.speak(utterance);
+  }catch{failed()}
+}
+function speaker(word){
+  const btn=button('',event=>{event.stopPropagation();pronounce(word,btn)},'listen');
+  btn.title='听美式发音 · '+word;
+  btn.setAttribute('aria-label',btn.title);
+  btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.7a5 5 0 0 1 0 6.6"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  return btn;
+}
+// Some browsers fill the list asynchronously. Re-read it on every click.
+try{speech?.getVoices()}catch{}
+window.addEventListener('pagehide',stopSpeech);
+window.addEventListener('hashchange',stopSpeech);
+function addPlaces(names){
+  const known=new Set(Array.from($('place').options,opt=>opt.value));
+  for(const name of names)if(!known.has(name)){known.add(name);$('place').add(new Option(name,name))}
+}
+addPlaces(['自由记录']);
+function renderScenes(){
+const query=$('search').value.trim(),q=tidy(query);
+$('chapters').replaceChildren();
+$('lookup').style.display=query?'block':'none';$('lookup').hidden=!query;
+$('lookup').href=jump($('all').href,query);$('lookup').textContent='用「'+query+'」在英文主线长文中定位 ↗';
+groups.forEach(([zh,en,slug,items],i)=>{
+const rows=items.filter(row=>q.split(' ').every(token=>tidy([zh,en,...row].join(' ')).includes(token)));
+if(!rows.length)return;
+const details=create('details',undefined,'chapter'),head=create('summary'),title=create('strong',zh);
+details.open=!!q||i===0;title.append(create('small',en));
+head.append(create('span',i<7?'0'+(i+1):'D'+(i-6),'num'),title);details.append(head);
+const url=$('source').href+slug+'/';
+for(const [scene,key,note] of rows){
+const row=create('div',undefined,'scene'),desc=create('div'),p=create('p');
+p.append(create('span',key,'key'),speaker(key),ipaTag(ipaFor(key)),create('br'),document.createTextNode(note));
+desc.append(link(jump(url,key),scene+' ↗'),p);
+row.append(desc,button('记词',()=>fill(key,note,zh+' · '+scene)));details.append(row)
+}
+$('chapters').append(details)
+});
+if(!groups.length)$('chapters').append(create('p','本机还没有场景索引。可以导入资料，或打开上方的主线全文查找对白。','muted'));
+else if(!$('chapters').childElementCount)$('chapters').append(create('p','场景索引里没有匹配项。记得英文的话，点上面的链接去主线长文找，或换一个中文场景词。','muted'))
+}
+$('search').oninput=renderScenes;$('clear').onclick=()=>{$('search').value='';renderScenes();$('search').focus()};
+$('searchForm').onsubmit=e=>{e.preventDefault();renderScenes()};
+const storage='re7-english-cards-v1';
+const day=()=>{let d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000};
+const intervals=[1,3,7,14,30];
+const valid=c=>c&&typeof c.word==='string'&&c.word.trim()&&(c.ipa===undefined||typeof c.ipa==='string')&&typeof c.note==='string'&&c.note.trim()&&typeof c.place==='string'&&c.place.trim()&&Number.isInteger(c.level)&&c.level>=0&&c.level<intervals.length&&Number.isSafeInteger(c.due)&&c.due>0&&c.due<1000000;
+let cards=[],edit=null,canSave=true;
+const batchKey=storage+'-main-house-files-1';
+const seenKey=storage+'-library-seen';
+function saveLocal(){
+if(!canSave)return false;
+try{localStorage.setItem(storage,JSON.stringify(cards));return true}
+catch{$('warning').hidden=false;return false}
+}
+function persist(){assignSerials();const ok=saveLocal();refresh();return ok}
+function loadBook(seed=false){
+  // Never infer a deletion from the current list alone. A seen word stays
+  // seen after the learner edits its spelling, changes its source or removes it.
+  const seen=new Set();
+  let needsIndex=false;
+  try{
+    const raw=localStorage.getItem(storage);
+    const data=raw===null?[]:JSON.parse(raw);
+    if(!Array.isArray(data)||!data.every(valid))throw Error();
+    cards=data;
+    addPlaces(cards.map(c=>c.place));
+    if(!seed)return;
+    const index=raw===null?null:localStorage.getItem(seenKey);
+    if(index!==null){
+      const words=JSON.parse(index);
+      if(!Array.isArray(words)||!words.every(w=>typeof w==='string'))throw Error();
+      for(const word of words)seen.add(word);
+    }else{
+      needsIndex=true;
+      if(raw!==null&&localStorage.getItem(batchKey)==='done'){
+        for(const word of study.material.library.legacyWords)seen.add(tidy(word));
+      }
+    }
+  }catch{
+    canSave=false;$('warning').hidden=false;
+    if(cards.length)return;
+  }
+  const existing=new Set(cards.map(c=>tidy(c.word)));
+  let added=0;
+  for(const {place,words} of readings)for(const [word,,note] of words){
+    const key=tidy(word);
+    if(seen.has(key))continue;
+    seen.add(key);needsIndex=true;
+    if(existing.has(key))continue;
+    cards.push({word,note,place,level:0,due:day(),untouched:true});
+    added++;
+  }
+  // Write new cards before recording the updated library index.
+  if(needsIndex&&canSave&&(!added||saveLocal())){
+    try{localStorage.setItem(seenKey,JSON.stringify([...seen]))}
+    catch{$('warning').hidden=false}
+  }
+}
+function dict(){const word=$('word').value.trim();$('dict').href='https://dictionary.cambridge.org/dictionary/english-chinese-simplified/'+encodeURIComponent(word.toLowerCase().replace(/\s+/g,'-'))}
+$('word').oninput=()=>{dict();const w=$('word').value;$('ipa').value=ipaFor(w,edit&&tidy(edit.word)===tidy(w)?edit.ipa:'')};
+function fill(word='',note='',place='自由记录',card=null){
+$('word').value=word;$('note').value=note;$('place').value=place;edit=card;$('save').textContent=edit?'保存修改':'存入生词本';$('cancel').hidden=!edit;$('notice').textContent='';dict();
+$('ipa').value=ipaFor(word,card?.ipa);
+if(word&&!$('editor').open){$('word').focus({preventScroll:true});$('entry').scrollIntoView({block:'center'})}
+}
+$('cancel').onclick=()=>$('editor').open?$('editor').close():fill();
+const same=(a,b)=>tidy(a.word)===tidy(b.word)&&a.place===b.place;
+$('entry').onsubmit=e=>{
+e.preventDefault();
+const c={word:$('word').value.trim(),note:$('note').value.trim(),place:$('place').value};
+const ipa=ipaFor(c.word,$('ipa').value);
+if(ipa&&ipa!==ipaFor(c.word))c.ipa=ipa;
+if(!c.word||!c.note){$('notice').textContent='请填好英文和释义。';return}
+if(cards.some(x=>x!==edit&&same(x,c))){$('notice').textContent='这个场景的词已经存过了，可以在生词本中编辑。';return}
+const changed=!!edit;
+if(edit){delete edit.ipa;Object.assign(edit,c);delete edit.untouched}else{cards.unshift({...c,level:0,due:day()});resetList();$('sortWords').value='latest'}
+persist();
+if($('editor').open)$('editor').close();else fill();
+notifyBook(changed?'已更新 '+c.word+'。':'已收录 '+c.word+'。')
+};
+// A separate view under the original file URL preserves file-based storage.
+const serialKey=storage+'-serial';
+let lastSerial=0;
+try{lastSerial=Number(localStorage.getItem(serialKey))||0}catch{}
+function assignSerials(){
+  const used=new Set(),pending=[];
+  for(const c of cards){
+    if(!Number.isSafeInteger(c.serial)||c.serial<1||c.serial>1e9||used.has(c.serial)){pending.push(c);continue}
+    used.add(c.serial);
+    lastSerial=Math.max(lastSerial,c.serial);
+  }
+  for(const c of pending)c.serial=++lastSerial;
+  if(canSave)try{localStorage.setItem(serialKey,String(lastSerial))}catch{$('warning').hidden=false}
+  return pending.length>0;
+}
+const serialLabel=c=>'#'+String(c.serial).padStart(3,'0');
+const viewBook=()=>location.hash==='#vocabulary'||location.hash==='#book';
+let pageIndex=0,stateFilter='all';
+const dateLabel=d=>new Date(d*86400000).toISOString().slice(0,10).replaceAll('-','/');
+function showView(){
+  const active=viewBook();
+  const resources=['#resources','#review','#home'].includes(location.hash);
+  if($('editor').open)$('editor').close();
+  document.body.classList.toggle('inbook',active);
+  $('home').hidden=$('homeHeading').hidden=!resources;
+  document.querySelector('footer').hidden=!resources;
+  $('libraryPage').hidden=$('bookHeading').hidden=!active;
+  document.title=(active?'我的生词本':'生化危机 7 · 对白与词卡')+' · 锚点英语';
+  routePractice(!active&&!resources);
+  if(active)renderList();
+  if(location.hash==='#review')$('review').scrollIntoView({block:'center'});
+  else window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',showView);
+function setFilter(value){
+  stateFilter=value;pageIndex=0;renderList();
+}
+function resetList(){
+  $('filterWords').value='';$('placeFilter').value='';$('sortWords').value='number';
+  stateFilter='all';pageIndex=0;
+}
+$('resetFilters').onclick=()=>{resetList();renderList()};
+$('filterWords').oninput=()=>{pageIndex=0;renderList()};
+for(const id of ['sortWords','placeFilter','perPage'])$(id).onchange=()=>{pageIndex=0;renderList()};
+function changePage(index){
+  pageIndex=index;renderList();
+  if($('directory').getBoundingClientRect().top<0)$('directory').scrollIntoView();
+}
+$('prev').onclick=()=>changePage(pageIndex-1);
+$('next').onclick=()=>changePage(pageIndex+1);
+$('jumpPage').onsubmit=e=>{e.preventDefault();changePage(Number($('pageNum').value)-1);$('pageNum').value=''};
+function pageControls(count,size){
+  const pages=Math.max(1,Math.ceil(count/size));
+  pageIndex=Math.max(0,Math.min(pageIndex,pages-1));
+  $('pageInfo').textContent=count+' 个词　'+(pageIndex+1)+' / '+pages+' 页';
+  $('paging').hidden=pages<2;
+  $('prev').disabled=!pageIndex;$('next').disabled=pageIndex===pages-1;
+  $('pageNum').max=pages;
+  $('numbers').replaceChildren();
+  const start=Math.max(0,Math.min(pageIndex-2,pages-5));
+  for(let n=start;n<Math.min(start+5,pages);n++){
+    const btn=button(n+1,()=>changePage(n),'tiny');
+    if(n===pageIndex)btn.setAttribute('aria-current','page');
+    $('numbers').append(btn);
+  }
+}
+function overview(now){
+  const week=Array(7).fill(0);
+  for(const c of cards)if(c.due<now+7)week[Math.max(0,c.due-now)]++;
+  $('stats').replaceChildren();$('bars').replaceChildren();
+  for(const [id,name,value] of [['all','全部词卡',cards.length],['due','待复习',week[0]],['later','已排期',cards.length-week[0]]]){
+    const btn=button('',()=>setFilter(id));
+    btn.setAttribute('aria-pressed',id===stateFilter);
+    btn.append(create('span',name),create('b',value),create('i'));
+    btn.style.setProperty('--pct',value/Math.max(1,cards.length)*100+'%');
+    $('stats').append(btn)
+  }
+  week.forEach((count,i)=>{
+    const id=i?'day'+i:'due',btn=button('',()=>setFilter(stateFilter===id?'all':id));
+    const label=i===0?'今天':i===1?'明天':dateLabel(now+i).slice(5);
+    btn.setAttribute('aria-pressed',stateFilter===id);
+    btn.title=(i===0?'今天及逾期':dateLabel(now+i))+' · '+count+' 个词';
+    const bar=create('i');bar.style.height=(count?Math.max(5,30*count/Math.max(...week)):2)+'px';
+    if(!count)bar.style.background='var(--edge)';
+    btn.append(create('b',count),bar,create('span',label));$('bars').append(btn)
+  });
+}
+function record(c,now){
+  const node=create('div',undefined,'record'),row=create('div',undefined,'wordgrid');
+  row.onclick=toggle;
+  const title=create('span'),definition=create('span',undefined,'definition');
+  const spoken=create('span',undefined,'spoken'),expand=create('button',c.word,'wordtext');
+  expand.type='button';expand.setAttribute('aria-expanded','false');
+  spoken.append(expand,speaker(c.word));title.append(spoken);
+  const ipa=ipaFor(c.word,c.ipa);if(ipa)title.append(ipaTag(ipa));
+  definition.append(create('span',c.note.split(/[。\n]/)[0]||c.note,'gloss'),create('small',c.place));
+  const days=c.due-now,when=days<=0?'待复习':days===1?'明天':days+' 天后';
+  const status=create('span',when,'status'+(days<=0?' now':''));
+  const level=create('span',undefined,'level');
+  for(let i=0;i<intervals.length-1;i++)level.append(create('i',undefined,i<c.level?'on':''));
+  status.title='复习等级 '+c.level+' / 4 · '+dateLabel(c.due);
+  status.append(level);
+  const indicator=create('span','＋','more');
+  row.append(create('span',serialLabel(c),'serial'),title,definition,status,indicator);
+  const notes=create('div',undefined,'notes');notes.hidden=true;
+  notes.id='note-'+c.serial;expand.setAttribute('aria-controls',notes.id);
+  function toggle(){
+    notes.hidden=!notes.hidden;
+    expand.setAttribute('aria-expanded',String(!notes.hidden));indicator.textContent=notes.hidden?'＋':'−';
+    if(notes.hidden||notes.hasChildNodes())return;
+    const actions=create('div',undefined,'row');
+    const reading=readings.find(r=>r.place===c.place);
+    if(reading?.file)actions.append(link(jump('https://www.evilresource.com/resident-evil-7/files/'+reading.file,c.word),'游戏原文 ↗'));
+    else{
+      const group=groups.find(([zh,,,items])=>items.some(([name])=>zh+' · '+name===c.place));
+      if(group)actions.append(link(jump($('source').href+group[2]+'/',c.word),'章节原文 ↗'))
+    }
+    const sceneLink=findPractice(c);
+    if(sceneLink)actions.append(localLink(sceneLink,'回译这段情节 →'));
+    actions.append(link('https://dictionary.cambridge.org/dictionary/english-chinese-simplified/'+encodeURIComponent(c.word.toLowerCase().replace(/\s+/g,'-')),'查词 ↗'));
+    actions.append(button('编辑',()=>openEditor(c),'tiny'),button('删除',()=>{
+      if(!confirm('从生词本删除 '+c.word+'？'))return;
+      cards=cards.filter(x=>x!==c);persist()
+    },'tiny danger'));
+    notes.append(create('p',c.word+'  '+ipa+'\n'+c.note),create('small',c.place+'　·　复习等级 '+c.level+' / 4　·　复习日 '+dateLabel(c.due)),actions);
+  }
+  node.append(row,notes);return node;
+}
+function renderList(){
+  if(!viewBook())return;
+  const now=day(),size=Number($('perPage').value);
+  overview(now);
+  const place=$('placeFilter').value,options=[...new Set(cards.map(c=>c.place))];
+  $('placeFilter').replaceChildren(new Option('全部场景',''),...options.map(v=>new Option(v,v)));
+  if(options.includes(place))$('placeFilter').value=place;
+  const q=tidy($('filterWords').value),serial=q.match(/^#(\d+)$/);
+  const results=cards.filter(c=>{
+    if(stateFilter==='due'&&c.due>now)return false;
+    if(stateFilter==='later'&&c.due<=now)return false;
+    if(stateFilter.startsWith('day')&&c.due!==now+Number(stateFilter.slice(3)))return false;
+    if($('placeFilter').value&&c.place!==$('placeFilter').value)return false;
+    if(serial)return c.serial===Number(serial[1]);
+    return !q||tidy([c.word,ipaFor(c.word,c.ipa),c.note,c.place].join(' ')).includes(q)
+  });
+  const sort=$('sortWords').value;
+  results.sort((a,b)=>{
+    if(sort==='alpha')return a.word.localeCompare(b.word,'en')||a.serial-b.serial;
+    if(sort==='due')return a.due-b.due||a.serial-b.serial;
+    return sort==='latest'?b.serial-a.serial:a.serial-b.serial;
+  });
+  pageControls(results.length,size);
+  const slice=results.slice(pageIndex*size,(pageIndex+1)*size);
+  $('saved').replaceChildren(...slice.map(c=>record(c,now)));
+  if(!slice.length)$('saved').append(create('div',cards.length?'没有符合条件的词卡，试试重置筛选。':'生词本还是空的，点「记一个词」开始吧。','empty'));
+}
+let draft;
+function openEditor(c){
+  draft=['word','note','place','ipa'].map(id=>$(id).value);
+  $('editor').append($('entryPanel'));
+  $('formTitle').textContent=c?'编辑词卡 '+serialLabel(c):'记一个词';
+  $('editor').showModal();
+  if(c)fill(c.word,c.note,c.place,c);else fill();
+  $('word').focus();
+}
+$('editor').onclose=()=>{
+  $('review').after($('entryPanel'));$('formTitle').textContent='记一个词';
+  fill(draft[0],draft[1],draft[2]);$('ipa').value=draft[3];
+};
+$('closeEditor').onclick=()=>$('editor').close();
+$('newCard').onclick=()=>openEditor(null);
+$('bookExport').onclick=()=>$('export').click();
+$('bookImport').onclick=()=>$('file').click();
+function notifyBook(message){
+  if($('home').hidden&&!viewBook())return speechHint(message);
+  const target=viewBook()?'bookStatus':'notice';
+  $(target).textContent=message;
+}
+function refresh(){
+$('count').textContent='我的生词本 · '+cards.length+' 个 →';renderList();
+$('shelfExport').disabled=$('bookExport').disabled=$('export').disabled=!(cards.length||study.material||study.custom.length||Object.keys(study.rounds).length);
+const due=cards.filter(c=>c.due<=day()).sort((a,b)=>a.due-b.due);
+const panel=$('review');panel.replaceChildren(create('div','DAILY RECALL　 /　 '+due.length,'eyebrow'));
+if(!due.length){panel.append(create('h2',cards.length?'今日复习完成':'今天的第一张词卡'),create('p',cards.length?'下一次复习在 '+(Math.min(...cards.map(c=>c.due))-day())+' 天后。':'在左侧或上方选一个场景，点「记词」再保存。也可以直接在下方输入你听到的表达。','muted'));return}
+const c=due[0],ans=create('p',c.note),actions=create('div',undefined,'row');
+panel.append(create('div',c.word,'term'),create('small',c.place),ans,actions);ans.id='answer';ans.hidden=true;
+panel.querySelector('.term').append(speaker(c.word));
+const ipa=ipaFor(c.word,c.ipa);if(ipa)panel.querySelector('.term').after(ipaTag(ipa));
+actions.append(button('看释义',()=>{ans.hidden=false;actions.replaceChildren(button('明天再练',()=>{delete c.untouched;c.level=0;c.due=day()+1;persist()}),button('记住了 · '+intervals[c.level]+' 天后',()=>{delete c.untouched;c.due=day()+intervals[c.level];c.level=Math.min(c.level+1,intervals.length-1);persist()}))}))
+}
+$('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(exportStudy(),null,2)],{type:'application/json'}));const a=create('a');a.href=url;a.download='Anchor-English-'+dateLabel(day()).replaceAll('/','-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)};
+$('import').onclick=$('shelfImport').onclick=$('emptyImport').onclick=()=>$('file').click();
+$('shelfExport').onclick=()=>$('export').click();
+$('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{
+const backup=JSON.parse(await file.text());const data=Array.isArray(backup)?backup:backup.cards;if(!Array.isArray(data)||!data.every(valid))throw Error();
+if(!canSave||!studyWritable)throw Error('storage');
+if(!Array.isArray(backup))importStudy(backup);
+const before=cards.length;
+if(backup.kind==='material')loadBook(true);
+addPlaces(data.map(c=>c.place));
+let added=cards.length-before,restored=0;
+const cardKey=c=>JSON.stringify([tidy(c.word),c.place]);
+const existing=new Map(cards.map((c,i)=>[cardKey(c),i]));
+const defaults=new Map(cards.flatMap((c,i)=>c.untouched?[[tidy(c.word),i]]:[]));
+for(const c of data){
+const key=cardKey(c),word=tidy(c.word),idx=existing.get(key)??defaults.get(word),old=cards[idx];
+if(!old){existing.set(key,cards.length);cards.push(c);added++}
+else if(old.untouched&&!c.untouched){if(edit===old)fill();existing.delete(cardKey(old));defaults.delete(word);existing.set(key,idx);cards[idx]={...c,serial:old.serial};restored++}
+}
+resetList();renderScenes();
+if(!persist())throw Error('storage');
+showView();
+notifyBook('已导入本机，新增 '+added+' 个词'+(restored?'，恢复 '+restored+' 张词卡':'')+'。')
+}catch(error){notifyBook(error.message==='storage'?'本机存储不可用或空间不足，请先导出备份。':'无法读取，请选择有效的 JSON 资料包或备份。')}e.target.value=''};
+</script>
+<script src="./anchor.js?v=3"></script>
+<script>
+const offlineSource=location.protocol==='file:'&&window.RE7_LIBRARY&&window.anchorGames?.[0];
+if(offlineSource)study.material={library:window.RE7_LIBRARY,scenes:offlineSource.scenes};
+applyMaterial();loadBook(!!offlineSource);if(assignSerials())saveLocal();renderScenes();dict();refresh();showView();
+let today=day();window.addEventListener('focus',()=>{if(today!==day()){today=day();refresh();if(!$('shelf').hidden)renderShelf()}});
+</script>
+</html>

@@ -1,0 +1,15 @@
+# Browser exports and local backups
+RE7-words*.json
+backups/
+*.bak
+*.local
+.env
+.env.*
+.DS_Store
+/private/
+*.json
+*.bundle
+*.tar
+*.local.js
+/词库.js
+/情节.js
