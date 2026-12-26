@@ -1,6 +1,23 @@
 // Public references only. Each work keeps a separate, stable ID for local progress.
 // Chapter times follow the linked playthrough, in story order.
+const residentTitle=(id,title,subtitle,slug,transcript,files)=>({
+  id,title,subtitle,art:id,
+  full:'https://game-scripts-wiki.blogspot.com/'+transcript+'-full-transcript.html',
+  files:'https://www.evilresource.com/resident-evil-'+files+'/files',
+  script:'https://www.dawnborn.com/game-transcripts/resident-evil-'+slug+'-game-transcript-all-dialogues/'
+});
 const seriesCatalog=[
+  {
+    id:'resident',title:'生化危机',subtitle:'RESIDENT EVIL',art:'re7',
+    works:[
+      residentTitle('re7','生化危机 7','Resident Evil 7: Biohazard','7-biohazard','2018/12/resident-evil-7','7'),
+      residentTitle('re2','生化危机 2 重制版','Resident Evil 2','2-remake','2019/07/resident-evil-2-2019','2-remake'),
+      residentTitle('re3','生化危机 3 重制版','Resident Evil 3','3-remake','2020/04/resident-evil-3-2020','3-remake'),
+      residentTitle('re8','生化危机 8：村庄','Resident Evil Village','8-village','2021/05/resident-evil-8-village','village'),
+      residentTitle('re4','生化危机 4 重制版','Resident Evil 4','4-remake','2023/05/resident-evil-4-remake','4-remake'),
+      residentTitle('re9','生化危机 9：安魂曲','Resident Evil Requiem','9-requiem','2026/03/resident-evil-requiem','requiem')
+    ]
+  },
   {
     id:'uncharted',title:'神秘海域',subtitle:'UNCHARTED',
     works:[
@@ -8,6 +25,7 @@ const seriesCatalog=[
         id:'uc4',title:'神秘海域 4：盗贼末路',subtitle:"Uncharted 4: A Thief’s End",
         script:'https://game-scripts-wiki.blogspot.com/2019/02/uncharted-4-thiefs-end-full-transcript.html',
         video:'uF_iEAt7x0M',
+        places:['暴风雨中的海上追逐','孤儿院屋顶','巴拿马监狱','河底打捞','内森的家','山姆的越狱故事','意大利拍卖会','逃出庄园','苏格兰墓园','教堂地下','马达加斯加山路','集市与钟楼','海岛探险','海滩遇险','废弃城镇','宝藏大厅','童年的旧宅','山间升降机','新德文','地下通道','海盗船墓地','山洞里的陷阱','船舱决斗','海边的家'],
         times:'0:00 4:29 19:52 53:35 1:06:42 1:23:35 1:40:20 2:13:17 2:33:00 3:26:23 4:06:32 4:50:41 5:45:41 6:19:17 6:48:28 7:14:25 7:34:57 8:05:25 8:54:39 9:37:49 10:00:07 10:32:26 10:44:27 11:11:59',
         label:i=>i===0?'序章':i===23?'尾声':'第 '+i+' 章',
         fragment:i=>i?'#ch'+i:''
@@ -16,27 +34,10 @@ const seriesCatalog=[
         id:'ucll',title:'神秘海域：失落的遗产',subtitle:'Uncharted: The Lost Legacy',
         script:'https://game-scripts-wiki.blogspot.com/2018/07/uncharted-lost-legacy-full-transcript.html',
         video:'rqhCU4icDUI',
+        places:['集市与大桥','封锁区','阿萨夫的办公室','前往山区','西高止山脉','古都遗迹','废墟中的象群','地下古城','铁路桥','追赶列车'],
         times:'0:00 5:46 15:11 31:37 49:35 2:38:53 3:17:05 3:42:24 4:35:09 5:12:52',
         label:i=>i?'第 '+i+' 章':'序章',
         fragment:i=>i?'#:~:text=Chapter%20'+i+'%3A':''
-      },
-      {
-        id:'uc1',art:'trilogy',title:'神秘海域 1：德雷克的宝藏',subtitle:'Uncharted: Drake’s Fortune',
-        script:'https://www.neoseeker.com/uncharted-drakes-fortune/faqs/162922-script.html',
-        video:'prpAKRKYn-I',
-        times:'0:00 9:21 26:48 46:45 1:11:35 1:25:41 1:42:13 1:47:43 1:56:52 2:07:56 2:14:19 2:23:49 2:30:55 2:49:32 2:58:41 3:10:32 3:22:04 3:28:52 3:33:19 3:50:18 4:00:54 4:06:32'
-      },
-      {
-        id:'uc2',art:'trilogy',title:'神秘海域 2：纵横四海',subtitle:'Uncharted 2: Among Thieves',
-        script:'https://gamefaqs.gamespot.com/ps3/955125-uncharted-2-among-thieves/faqs/58428',
-        video:'IaLm6jzhfls',
-        times:'00:00 14:07 38:43 51:24 1:08:33 1:19:38 1:34:42 1:43:16 1:48:53 1:56:14 2:01:05 2:09:40 2:18:45 2:25:05 2:32:51 2:39:28 2:47:38 3:00:26 3:14:37 3:21:06 3:28:53 3:33:53 3:58:35 4:23:05 4:38:46 4:58:49'
-      },
-      {
-        id:'uc3',art:'trilogy',title:'神秘海域 3：德雷克的诡计',subtitle:'Uncharted 3: Drake’s Deception',
-        script:'https://game-scripts-wiki.blogspot.com/2019/08/uncharted-3-drekes-deception-full.html',
-        video:'dsiPpjKoEes',
-        times:'0:00 11:00 21:48 34:09 48:06 1:10:58 1:38:48 1:53:29 2:23:28 2:51:46 3:02:11 3:38:54 4:01:02 4:06:31 4:15:23 4:26:43 4:40:43 4:45:22 4:57:00 5:12:55 5:32:00 5:45:32'
       }
     ]
   },
@@ -53,6 +54,12 @@ const seriesCatalog=[
       {
         id:'leftbehind',title:'最后生还者：遗落',subtitle:'The Last of Us: Left Behind',
         script:'https://www.naughtydog.com/podcasts/thelastofus/en/ep-03',excerpt:true,
+        guides:{
+          0:'https://primagames.com/news/last-us-left-behind-complete-walkthrough-chapter-1-back-flash-how-evade-clicker',
+          1:'https://www.gamerguides.com/the-last-of-us-part-i/guide/left-behind-dlc/walkthrough/chapter-2-mallrats/',
+          2:'https://primagames.com/news/last.us.left.behind.complete.walkthrough.chapter.3.so.close.how.escape.generator.room',
+          4:'https://www.gamerguides.com/the-last-of-us-part-i/guide/left-behind-dlc/walkthrough/chapter-5-the-enemy-of-my-enemy'
+        },
         video:'QUyfWuvgAVY',
         times:'0:00 11:37 28:16 39:30 1:04:17 1:18:34',
         names:['转瞬之间','商场漫游','近在咫尺','游戏时光','敌人的敌人','逃离商场']
@@ -67,11 +74,19 @@ const seriesCatalog=[
     ]
   }
 ];
-const works=seriesCatalog.flatMap(series=>series.works.map(work=>({
-  ...work,series:series.id,art:work.art||series.id,
-  chapters:work.times.split(' ').map((time,i)=>({
-    label:work.label?work.label(i):'第 '+(i+1)+' 章'+(work.names?' · '+work.names[i]:''),
-    seconds:time.split(':').reduce((n,part)=>n*60+Number(part),0),
-    fragment:work.fragment?.(i)||''
-  }))
-})));
+const works=seriesCatalog.flatMap(series=>series.works.map(work=>{
+  const times=work.times?.split(' ')||[];
+  const chapters=sceneIndex[work.id].map(({label,slug,files,rows},i)=>{
+    const guide=work.guides?.[i];
+    return {
+      place:work.places?.[i],
+      label:label||work.label?.(i)||'第 '+(i+1)+' 章'+(work.names?' · '+work.names[i]:''),
+      seconds:times[i]?.split(':').reduce((n,part)=>n*60+Number(part),0),
+      url:files||guide||(slug?work.script+slug+'/':work.script),
+      fragment:work.fragment?.(i)||'',
+      source:files?'英文文件':guide?'英文攻略':work.excerpt?'官方对白节选':'英文稿',
+      rows
+    };
+  });
+  return {...work,series:series.id,art:work.art||series.id,chapters};
+}));

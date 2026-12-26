@@ -9,9 +9,7 @@ header,body.inbook header{padding:0;background:#112b24}
 .topnav{display:flex;gap:24px;margin-right:auto}
 .topnav a{font-size:15px;padding:0 3px;color:#bdcfc5;min-height:72px;border-bottom:3px solid transparent}
 .topnav a.selected,.topnav a:hover{color:#ffda98;border-color:#e9bb74}
-#bookHeading,#homeHeading{padding:2px 0 17px}
-#homeHeading h1{font-size:25px}
-#homeHeading nav{margin-top:14px}
+#bookHeading{padding:2px 0 17px}
 #shelf,#practice{display:block}
 #shelf{padding:34px 0 48px}
 .lead{margin-bottom:22px}
@@ -63,7 +61,6 @@ main .start:enabled:hover,[data-theme=dark] main .start:enabled:hover,#addForm .
 .gameHead .row{gap:20px}
 #seriesPanel{margin-bottom:20px;background:var(--panel);border:1px solid var(--edge);border-radius:15px;overflow:hidden}
 .workBanner{display:flex;align-items:center;padding:19px 26px;gap:20px;background:linear-gradient(90deg,#0e1419ee 4%,#0e1419ac 43%,#0e141959 63%,#0e1419e0),#1f2927 var(--hero) center 42%/cover;color:#fff9ec}
-.trilogy .workBanner{background-position:center 23%}
 #workCover{height:102px;width:68px;border-radius:4px;box-shadow:0 3px 12px #0006}
 .workName h1{margin:0 0 3px;font-size:clamp(20px,2.4vw,28px);line-height:1.35}
 .workName p{font:500 15px/1.45 Georgia,serif;color:#f3dab1}
@@ -147,7 +144,6 @@ main .start:enabled:hover,[data-theme=dark] main .start:enabled:hover,#addForm .
 .shelfActions button{padding:6px 11px;font-size:13px}
 .lead p{margin-top:10px}
 .workBanner{padding:16px;gap:12px;flex-wrap:wrap}
-.trilogy .workBanner{background-position:center 23%}
 #workCover{height:78px;width:52px}
 .workName{flex:1}
 .workName p{font-size:13px}
@@ -178,4 +174,38 @@ main .start:enabled:hover,[data-theme=dark] main .start:enabled:hover,#addForm .
   #gameTiles{gap:12px}
   #gameTiles .tile{padding-left:16px}
   .tileInfo{font-size:12px}
+}
+
+/* Scene lookup and recall use the same work and chapter picker. */
+#practice.browsing,#home{padding-bottom:0}
+#home{padding-top:0}
+#home>section,#home>aside{min-width:0}
+.modeLinks{display:flex;gap:25px;padding:0 26px;border-bottom:1px solid var(--edge)}
+.modeLinks a{font-weight:600;font-size:15px;text-decoration:none;color:var(--dim);padding:13px 0 10px;border-bottom:3px solid transparent}
+.modeLinks a[aria-current]{border-bottom-color:var(--accent);color:var(--accent)}
+#chapter{max-width:min(100%,320px)}
+#home summary .rowCount{margin-left:auto;white-space:nowrap;font-size:13px}
+#home .chapter>summary:after{margin-left:0}
+#home summary strong{font-size:16px}
+#home .scene>div{overflow-wrap:anywhere;min-width:0}
+#home .scene .key{font-size:15px}
+#home .scene .ipa{display:inline-block;font-size:15px}
+#home .scene .tiny{flex:none}
+@media(max-width:790px){
+  #home{grid-template-columns:minmax(0,1fr)}
+  #home aside{gap:0}
+  #entryPanel{order:-1}
+}
+@media(max-width:640px){
+  .modeLinks{padding:0 15px;gap:16px}
+  .modeLinks a{font-size:14px}
+  #chapter{max-width:100%}
+  #home summary strong{font-size:14px}
+  #home .chapter>summary{gap:9px}
+  #home .scene{gap:7px}
+  #home .scene .ipa{margin-left:4px}
+  #home .scene .key{font-size:14px}
+  #home h2{font-size:18px}
+  #practice.browsing #seriesPanel{margin-bottom:15px}
+  .scriptBar .row{grid-template-columns:minmax(0,1fr) auto}
 }

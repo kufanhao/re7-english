@@ -206,7 +206,7 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
 #speechHint{position:fixed;z-index:9;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:92vw;background:var(--paper);color:var(--accent);border:1px solid var(--edge);border-radius:10px;box-shadow:0 5px 26px #0003;padding:12px 16px;font-size:14px}
 @media(max-width:700px){#saved .wordgrid .wordtext{font-size:17px;white-space:normal;overflow-wrap:anywhere}.spoken{gap:4px}}
 </style>
-<link rel="stylesheet" href="./anchor.css?v=4">
+<link rel="stylesheet" href="./anchor.css?v=5">
 <header><div class="wrap">
 <div class="topline row between">
 <a class="brand" href="#games" aria-label="锚点英语 · 游戏库"><svg width="30" height="32" viewBox="0 0 32 34" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="6" r="3.5"/><path d="M16 10v20m-5-17h10M3 15v10l13 6 13-6V15l-9 5M3 15l9 5"/></g></svg>Anchor English</a>
@@ -216,14 +216,6 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
 <button type="button" data-mode="light"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>浅色</button>
 <button type="button" data-mode="dark"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11 9.4 9.4 0 1 0 11 11Z"/></svg>深色</button>
 </div></div>
-<div id="homeHeading" hidden><h1>生化危机 <b>7</b>　英文对白复习</h1>
-<p>记得画面，就按场景找。只听清了一个词，就在主线长文里搜。</p>
-<nav>
-<a id="all" href="https://game-scripts-wiki.blogspot.com/2018/12/resident-evil-7-full-transcript.html" target="_blank" rel="noreferrer">主线单页全文 ↗</a>
-<a id="source" href="https://www.dawnborn.com/game-transcripts/resident-evil-7-biohazard-game-transcript-all-dialogues/" target="_blank" rel="noreferrer">分章对白与 DLC ↗</a>
-<a href="https://www.evilresource.com/resident-evil-7/files" target="_blank" rel="noreferrer">信件与笔记 ↗</a>
-<a href="#vocabulary">我的生词本 →</a>
-</nav></div>
 <div id="bookHeading" class="row between" hidden>
   <h1>我的生词本</h1>
   <button id="newCard">＋ 记一个词</button>
@@ -252,7 +244,7 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
 <main id="practice" class="wrap" hidden>
   <div class="row between gameHead">
     <div><a href="#games">游戏库</a>　/　<span id="gameName"></span></div>
-    <div class="row"><a id="archiveLink" href="#resources">对白与词卡 ↗</a><button class="tiny" id="addScene">＋ 添加情节</button></div>
+    <div class="row"><button class="tiny" id="addScene">＋ 添加情节</button></div>
   </div>
   <section id="seriesPanel" hidden aria-label="作品与英文对白">
     <div class="workBanner">
@@ -260,10 +252,16 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
       <div class="workName"><h1 id="workTitle"></h1><p id="workEnglish" lang="en"></p></div>
       <label>切换作品<select id="chooseWork"></select></label>
     </div>
+    <div class="modeLinks">
+      <a id="archiveLink" href="#resources">对白与词卡</a>
+      <a id="practiceLink" href="#game/re7">情节回译</a>
+    </div>
     <div class="scriptBar">
       <div class="row">
         <select id="chapter" aria-label="选择游戏章节"></select>
         <a id="scriptLink" target="_blank" rel="noreferrer"></a>
+        <a id="all" href="https://game-scripts-wiki.blogspot.com/2018/12/resident-evil-7-full-transcript.html" target="_blank" rel="noreferrer">单页全文 ↗</a>
+        <a id="filesLink" href="https://www.evilresource.com/resident-evil-7/files" target="_blank" rel="noreferrer">信件与笔记 ↗</a>
         <a id="videoLink" target="_blank" rel="noreferrer"></a>
         <button class="tiny" id="gameWord">＋ 记一个词</button>
       </div>
@@ -321,12 +319,12 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
 </dialog>
 <main class="wrap" id="home" hidden>
 <section>
-<h2>今天玩到哪里了？</h2>
-<form class="row" id="searchForm"><input type="search" id="search" placeholder="搜本机场景、人物或词语" aria-label="筛选场景"><button type="button" id="clear">清空</button></form>
+<div class="row between"><h2>按场景查对白</h2><small id="matchCount" role="status"></small></div>
+<form class="row" id="searchForm"><input type="search" id="search" placeholder="搜章节、画面、人物或英文词" aria-label="筛选场景"><button type="button" id="clear">清空</button></form>
 <a id="lookup" target="_blank" rel="noreferrer" hidden></a>
-<p class="muted">点场景标题打开英文稿。若没有自动跳到对应句，按 <kbd>⌘ F</kbd> 或 <kbd>Ctrl F</kbd> 搜绿色英文词。点「记词」可把它带入生词本。</p>
+<p class="muted">点场景标题查看出处。若未定位，按 <kbd>⌘ F</kbd> 或 <kbd>Ctrl F</kbd> 搜绿色英文词。</p>
 <div id="chapters"></div>
-<details class="panel"><summary>另一条结局路线 · 视频核对（含剧透）</summary>
+<details class="panel" id="ending"><summary>另一条结局路线 · 视频核对（含剧透）</summary>
 <p class="muted">两份主线文字稿都跟随选择 Mia 的路线。选了 Zoe 时，可从视频开头对照。</p>
 <div class="row between"><a href="https://www.youtube.com/watch?v=i-eq2m5hRgA&t=0s" target="_blank" rel="noreferrer">Zoe　00:00 ↗</a><a href="https://www.youtube.com/watch?v=i-eq2m5hRgA&t=724s" target="_blank" rel="noreferrer">Mia　12:04 ↗</a></div></details>
 <details class="panel"><summary>只听到一团连读，怎么找？</summary><p class="muted" style="margin:10px 0 0">试试把 going to 换成 gonna，把 got to 换成 gotta，把 out of 换成 outta。不同转写稿的拼法可能不一样。整句搜不到，就只搜一个有辨识度的实词。</p></details>
@@ -385,7 +383,7 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
   <div id="bookStatus" role="status"></div>
 </main>
 <dialog id="editor" aria-labelledby="formTitle"><button type="button" id="closeEditor" aria-label="关闭编辑">×</button></dialog>
-<footer class="wrap"><p>点击外部链接会打开第三方网站。点击词典链接会将所查的词发给剑桥词典。</p><p>来源为 Dawnborn 分章对白、Game Scripts Wiki 主线长文、Evil Resource 文件库及 Fredericma45 双结局视频。文字稿为非官方转写，可能漏掉随机喊话、分支或个别字幕。</p></footer>
+<footer class="wrap"><p>点击外部链接会打开第三方网站。点击词典链接会将所查的词发给剑桥词典。</p><p>英文资料来自 Dawnborn、Game Scripts Wiki、GameFAQs 等玩家整理稿，以及 Naughty Dog 访谈、Prima Games 和 Gamer Guides 的攻略。版本和分支不同，个别对白可能有出入。</p></footer>
 <div id="speechHint" role="status" hidden></div>
 <script>
 // Optional private files are only read when opening a local copy directly.
@@ -414,6 +412,9 @@ function applyMaterial(){
   groups=library?.groups||[];
   readings=library?.readings||[];
   pronunciations.clear();
+  for(const work of works)for(const chapter of work.chapters){
+    for(const [,word,,ipa] of chapter.rows)pronunciations.set(tidy(word),ipa);
+  }
   for(const [word,ipa] of Object.entries(library?.extraIPA||{}))pronunciations.set(word,ipa);
   for(const [,,,items] of groups)for(const [,word,,,ipa] of items)pronunciations.set(tidy(word),ipa);
   for(const {words} of readings)for(const [word,ipa] of words)pronunciations.set(tidy(word),ipa);
@@ -491,31 +492,6 @@ function addPlaces(names){
   for(const name of names)if(!known.has(name)){known.add(name);$('place').add(new Option(name,name))}
 }
 addPlaces(['自由记录']);
-function renderScenes(){
-const query=$('search').value.trim(),q=tidy(query);
-$('chapters').replaceChildren();
-$('lookup').style.display=query?'block':'none';$('lookup').hidden=!query;
-$('lookup').href=jump($('all').href,query);$('lookup').textContent='用「'+query+'」在英文主线长文中定位 ↗';
-groups.forEach(([zh,en,slug,items],i)=>{
-const rows=items.filter(row=>q.split(' ').every(token=>tidy([zh,en,...row].join(' ')).includes(token)));
-if(!rows.length)return;
-const details=create('details',undefined,'chapter'),head=create('summary'),title=create('strong',zh);
-details.open=!!q||i===0;title.append(create('small',en));
-head.append(create('span',i<7?'0'+(i+1):'D'+(i-6),'num'),title);details.append(head);
-const url=$('source').href+slug+'/';
-for(const [scene,key,note] of rows){
-const row=create('div',undefined,'scene'),desc=create('div'),p=create('p');
-p.append(create('span',key,'key'),speaker(key),ipaTag(ipaFor(key)),create('br'),document.createTextNode(note));
-desc.append(link(jump(url,key),scene+' ↗'),p);
-row.append(desc,button('记词',()=>fill(key,note,zh+' · '+scene)));details.append(row)
-}
-$('chapters').append(details)
-});
-if(!groups.length)$('chapters').append(create('p','本机还没有场景索引。可以导入资料，或打开上方的主线全文查找对白。','muted'));
-else if(!$('chapters').childElementCount)$('chapters').append(create('p','场景索引里没有匹配项。记得英文的话，点上面的链接去主线长文找，或换一个中文场景词。','muted'))
-}
-$('search').oninput=renderScenes;$('clear').onclick=()=>{$('search').value='';renderScenes();$('search').focus()};
-$('searchForm').onsubmit=e=>{e.preventDefault();renderScenes()};
 const storage='re7-english-cards-v1';
 const day=()=>{let d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000};
 const intervals=[1,3,7,14,30];
@@ -593,7 +569,7 @@ if(cards.some(x=>x!==edit&&same(x,c))){$('notice').textContent='这个场景的�
 const changed=!!edit;
 if(edit){delete edit.ipa;Object.assign(edit,c);delete edit.untouched}else{cards.unshift({...c,level:0,due:day()});resetList();$('sortWords').value='latest'}
 persist();
-if($('editor').open)$('editor').close();else fill();
+if($('editor').open)$('editor').close();else{fill();syncPlace()}
 notifyBook(changed?'已更新 '+c.word+'。':'已收录 '+c.word+'。')
 };
 // A separate view under the original file URL preserves file-based storage.
@@ -617,14 +593,11 @@ let pageIndex=0,stateFilter='all';
 const dateLabel=d=>new Date(d*86400000).toISOString().slice(0,10).replaceAll('-','/');
 function showView(){
   const active=viewBook();
-  const resources=['#resources','#review','#home'].includes(location.hash);
   if($('editor').open)$('editor').close();
   document.body.classList.toggle('inbook',active);
-  $('home').hidden=$('homeHeading').hidden=!resources;
-  document.querySelector('footer').hidden=!resources;
   $('libraryPage').hidden=$('bookHeading').hidden=!active;
-  document.title=(active?'我的生词本':'生化危机 7 · 对白与词卡')+' · 锚点英语';
-  routePractice(!active&&!resources);
+  if(active)document.title='我的生词本 · 锚点英语';
+  routePractice(!active);
   if(active)renderList();
   if(location.hash==='#review')$('review').scrollIntoView({block:'center'});
   else window.scrollTo(0,0);
@@ -708,11 +681,16 @@ function record(c,now){
     if(notes.hidden||notes.hasChildNodes())return;
     const actions=create('div',undefined,'row');
     const reading=readings.find(r=>r.place===c.place),work=workForPlace(c.place);
-    if(work)actions.append(link(jump(work.script,c.word),work.excerpt?'对白节选 ↗':'英文剧本 ↗'));
+    if(work){
+      const chapter=work.chapters.find(ch=>c.place===work.title+' · '+ch.label||c.place.startsWith(work.title+' · '+ch.label+' · '));
+      if(chapter)actions.append(link(sceneHref(chapter,c.word),chapter.source+' ↗'));
+      else actions.append(link(work.script,work.excerpt?'对白节选 ↗':'英文剧本 ↗'));
+      actions.append(localLink(archiveURL(work,chapter?work.chapters.indexOf(chapter):''),'查场景 →'));
+    }
     else if(reading?.file)actions.append(link(jump('https://www.evilresource.com/resident-evil-7/files/'+reading.file,c.word),'游戏原文 ↗'));
     else{
       const group=groups.find(([zh,,,items])=>items.some(([name])=>zh+' · '+name===c.place));
-      if(group)actions.append(link(jump($('source').href+group[2]+'/',c.word),'章节原文 ↗'))
+      if(group)actions.append(link(jump(re7Index+group[2]+'/',c.word),'章节原文 ↗'))
     }
     const sceneLink=findPractice(c);
     if(sceneLink)actions.append(localLink(sceneLink,'回译这段情节 →'));
@@ -777,9 +755,11 @@ function notifyBook(message){
 function refresh(){
 $('count').textContent='我的生词本 · '+cards.length+' 个 →';renderList();
 $('shelfExport').disabled=$('bookExport').disabled=$('export').disabled=!(cards.length||study.material||study.custom.length||Object.keys(study.rounds).length);
-const due=cards.filter(c=>c.due<=day()).sort((a,b)=>a.due-b.due);
+const scope=$('home').hidden||location.hash==='#review'?cards:cards.filter(c=>
+  (c.customGame||workForPlace(c.place)?.id||'re7')===currentGame.id);
+const due=scope.filter(c=>c.due<=day()).sort((a,b)=>a.due-b.due);
 const panel=$('review');panel.replaceChildren(create('div','DAILY RECALL　 /　 '+due.length,'eyebrow'));
-if(!due.length){panel.append(create('h2',cards.length?'今日复习完成':'今天的第一张词卡'),create('p',cards.length?'下一次复习在 '+(Math.min(...cards.map(c=>c.due))-day())+' 天后。':'在左侧或上方选一个场景，点「记词」再保存。也可以直接在下方输入你听到的表达。','muted'));return}
+if(!due.length){panel.append(create('h2',scope.length?'今日复习完成':'这部作品还没有词卡'),create('p',scope.length?'下一次复习在 '+(Math.min(...scope.map(c=>c.due))-day())+' 天后。':'在左侧或上方选一个场景，点「记词」再保存。也可以直接在下方输入你听到的表达。','muted'));return}
 const c=due[0],ans=create('p',c.note),actions=create('div',undefined,'row');
 panel.append(create('div',c.word,'term'),create('small',c.place),ans,actions);ans.id='answer';ans.hidden=true;
 panel.querySelector('.term').append(speaker(c.word));
@@ -805,18 +785,19 @@ const key=cardKey(c),word=tidy(c.word),idx=existing.get(key)??(c.customGame?unde
 if(!old){existing.set(key,cards.length);cards.push(c);added++}
 else if(old.untouched&&!c.untouched){if(edit===old)fill();existing.delete(cardKey(old));defaults.delete(word);existing.set(key,idx);cards[idx]={...c,serial:old.serial};restored++}
 }
-resetList();renderScenes();
+resetList();
 if(!persist())throw Error('storage');
 showView();
 notifyBook('已导入本机，新增 '+added+' 个词'+(restored?'，恢复 '+restored+' 张词卡':'')+'。')
 }catch(error){notifyBook(error.message==='storage'?'本机存储不可用或空间不足，请先导出备份。':'无法读取，请选择有效的 JSON 资料包或备份。')}e.target.value=''};
 </script>
-<script src="./catalog.js?v=4"></script>
-<script src="./anchor.js?v=4"></script>
+<script src="./dialogues.js?v=5"></script>
+<script src="./catalog.js?v=5"></script>
+<script src="./anchor.js?v=5"></script>
 <script>
 const offlineSource=location.protocol==='file:'&&window.RE7_LIBRARY&&window.anchorGames?.[0];
 if(offlineSource)study.material={library:window.RE7_LIBRARY,scenes:offlineSource.scenes};
-applyMaterial();loadBook(!!offlineSource);if(assignSerials())saveLocal();renderScenes();dict();refresh();showView();
+applyMaterial();loadBook(!!offlineSource);if(assignSerials())saveLocal();dict();refresh();showView();
 let today=day();window.addEventListener('focus',()=>{if(today!==day()){today=day();refresh();if(!$('shelf').hidden)renderShelf()}});
 </script>
 </html>

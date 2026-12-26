@@ -70,13 +70,14 @@ function importStudy(backup){
   applyMaterial();
 }
 function games(){
-  const re7={id:'re7',title:'生化危机 7',subtitle:'RESIDENT EVIL 7',art:'re7'};
   const personal=new Map(study.custom.map(g=>[g.id,g]));
-  const builtIn=[re7,...works].map(game=>{
+  // Removed catalog entries must not reappear as new custom games after a backup import.
+  for(const id of ['uc1','uc2','uc3'])personal.delete(id);
+  const builtIn=works.map(game=>{
     const saved=personal.get(game.id);
     personal.delete(game.id);
     const base=game.id==='re7'?study.material?.scenes||[]:[];
-    return {...game,scenes:base.concat(saved?.scenes||[])};
+    return {...game,chapters:chaptersFor(game),scenes:base.concat(saved?.scenes||[])};
   });
   return builtIn.concat([...personal.values()].map(({id,title,scenes})=>({id,title,scenes})));
 }
@@ -114,7 +115,8 @@ function renderTile(entry,members,queue){
   const count=scenes.filter(({g,s})=>study.rounds[sceneKey(g,s)]?.last).length;
   const pending=scenes.find(({st})=>st.pending);
   const next=pending||scenes.find(({st})=>st.due)||scenes[0];
-  const tile=localLink(sceneURL(next?.g||members[0]),'','tile '+(entry.art?'featured':'personal'));
+  const first=members[0];
+  const tile=localLink(next?sceneURL(next.g):first.series?archiveURL(first):sceneURL(first),'','tile '+(entry.art?'featured':'personal'));
   if(entry.art){
     tile.style.setProperty('--hero','url("./assets/'+entry.art+'-hero.jpg")');
     const cover=create('img',undefined,'cover');
@@ -123,12 +125,13 @@ function renderTile(entry,members,queue){
   }
   const isSeries=members.length>1,number=$('gameTiles').childElementCount+1;
   const total=new Set(scenes.flatMap(({s})=>s.targets.map(t=>tidy(t[0])))).size;
-  const info=isSeries?members.length+' 部作品　·　'+scenes.length+' 段情节':
+  const indexed=members.reduce((n,g)=>n+(g.chapters||[]).reduce((c,ch)=>c+ch.rows.length,0),0);
+  const info=isSeries?members.length+' 部作品　·　'+indexed+' 处场景':
     scenes.length?scenes.length+' 段情节　·　'+total+' 个目标词':'还没有回译情节';
   tile.append(create('span',(isSeries?'SERIES':'GAME')+'  /  '+pad(number),'tileNo'),
     create('strong',entry.title),create('span',entry.subtitle||'个人游戏','subtitle'),create('span',info,'tileInfo'));
   const foot=create('div',undefined,'tileFoot');
-  const action=!scenes.length?(isSeries?'选择作品':'进入游戏'):count||pending?'继续回译':'开始回译';
+  const action=!scenes.length?(isSeries?'查找对白':'进入游戏'):count||pending?'继续回译':'开始回译';
   foot.append(create('span',action+'  →','tileBtn'));
   if(scenes.length)foot.append(create('span','已练 '+count+' / '+scenes.length+' 段'));
   tile.append(foot);$('gameTiles').append(tile);
@@ -137,12 +140,11 @@ function renderShelf(){
   const libraryGames=games(),queue=[];
   $('wordTotal').textContent=cards.length;
   $('gameTiles').replaceChildren();
-  const [re7,...others]=libraryGames;
-  renderTile(re7,[re7],queue);
+
   for(const series of seriesCatalog){
-    renderTile({...series,art:series.id},others.filter(g=>g.series===series.id),queue);
+    renderTile({art:series.id,...series},libraryGames.filter(g=>g.series===series.id),queue);
   }
-  for(const g of others)if(!g.series)renderTile(g,[g],queue);
+  for(const g of libraryGames)if(!g.series)renderTile(g,[g],queue);
   queue.sort((a,b)=>Number(!!b.st.pending)-Number(!!a.st.pending));
   $('queueCount').textContent=queue.length;
   $('resume').hidden=!queue.length;
@@ -162,67 +164,183 @@ function renderShelf(){
 $('addGame').onclick=()=>showComposer(true);
 $('moreScenes').onclick=()=>{moreOpen=!moreOpen;renderShelf()};
 
+// The original RE7 material can have a personal chapter index and its own place names.
+const re7Index=works.find(g=>g.id==='re7').script;
+function chaptersFor(work){
+  if(work.id!=='re7'||!groups.length)return work.chapters;
+  return groups.map(([label,subtitle,slug,items])=>({
+    label,subtitle,url:re7Index+slug+'/',source:'英文稿',personal:true,
+    rows:items.map(([title,word,note,aliases,ipa])=>[title,word,note,ipa,aliases])
+  }));
+}
+function archiveURL(work,index=''){
+  return '#resources/'+work.id+(index===''?'':'/'+index);
+}
+function sceneHref(chapter,word){
+  // A real section ID remains the fallback where the browser ignores text fragments.
+  const anchor=chapter.fragment?.startsWith('#ch')?chapter.fragment:'';
+  return jump(chapter.url,word).replace('#:~:',anchor?anchor+':~:':'#:~:');
+}
+function chapterPlace(game,chapter){
+  if(!chapter)return game.title;
+  return chapter.personal?chapter.label:game.title+' · '+chapter.label;
+}
 function selectedChapter(){
   return currentGame.chapters?.[$('chapter').value];
 }
 function refreshLinks(){
   const chapter=selectedChapter();
-  const {script,video,excerpt}=currentGame;
-  $('scriptLink').href=script+(chapter?.fragment||'');
-  $('scriptLink').textContent=excerpt?'官方对白节选 ↗':chapter?.fragment?'本章英文稿 ↗':'英文剧本 ↗';
-  $('videoLink').href='https://www.youtube.com/watch?v='+video+(chapter?'&t='+chapter.seconds+'s':'');
-  $('videoLink').textContent=chapter?'本章视频 ↗':'流程视频 ↗';
-  $('scriptNote').textContent=excerpt?'官方访谈含游戏对白节选。选好章节后，可跳到视频核对原句。':
-    '英文稿为玩家整理，可能有遗漏。用 ⌘ F 或 Ctrl F 搜关键词，选好章节可跳到对应视频。';
+  const {id,series,script,video,excerpt,full,files}=currentGame;
+  const scriptLink=$('scriptLink');
+  scriptLink.href=chapter?chapter.url+(chapter.fragment||''):script;
+  let label=series==='resident'?'分章英文稿':excerpt?'官方对白节选':'英文剧本';
+  if(chapter&&(chapter.fragment||chapter.url!==script))label='本章'+chapter.source;
+  scriptLink.textContent=label+' ↗';
+  $('videoLink').hidden=!video;
+  if(video){
+    $('videoLink').href='https://www.youtube.com/watch?v='+video+(chapter?'&t='+chapter.seconds+'s':'');
+    $('videoLink').textContent=chapter?'本章视频 ↗':'流程视频 ↗';
+  }
+  $('ending').hidden=id!=='re7';
+  $('all').hidden=!full;$('filesLink').hidden=!files;
+  if(full)$('all').href=full;
+  if(files)$('filesLink').href=files;
+  $('scriptNote').hidden=!excerpt;
+  $('scriptNote').textContent=excerpt?'第 4、6 章可查官方访谈中的对白节选，其余章节提供英文攻略。点视频可核对实际台词。':'';
+  $('archiveLink').href=archiveURL(currentGame,$('chapter').value);
 }
-function renderSeries(game,scene){
+function renderSeries(game,scene,browsing,index){
   $('seriesPanel').hidden=!game.series;
   if(!game.series)return;
   const members=games().filter(g=>g.series===game.series);
-  $('chooseWork').replaceChildren(...members.map(g=>new Option(g.title+' · '+g.scenes.length+' 段',sceneURL(g),false,g.id===game.id)));
+  $('chooseWork').replaceChildren(...members.map(g=>new Option(g.title,
+    browsing||!g.scenes.length?archiveURL(g):sceneURL(g),false,g.id===game.id)));
   $('workTitle').textContent=game.title;
   $('workEnglish').textContent=game.subtitle;
   $('workCover').src='./assets/'+game.art+'-cover.jpg';
-  $('seriesPanel').classList.toggle('trilogy',game.art==='trilogy');
   $('seriesPanel').style.setProperty('--hero','url("./assets/'+game.art+'-hero.jpg")');
-  $('chapter').replaceChildren(new Option('选择章节',''),...game.chapters.map((ch,i)=>new Option(ch.label,String(i))));
-  if(game.chapters[scene?.chapter])$('chapter').value=String(scene.chapter);
+  const total=game.chapters.reduce((sum,ch)=>sum+ch.rows.length,0);
+  $('archiveLink').textContent='对白与词卡 · '+total;
+  $('practiceLink').textContent='情节回译 · '+game.scenes.length;
+  $('practiceLink').href=sceneURL(game,scene);
+  for(const tab of [$('archiveLink'),$('practiceLink')]){
+    if((tab===$('archiveLink'))===browsing)tab.setAttribute('aria-current','page');
+    else tab.removeAttribute('aria-current');
+  }
+  $('chapter').replaceChildren(new Option('全部章节',''),...game.chapters.map((ch,i)=>new Option(chapterTitle(ch),String(i))));
+  const idx=browsing?index:scene?.chapter;
+  if(game.chapters[idx])$('chapter').value=String(idx);
   refreshLinks();
 }
+function chapterTitle(ch){
+  return ch.place?ch.label+' · '+ch.place:ch.label;
+}
+function syncPlace(){
+  if($('home').hidden||$('editor').open||$('word').value||$('note').value)return;
+  const place=chapterPlace(currentGame,selectedChapter());
+  addPlaces([place]);$('place').value=place;
+}
+function renderScenes(){
+  if($('home').hidden)return;
+  const query=$('search').value.trim(),q=tidy(query);
+  const selected=selectedChapter();
+  const list=$('chapters');
+  list.replaceChildren();
+  const lookup=$('lookup');
+  const url=selected?.url||currentGame.full||currentGame.script;
+  lookup.hidden=!query;
+  lookup.href=jump(url,query);
+  lookup.textContent='在英文资料中查找「'+query+'」 ↗';
+  let matches=0;
+  currentGame.chapters.forEach((ch,i)=>{
+    if(selected&&selected!==ch)return;
+    const rows=ch.rows.filter(r=>{
+      const words=tidy([ch.label,ch.place,ch.subtitle,...r].join(' ')).replace(/第 (\d+) 章/g,'第$1章');
+      return q.replace(/第 *(\d+) *章/g,'第$1章').split(' ').every(token=>words.includes(token));
+    });
+    if(!rows.length)return;
+    matches+=rows.length;
+    const details=create('details',undefined,'chapter'),head=create('summary');
+    const title=create('strong',chapterTitle(ch).replace(/^(?:\d\d |(?:第 \d+ 章|DLC|序章|尾声) · )/,''));
+    if(ch.subtitle)title.append(create('small',ch.subtitle));
+    details.open=!!q||!!selected||i===0;
+    const numbered=ch.label.match(/^(?:第 )?(\d+)(?: 章| )/);
+    const badge=numbered?pad(numbered[1]):ch.label.startsWith('序章')?'序':
+      ch.label==='尾声'?'终':ch.label.startsWith('DLC')?'DLC':
+      ch.personal&&i>=7?'D'+(i-6):pad(i+1);
+    head.append(create('span',badge,'num'),title,create('small',rows.length+' 处','rowCount'));
+    details.append(head);
+    for(const [scene,key,note,ipa] of rows){
+      const row=create('div',undefined,'scene'),desc=create('div'),p=create('p');
+      const place=chapterPlace(currentGame,ch)+' · '+scene;
+      p.append(create('span',key,'key'),speaker(key),ipaTag(ipaFor(key,ipa)),create('br'),document.createTextNode(note));
+      const ref=link(sceneHref(ch,key),scene+' ↗');
+      ref.title=ch.source+' · '+key;
+      desc.append(ref,p);
+      row.append(desc,button('记词',()=>{
+        addPlaces([place]);fill(key,note,place);$('ipa').value=ipaFor(key,ipa);
+      },'tiny'));
+      details.append(row);
+    }
+    list.append(details);
+  });
+  $('matchCount').textContent=matches+' 处场景';
+  if(!matches)list.append(create('p',selected?'本章没有匹配的场景，试试选择「全部章节」。':'未找到匹配场景。可以换个关键词，或到英文稿里查找。','muted'));
+}
+$('search').oninput=renderScenes;
+$('clear').onclick=()=>{$('search').value='';renderScenes();$('search').focus()};
+$('searchForm').onsubmit=e=>{e.preventDefault();renderScenes()};
 $('chooseWork').onchange=e=>location.hash=e.target.value;
-$('chapter').onchange=refreshLinks;
+$('chapter').onchange=()=>{
+  refreshLinks();
+  if(!$('home').hidden){
+    history.replaceState(null,'',$('archiveLink').hash);
+    syncPlace();renderScenes();
+  }
+};
 $('gameWord').onclick=()=>{
-  const chapter=selectedChapter();
-  const place=currentGame.title+(chapter?' · '+chapter.label:'');
-  addPlaces([place]);
-  openEditor(null);
-  $('place').value=place;
+  const place=chapterPlace(currentGame,selectedChapter());
+  addPlaces([place]);openEditor(null);$('place').value=place;
 };
 function routePractice(visible){
-  const [,gid,sid]=location.hash.split('/');
-  const game=visible&&location.hash.startsWith('#game/')&&games().find(g=>g.id===gid);
+  const [page,gid,sid]=location.hash.split('/');
+  const isIndex=['#resources','#review','#home'].includes(page);
+  const game=visible&&(page==='#game'||isIndex)&&games().find(g=>g.id===(gid||'re7'));
+  const browsing=!!game?.series&&isIndex;
+  $('home').hidden=document.querySelector('footer').hidden=!browsing;
   $('shelf').hidden=!visible||!!game;$('practice').hidden=!game;
-  const section=viewBook()?'#vocabulary':game||!visible?'#game':'#games';
+  $('practice').classList.toggle('browsing',browsing);
+  const section=viewBook()?'#vocabulary':game?'#game':'#games';
   for(const a of document.querySelectorAll('.topnav a')){
-    const selected=a.hash.split('/')[0]===section;
-    a.classList.toggle('selected',selected);
-    if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    const active=a.hash.split('/')[0]===section;
+    a.classList.toggle('selected',active);
+    if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   }
   if($('composer').open)$('composer').close();
   if(!visible)return;
   if(!game){
     document.title='游戏库 · 锚点英语';renderShelf();return;
   }
+  const sameGame=game.id===currentGame?.id;
   currentGame=game;
-  currentScene=game.scenes.find(s=>s.id===sid)||suggested(game);
+  currentScene=(!browsing&&game.scenes.find(s=>s.id===sid))||
+    (browsing&&sameGame&&game.scenes.find(s=>s.id===currentScene?.id))||suggested(game);
   const path=sceneURL(game,currentScene);
-  if(location.hash!==path)history.replaceState(null,'',path);
+  if(!browsing&&location.hash!==path)history.replaceState(null,'',path);
   $('studyLink').href=path;
-  $('archiveLink').hidden=game.id!=='re7';
   $('gameName').textContent=seriesCatalog.find(item=>item.id===game.series)?.title||game.title;
-  renderSeries(game,currentScene);
-  $('emptyGame').hidden=!!currentScene;
-  document.querySelector('.practiceGrid').hidden=$('addScene').hidden=!currentScene;
+  renderSeries(game,currentScene,browsing,sid);
+  $('emptyGame').hidden=browsing||!!currentScene;
+  document.querySelector('.practiceGrid').hidden=browsing||!currentScene;
+  $('addScene').hidden=!browsing&&!currentScene;
+  if(browsing){
+    document.title=game.title+' · 对白与词卡 · 锚点英语';
+    if(!sameGame){
+      $('search').value='';
+      if(!$('word').value&&!$('note').value)fill();
+    }
+    syncPlace();renderScenes();refresh();return;
+  }
   if(!currentScene){document.title=game.title+' · 锚点英语';return}
   document.title=currentScene.title+' · '+game.title+' · 锚点英语';
   const id=sceneKey(game,currentScene);
@@ -325,8 +443,9 @@ function showReference(){
   const audio=speaker(en);audio.title='听参考译文';audio.setAttribute('aria-label',audio.title);
   $('refTools').replaceChildren(audio);
   const file=readings.find(r=>r.words.some(([w])=>w===targets[0][0]))?.file;
-  if(currentGame.script&&!currentGame.excerpt)$('refTools').append(link(currentGame.script+(currentGame.chapters[currentScene.chapter]?.fragment||''),'查看英文剧本 ↗'));
-  else if(file&&!currentScene.customPlace)$('refTools').append(link('https://www.evilresource.com/resident-evil-7/files/'+file,'查看游戏原文 ↗'));
+  const ch=currentGame.chapters?.[currentScene.chapter];
+  if(file&&currentGame.id==='re7'&&!currentScene.customPlace)$('refTools').append(link('https://www.evilresource.com/resident-evil-7/files/'+file,'查看游戏原文 ↗'));
+  else if(currentGame.script)$('refTools').append(link(ch?ch.url+(ch.fragment||''):currentGame.script,'查看英文资料 ↗'));
 }
 function showComparison(){
   showReference();
