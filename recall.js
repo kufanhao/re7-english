@@ -31,6 +31,38 @@ const Recall=(()=>{
   // Each dialogue row may contain several sentences. Resolve by its original
   // position, then by the selected expression and the words in its excerpt.
   const vocabularies=new WeakMap();
+  // Look for a whole expression only after the source has been confirmed.
+  // For ambiguous individual words, constrain the search to the actual
+  // translation of this occurrence, never a different game or chapter.
+  const senses={
+    relief:['浮雕','松了一口气','松了口气','松口气','如释重负','欣慰','缓解','救济'],
+    steroids:['强化版','加强版','类固醇','激素'],whistle:['揭发','哨子','口哨'],
+    shot:['试一试','试试看','试试','开枪','枪声','射击','镜头','疫苗','中枪'],
+    shots:['枪声','射击','镜头','疫苗'],crank:['开大','发动','曲柄','摇把'],
+    watch:['手表','当心','小心','留意','看守'],outage:['停电','断电'],
+    charge:['冲锋','充电','收费','指控','负责'],cover:['掩护','掩体','掩盖','封面','盖子'],
+    capital:['首都','资本','大写'],seal:['海豹','封印','封锁','密封'],arms:['武器','双臂','手臂'],
+    current:['水流','电流','当前'],spare:['备用','饶了','饶命','多余'],mine:['地雷','矿井','我的'],
+    mines:['地雷','水雷','矿井'],lock:['锁住','门锁','锁定'],cell:['牢房','细胞','手机'],
+    plant:['工厂','发电厂','植物','安放'],company:['公司','陪伴','同伴'],host:['宿主','主人','主持人']
+  };
+  function contextualRange(ref,word,text,ranges){
+    const term=OriginalText.words(ref.term||word).join(' ');
+    const base=OriginalText.words(word||ref.term).join(' ');
+    const idiom=typeof idiomMeanings==='undefined'?undefined:idiomMeanings[term]||idiomMeanings[base];
+    const forms=idiom||senses[term]||senses[base];
+    if(!Array.isArray(forms))return;
+    const options=forms.flatMap(s=>{
+      const a=text.indexOf(s);
+      return a>=0&&a===text.lastIndexOf(s)?[[a,a+s.length]]:[];
+    });
+    if(!idiom&&ranges.length){
+      return ranges.find(([x,y])=>options.some(([a,b])=>x<b&&y>a));
+    }
+    const touched=options.filter(([a,b])=>ranges.some(([x,y])=>x<b&&y>a));
+    if(touched.length)return touched.sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]))[0];
+    if(options.length===1)return options[0];
+  }
   function sentenceFor(game,ref,word){
     const scene=sceneFor(game,ref);
     if(!scene||typeof lineTranslations==='undefined')return;
@@ -63,6 +95,22 @@ const Recall=(()=>{
       score=value;
       const ranges=target.map(id=>spans.get(id)).filter(([a,b])=>b>a).sort((a,b)=>a[0]-b[0]);
       best={chapter,line,index,text:row[0],ranges};
+    }
+    if(best){
+      const span=contextualRange(ref,word,best.text,best.ranges);
+      if(span){
+        best.ranges=[span];
+        best.gloss=best.text.slice(...span);
+      }else if(best.ranges.length>1){
+        // A phrase can have adjacent or repeated token spans, e.g. "shut up".
+        const joined=[];
+        for(const [a,b] of best.ranges){
+          const last=joined.at(-1);
+          if(last&&a<=last[1])last[1]=Math.max(last[1],b);
+          else joined.push([a,b]);
+        }
+        best.ranges=joined;
+      }
     }
     return best;
   }
@@ -132,9 +180,11 @@ const Recall=(()=>{
     }
     return ordered;
   }
-  function contextGloss(ref,word){
+  function contextGloss(ref,word,game,sentence){
     if(ref?.file==='jacks-journal'&&tidy(word)==='parish')return '路易斯安那州相当于县的行政区，这里指当地政府';
+    if(['travis-memo-front','memo-about-relief'].includes(ref?.file)&&tidy(word)==='relief')return '浮雕';
     if(ref?.who==='Zoe'&&tidy(word)==='codex')return '腕式生命体征监测器';
+    return (sentence||sentenceFor(game,ref,word))?.gloss;
   }
   const people={Zoe:'佐伊',Jack:'杰克',Ethan:'伊森',Mia:'米娅',Grace:'格蕾丝',Leon:'里昂',Claire:'克莱尔',
     Jill:'吉尔',Sherry:'雪莉',Luis:'路易斯',Alyssa:'艾莉莎',Nate:'内森',Sam:'山姆',Sully:'苏利',Ada:'艾达',
@@ -171,7 +221,9 @@ const Recall=(()=>{
     return who?who+' 的对白':'场景片段 '+(ref.line||'');
   }
   function partFor(game,c,ref){
-    const meaning=(c.note===Lexicon.lookup(c.word).zh&&contextGloss(ref,c.word))||gloss(c.word,c.note);
+    let sentence=sentenceFor(game,ref,c.word);
+    const contextual=contextGloss(ref,c.word,game,sentence);
+    const meaning=(!c.note||c.note===Lexicon.lookup(c.word).zh||/^待补充/.test(c.note))&&contextual||gloss(c.word,c.note);
     const data=scenePrompts[game.id];
     let prompt=isText(c.promptZh)?c.promptZh:sceneFor(game,ref)?.prompt;
     if(!prompt&&ref?.kind==='file')prompt=data?.passages?.[ref.file]?.[ref.line]||data?.files?.[ref.file];
@@ -191,7 +243,6 @@ const Recall=(()=>{
       prompt=(ref.kind==='clip'?'根据你补充的片段，':'结合画面，')+'试着替'+speaker+action+'。';
     }
     if(!prompt)prompt=ref?'回想这一幕中出现的表达。':'试着用英文说出下面的意思。';
-    let sentence=sentenceFor(game,ref,c.word);
     const correction=readCorrection(c.sentenceZh);
     if(correction){
       const position=sentence||{chapter:ref?.chapter??0,line:ref?.line??0,index:0};

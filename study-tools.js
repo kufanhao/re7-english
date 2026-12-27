@@ -13,73 +13,42 @@ const PracticeTools=(()=>{
   viewer.onclick=()=>viewer.close();
   viewer.onclose=()=>viewer.querySelector('img').removeAttribute('src');
   $('hearLine').onclick=()=>pronounce(currentScene.en,$('hearLine'));
-  function matchKey(word){
-    return tidy(Lexicon.lookup(word).lemma||word).replace(/[- ]+/g,' ');
-  }
-  function connectionList(c){
-    const key=matchKey(c.word);
-    return cards.filter(x=>x!==c&&cardGameId(x)&&cardGameId(x)!==cardGameId(c)&&matchKey(x.word)===key);
-  }
+  const matchKey=word=>ContextPractice.key(word);
   function connections(c,host){
-    const gameId=cardGameId(c);
-    if(!gameId)return;
+    const own=ContextPractice.related(c);
+    if(!own.length&&!ContextPractice.available(c))return;
     const box=create('section',undefined,'connections');
-    const existing=connectionList(c);
-    const seen=new Set([gameId]);
     const head=create('div',undefined,'row between');
-    const caption=create('small','已收录的场景');
-    head.append(create('strong','跨游戏联想'),caption);box.append(head);
-    const gamesById=new Map(games().map(g=>[g.id,g]));
-    const own=existing.filter(x=>gamesById.has(cardGameId(x)));
-    for(const x of own){
-      const id=cardGameId(x),game=gamesById.get(id);
-      seen.add(id);
-      const row=create('div',undefined,'relatedFrame');
-      const ref=Recall.refFor(x,game);
-      const img=ScenePhotos.picture(game,ref,x.word,x);
-      if(img)row.append(img);
-      const body=create('div');
-      const title=create('strong',game.title+' · '+serialLabel(x));
-      const quote=create('p',x.origin?.text||x.note);
-      body.append(title,create('small',x.word+'　'+(x.sceneName||x.place)),quote);
-      const actions=create('div',undefined,'row');
-      actions.append(button('打开这张词卡',()=>{
-        resetList();$('filterWords').value='#'+x.serial;renderList();
-        const btn=$('saved').querySelector('.wordtext');btn?.click();btn?.focus();
-      },'tiny'));
-      const practice=findPractice(x);if(practice)actions.append(localLink(practice,'回译 →'));
-      body.append(actions);row.append(body);box.append(row);
-    }
-    const elsewhere=works.filter(g=>!seen.has(g.id)).map(g=>{
-      const ref=Concordance.candidates(g,'',c.word).find(r=>!r.unverified);
-      return ref&&{g,ref};
-    }).filter(Boolean);
-    if(!own.length&&!elsewhere.length)return;
-    caption.textContent=own.length?'另有 '+(seen.size-1)+' 部已学作品':'其他作品里的用法';
-    if(elsewhere.length){
-      const picks=create('details',undefined,'alsoFound');
-      picks.append(create('summary','在另外 '+elsewhere.length+' 部作品找到线索'));
-      picks.ontoggle=()=>{
-        if(!picks.open||picks.childElementCount>1)return;
-        for(const {g,ref} of elsewhere){
-          const item=create('div',undefined,'row between');
-          const info=create('div');info.append(create('strong',g.title),create('small',chapterTitle(g.chapters[ref.chapter])));
-          const open=button('看出处',async()=>{
-            open.disabled=true;
-            try{
-              const actual=ref.kind==='line'||ref.readable?(await readMatch(g,ref,c.word)).lines[0]:null;
-              renderSource(item,g,actual||ref);
-              item.append(localLink(archiveURL(g,ref.chapter),'打开本章 →'),
-                button('也记在这部作品',()=>openEditor(null,g,String(ref.chapter),c.word),'tiny'));
-              open.remove();
-            }finally{open.disabled=false}
-          },'tiny');
-          item.append(info,open);picks.append(item);
-        }
-      };
-      box.append(picks);
-    }
-    host.append(box);
+    const info=create('div');
+    info.append(create('strong','同词联想'),create('small',own.length?'另有 '+own.length+' 个已记录的情景':'选择玩过的章节，试试这个词的其他用法。'));
+    const launch=button('跨情景练习',()=>ContextPractice.open(c),'contextLaunch');
+    launch.setAttribute('aria-haspopup','dialog');
+    head.append(info,launch);box.append(head);host.append(box);
+    if(!own.length)return;
+    const details=create('details',undefined,'contextSaved');
+    details.append(create('summary','对照已记的原句'));box.append(details);
+    details.ontoggle=()=>{
+      if(!details.open||details.childElementCount>1)return;
+      const byGame=new Map(games().map(g=>[g.id,g]));
+      for(const x of own){
+        const game=byGame.get(cardGameId(x)||'free');
+        if(!game)continue;
+        const row=create('div',undefined,'relatedFrame');
+        const ref=Recall.refFor(x,game);
+        const img=ScenePhotos.picture(game,ref,x.word,x);
+        if(img)row.append(img);
+        const body=create('div');
+        const title=create('strong',game.title+' · '+serialLabel(x));
+        body.append(title,create('small',x.word+'　'+(x.sceneName||x.place)),create('p',ref?.text||x.note));
+        const actions=create('div',undefined,'row');
+        actions.append(button('打开这张词卡',()=>{
+          resetList();$('filterWords').value='#'+x.serial;renderList();
+          const btn=$('saved').querySelector('.wordtext');btn?.click();btn?.focus();
+        },'tiny'));
+        const practice=findPractice(x);if(practice)actions.append(localLink(practice,'回译 →'));
+        body.append(actions);row.append(body);details.append(row);
+      }
+    };
   }
   function lineText({text,ranges},targets=[],tag='p'){
     const node=create(tag,undefined,tag==='p'?'translatedLine':'linePreview');

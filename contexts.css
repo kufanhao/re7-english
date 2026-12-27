@@ -1,0 +1,49 @@
+/* Cross-context rounds share the palette, never the grading controls. */
+#contextPractice{width:min(92vw,610px);padding:0;max-height:91dvh;overscroll-behavior:contain;overflow-wrap:anywhere}
+#contextPractice::backdrop{background:var(--bg)}
+@supports (backdrop-filter:blur(1px)){
+  #contextPractice::backdrop{background:#061b17a3;backdrop-filter:blur(10px)}
+}
+#contextPractice>.row:first-child{position:sticky;top:0;z-index:1;margin:0;padding:15px 24px;background:var(--panel);border-bottom:1px solid var(--edge)}
+#contextPractice h2{font-size:19px;line-height:1.4}
+#contextPractice .contextClose{display:grid;place-items:center;background:var(--faint);color:var(--dim);border:0;border-radius:50%;font-size:21px;line-height:1;width:36px;height:36px;padding:0}
+.contextMain{padding:22px 24px 12px}
+#contextPractice .contextMain h3{font-size:19px;line-height:1.55;margin:0 0 9px}
+#contextPractice .contextMain p{color:var(--ink);font-size:16px;line-height:1.8;white-space:pre-wrap}
+#contextPractice .contextNotice{display:block;padding:0 24px 17px;color:var(--dim);font-size:13px}
+#contextPractice .contextHint{margin:8px 0 16px;color:var(--dim);font-size:14px}
+#contextPractice select{margin:12px 0}
+#contextPractice button{border-radius:8px}
+#contextPractice button.primary,.connections .contextLaunch{background:var(--focus);color:var(--focusText);border-color:var(--focus)}
+#contextPractice button.primary:hover,.connections .contextLaunch:hover{filter:brightness(.92)}
+#contextPractice button.contextLink{background:none;border-color:transparent;color:var(--focus);padding-inline:4px;font-size:14px}
+#contextPractice button.contextLink:hover{text-decoration:underline}
+#contextPractice .contextMain>.contextLink{margin-left:14px}
+#contextPractice .contextMeta{font-size:13px;color:var(--glint);margin-bottom:10px}
+.contextMeta span:first-child{flex:1}
+.contextStory{display:flow-root}
+.contextPicture{float:right;width:34%;object-fit:contain;border-radius:8px;margin:2px 0 6px 16px}
+.contextTask{background:var(--tag);border-radius:9px;padding:13px 16px;margin:16px 0}
+#contextPractice .translatedLine{font-size:18px;line-height:1.8}
+.contextTask strong{font-weight:750;color:var(--focus);background:color-mix(in srgb,var(--focus) 10%,transparent);padding:1px 2px;border-radius:3px}
+#contextPractice textarea{font:18px/1.6 Georgia,serif;min-height:86px;padding:11px 13px;border-radius:9px}
+#contextPractice textarea:read-only{background:var(--faint);min-height:60px}
+#contextPractice textarea::placeholder{font:15px/1.6 system-ui}
+.contextControls{margin-top:14px;scroll-margin-bottom:46px}
+#contextPractice .contextTerm{margin:4px 0}
+.contextTerm strong{font:600 21px/1.4 Georgia,serif;color:var(--focus)}
+.contextOriginal mark{padding:1px 3px;background:var(--tag);color:var(--glint);border-radius:3px}
+#contextPractice .contextOriginal p{font:19px/1.7 Georgia,serif}
+.contextOriginal a{margin-left:8px}
+#contextPractice .contextCompare{display:block;margin-top:12px;padding-top:12px;border-top:1px solid var(--edge);line-height:1.7}
+.connections .contextLaunch{font-size:14px;padding:8px 13px;border-radius:8px}
+.connections .contextSaved{margin-top:12px}
+.connections .contextSaved summary{font-size:14px;color:var(--focus)}
+@media(max-width:540px){
+  #contextPractice{width:95vw;max-width:95vw;max-height:93dvh}
+  #contextPractice>.row:first-child{padding:11px 16px}
+  .contextMain{padding:16px 16px 12px}
+  #contextPractice .contextNotice{padding-inline:16px}
+  #contextPractice .contextMain h3{font-size:18px}
+  .contextPicture{width:40%;margin-left:10px}
+}

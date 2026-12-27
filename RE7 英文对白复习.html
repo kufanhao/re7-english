@@ -174,6 +174,8 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing{backgrou
 <link rel="stylesheet" href="./learning.css?v=11">
 <link rel="stylesheet" href="./vault.css?v=7">
 <link rel="stylesheet" href="./directory.css?v=9">
+<link rel="stylesheet" href="./journey.css?v=1">
+<link rel="stylesheet" href="./contexts.css?v=1">
 <header><div class="wrap">
 <div class="topline row between">
 <a class="brand" href="#games" aria-label="锚点英语 · 游戏库"><svg width="30" height="32" viewBox="0 0 32 34" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="6" r="3.5"/><path d="M16 10v20m-5-17h10M3 15v10l13 6 13-6V15l-9 5M3 15l9 5"/></g></svg>Anchor English</a>
@@ -237,7 +239,7 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing{backgrou
 <main id="practice" class="wrap" hidden>
   <div class="row between gameHead">
     <strong id="gameName"></strong>
-    <a id="archiveLink" href="#resources">查本作对白 →</a>
+    <div class="row"><a id="archiveLink" href="#resources">查本作对白 →</a><a id="logLink" href="#timeline">游戏时间轴</a></div>
   </div>
   <section id="emptyGame" hidden>
     <h2>还没有回译情节</h2>
@@ -307,11 +309,13 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing{backgrou
       <label>切换作品<select id="chooseWork"></select></label>
     </div>
   </section>
-  <section>
-    <div class="row between archiveTitle">
-      <div class="row"><h2>推荐场景</h2><small id="matchCount" role="status"></small></div>
-      <a id="practiceLink" hidden></a>
-    </div>
+  <nav class="workTabs" aria-label="本作学习">
+    <a id="scenesTab" href="#resources">推荐场景</a>
+    <a id="timelineTab" href="#timeline">游戏时间轴</a>
+    <a id="reportTab" href="#report">学习报告</a>
+    <a id="practiceLink" hidden></a>
+  </nav>
+  <section id="suggestions" aria-labelledby="scenesTab">
     <form id="searchForm">
       <select id="chapter" aria-label="选择游戏章节"></select>
       <label class="searchBox">
@@ -322,8 +326,11 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing{backgrou
       <button type="button" id="openSources" aria-haspopup="dialog">原文资料</button>
     </form>
     <button type="button" id="lookupWord" hidden></button>
+    <small id="matchCount" role="status"></small>
     <div id="chapters"></div>
   </section>
+  <section id="timeline" aria-labelledby="timelineTab" hidden></section>
+  <section id="report" aria-labelledby="reportTab" hidden></section>
 </main>
 <dialog id="resources" class="utility" aria-labelledby="sourcesTitle">
   <div class="row between"><h2 id="sourcesTitle">原文资料</h2><button type="button" data-close aria-label="关闭资料">×</button></div>
@@ -824,8 +831,9 @@ function notifyBook(message){
 }
 function refresh(){
   renderList();
-  $('export').disabled=!(cards.length||study.material||study.custom.length||Object.keys(study.rounds).length);
+  $('export').disabled=!(cards.length||study.material||study.custom.length||Object.keys(study.rounds).length||Object.keys(study.completions||{}).length);
   updatePracticeLinks();
+  if(!$('home').hidden&&$('suggestions').hidden)routePractice(true);
 }
 $('settingsBtn').onclick=()=>{$('fileStatus').textContent='';$('settings').showModal()};
 $('openSources').onclick=()=>$('resources').showModal();
@@ -841,23 +849,26 @@ $('file').onchange=async e=>{
 </script>
 <script src="./dialogues.js?v=7"></script>
 <script src="./catalog.js?v=7"></script>
-<script src="./anchor.js?v=10"></script>
+<script src="./journey.js?v=1"></script>
+<script src="./anchor.js?v=12"></script>
 <script src="./source-reader.js?v=10"></script>
 <script src="./line-index.js?v=7"></script>
-<script src="./concordance.js?v=11"></script>
+<script src="./concordance.js?v=12"></script>
 <script src="./lexicon-data.js?v=7"></script>
 <script src="./lexicon.js?v=7"></script>
 <script src="./scene-art.js?v=8"></script>
 <script src="./document-titles.js?v=7"></script>
 <script src="./photos.js?v=8"></script>
 <script src="./scene-prompts.js?v=1"></script>
-<script src="./line-translations.js?v=1"></script>
-<script src="./recall.js?v=11"></script>
-<script src="./study-tools.js?v=11"></script>
-<script src="./entry.js?v=11"></script>
-<script src="./batch.js?v=11"></script>
-<script src="./vault.js?v=9"></script>
-<script src="./library.js?v=9"></script>
+<script src="./line-translations.js?v=2"></script>
+<script src="./idioms.js?v=1"></script>
+<script src="./recall.js?v=12"></script>
+<script src="./study-tools.js?v=12"></script>
+<script src="./contexts.js?v=1"></script>
+<script src="./entry.js?v=12"></script>
+<script src="./batch.js?v=12"></script>
+<script src="./vault.js?v=12"></script>
+<script src="./library.js?v=12"></script>
 <script>
 const offlineSource=location.protocol==='file:'&&window.RE7_LIBRARY&&window.anchorGames?.[0];
 if(offlineSource)study.material={library:window.RE7_LIBRARY,scenes:offlineSource.scenes};

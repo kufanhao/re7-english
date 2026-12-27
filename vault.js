@@ -89,7 +89,7 @@ window.Vault=(()=>{
     }));
   }
   function nonempty({cards,study}){
-    return !!(cards.length||study.material||study.custom.length||Object.keys(study.rounds).length);
+    return !!(cards.length||study.material||study.custom.length||Object.keys(study.rounds).length||Object.keys(study.completions||{}).length);
   }
   function discard(versions,removed,history,payloads,pictures){
     const kept=new Set(versions.flatMap(v=>v.images.map(pair=>pair[1])));

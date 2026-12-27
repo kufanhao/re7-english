@@ -25,6 +25,7 @@ function validMaterial(m){
 }
 function validStudy(x){
   return x&&(x.material===undefined||validMaterial(x.material))&&
+    (x.completions===undefined||Journey.validCompletions(x.completions))&&
     Array.isArray(x.custom)&&x.custom.every(g=>g&&safeID(g.id)&&isText(g.title)&&validScenes(g.scenes))&&
     x.rounds&&typeof x.rounds==='object'&&!Array.isArray(x.rounds)&&Object.entries(x.rounds).every(([k,r])=>
       /^[a-z0-9-]+\/[a-z0-9-]+$/.test(k)&&r&&typeof r.text==='string'&&['write','compare','done'].includes(r.phase)&&
@@ -47,6 +48,7 @@ function importStudy(backup){
     (backup.kind==='material'&&!backup.study.material))throw Error();
   const previous=study;
   study=JSON.parse(JSON.stringify(previous));
+  if(backup.study.completions)study.completions={...backup.study.completions,...study.completions};
   if(backup.study.material){
     const incoming=backup.study.material;
     if(!study.material)study.material=incoming;
@@ -102,8 +104,9 @@ function linkedCard(s,word){
   if(s.auto)return s.members.find(c=>tidy(c.word)===tidy(word));
   if(s.customPlace)return cards.find(c=>c.place===s.customPlace&&tidy(c.word)===tidy(word));
   const source=readings.find(r=>r.words.some(t=>tidy(t[0])===tidy(word)))?.place;
-  return cards.find(c=>c.place===source&&tidy(c.word)===tidy(word))||
-    cards.find(c=>cardGameId(c)==='re7'&&tidy(c.word)===tidy(word));
+  // A removed legacy card must not transfer its grades to a new occurrence.
+  if(source)return cards.find(c=>c.place===source&&tidy(c.word)===tidy(word));
+  return cards.find(c=>cardGameId(c)==='re7'&&tidy(c.word)===tidy(word));
 }
 function findPractice(card){
   for(const g of games())for(const s of g.scenes){
@@ -264,16 +267,26 @@ function refreshLinks(){
   $('scriptNote').textContent=excerpt?'记词时匹配游戏英文字幕，章节按场景推定。第 4、6 章另有官方访谈节选，其余章节提供攻略和实机视频。':'';
   $('sourceScope').textContent=currentGame.title+' · '+(chapter?chapterTitle(chapter):'全部章节');
 }
-function renderSeries(game,index){
+function renderSeries(game,index,page){
   const members=games().filter(g=>g.series===game.series);
-  $('chooseWork').replaceChildren(...members.map(g=>new Option(g.title,archiveURL(g),false,g.id===game.id)));
+  const path=g=>page==='#resources'?archiveURL(g):page+'/'+g.id;
+  $('chooseWork').replaceChildren(...members.map(g=>new Option(g.title,path(g),false,g.id===game.id)));
+  $('chooseWork').parentElement.hidden=members.length<2;
   $('workTitle').textContent=game.title;
-  $('workEnglish').textContent=game.subtitle;
-  $('workCover').src='./assets/'+game.art+'-cover.jpg';
-  $('seriesPanel').style.setProperty('--hero','url("./assets/'+game.art+'-hero.jpg")');
-  $('chapter').replaceChildren(new Option('全部章节',''),...game.chapters.map((ch,i)=>new Option(chapterTitle(ch),String(i))));
-  if(game.chapters[index])$('chapter').value=String(index);
-  refreshLinks();
+  $('workEnglish').textContent=game.subtitle||'本机学习记录';
+  $('workCover').hidden=!game.art;
+  if(game.art)$('workCover').src='./assets/'+game.art+'-cover.jpg';
+  $('seriesPanel').style.setProperty('--hero',game.art?'url("./assets/'+game.art+'-hero.jpg")':'none');
+  $('chapter').replaceChildren(new Option('全部章节',''),...(game.chapters||[]).map((ch,i)=>new Option(chapterTitle(ch),String(i))));
+  if(game.chapters?.[index])$('chapter').value=String(index);
+  if(game.series)refreshLinks();
+  $('scenesTab').hidden=!game.series;
+  for(const [id,route,section] of [['scenesTab','#resources','suggestions'],['timelineTab','#timeline','timeline'],['reportTab','#report','report']]){
+    const link=$(id),active=route===page;
+    link.href=route+'/'+game.id;
+    if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+    $(section).hidden=!active;
+  }
 }
 function chapterTitle(ch){
   return ch.place?ch.label+' · '+ch.place:ch.label;
@@ -355,9 +368,10 @@ $('lookupWord').onclick=()=>openEditor(null,currentGame,$('chapter').value,$('se
 function routePractice(visible){
   const [page,gid,sid]=location.hash.split('/');
   const isIndex=page==='#resources'||page==='#home';
+  const journal=page==='#timeline'||page==='#report';
   const library=games();
-  const game=visible&&(page==='#game'||isIndex)&&library.find(g=>g.id===(gid||'re7'));
-  const browsing=!!game?.series&&isIndex;
+  const game=visible&&(page==='#game'||isIndex||journal)&&library.find(g=>g.id===(gid||'re7'));
+  const browsing=!!game&&(journal||!!game.series&&isIndex);
   const queue=visible&&page==='#review';
   $('home').hidden=!browsing;
   $('shelf').hidden=!visible||!!game||queue;
@@ -382,14 +396,19 @@ function routePractice(visible){
   const sameGame=game.id===currentGame?.id;
   currentGame=game;
   if(browsing){
-    document.title=game.title+' · 场景对白 · 锚点英语';
+    const tab=isIndex?'场景对白':page==='#timeline'?'游戏时间轴':'学习报告';
+    document.title=game.title+' · '+tab+' · 锚点英语';
     if(!sameGame)$('search').value='';
-    renderSeries(game,sid);renderScenes();updatePracticeLinks();return;
+    renderSeries(game,sid,isIndex?'#resources':page);
+    if(isIndex)renderScenes();
+    else Journey.render(game,page,sid);
+    updatePracticeLinks();return;
   }
   currentScene=game.scenes.find(s=>s.id===sid)||suggested(game);
   const path=sceneURL(game,currentScene);
   if(location.hash!==path)history.replaceState(null,'',path);
   $('gameName').textContent=game.title;
+  $('logLink').href='#timeline/'+game.id+(Number.isInteger(currentScene?.chapter)?'/'+currentScene.chapter:'');
   $('archiveLink').hidden=!game.series;
   $('archiveLink').href=archiveURL(game,currentScene?.chapter??'');
   $('emptyGame').hidden=!!currentScene;
@@ -406,7 +425,9 @@ function freshRound(last=0){
 }
 function keepRound(){
   $('pastRound').hidden=true;
-  study.rounds[sceneKey(currentGame,currentScene)]=round;
+  const key=sceneKey(currentGame,currentScene),prior=study.rounds[key];
+  if(prior?.phase==='done'&&prior!==round&&!Journey.preserveGrades(currentGame))return false;
+  study.rounds[key]=round;
   return saveStudy();
 }
 function sceneMenu(){
@@ -525,6 +546,7 @@ function showComparison(){
     if(done){
       choices.append(create('b',ratingNames[round.ratings[i]]));
       if(card)choices.append(create('small','下次复习　'+dateLabel(card.due)));
+      if(card&&ContextPractice.available(card))choices.append(button('换个情景练',()=>ContextPractice.open(card),'tiny changeContext'));
     }else{
       choices.setAttribute('role','group');choices.setAttribute('aria-label',word+' 回忆情况');
       ratingNames.forEach((label,n)=>{
@@ -556,21 +578,29 @@ $('finish').onclick=()=>{
   const previous=new Map();
   currentScene.targets.forEach(([word],i)=>{
     const c=linkedCard(currentScene,word);
-    if(!c||c.due>now)return;
+    if(!c)return;
     previous.set(c,{...c});
     delete c.untouched;
+    c.lastRecall={day:now,rating:round.ratings[i]};
+    if(c.due>now)return;
     if(round.ratings[i]===0){c.due=now+intervals[c.level];c.level=Math.min(c.level+1,intervals.length-1)}
     else{c.due=now+1;if(round.ratings[i]===2)c.level=0}
   });
+  const restore=()=>{
+    for(const [card,snapshot] of previous){
+      delete card.lastRecall;
+      Object.assign(card,snapshot);
+    }
+  };
   if(previous.size&&!saveLocal()){
-    for(const [card,snapshot] of previous)Object.assign(card,snapshot);
+    restore();
     $('gradeNote').textContent='进度未保存。请检查浏览器存储空间或其他标签页的更改，再试一次。';
     return;
   }
   const last=round.last;
   round.phase='done';round.last=now;
   if(!keepRound()){
-    for(const [card,snapshot] of previous)Object.assign(card,snapshot);
+    restore();
     if(previous.size)saveLocal();
     round.phase='compare';round.last=last;
     $('gradeNote').textContent='进度未保存。请先导出备份，检查浏览器的可用空间。';

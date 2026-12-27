@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const read=file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8');
-const names=['dialogues','catalog','source-reader','line-index','concordance','lexicon-data','lexicon','document-titles','scene-art','scene-prompts','line-translations','recall'];
+const names=['dialogues','catalog','source-reader','line-index','concordance','lexicon-data','lexicon','document-titles','scene-art','scene-prompts','line-translations','idioms','recall'];
 const scope=vm.createContext({
   isText:s=>typeof s==='string'&&!!s.trim(),tidy:s=>s.trim().toLowerCase(),
   chapterTitle:ch=>ch.label,study:{rounds:{}},day:()=>5,
@@ -22,8 +22,34 @@ test('page controls are unique and shared navigation has no missing targets',()=
   const all=new Set(ids);
   assert.equal(all.size,ids.length);
   for(const [,id] of html.matchAll(/\b(?:for|aria-controls|aria-labelledby)="([^"]+)"/g))assert.ok(all.has(id),id);
-  for(const script of [html,...['anchor','entry','batch','library','study-tools','photos','vault'].map(n=>read(n+'.js'))]){
+  for(const script of [html,...['anchor','entry','batch','library','study-tools','photos','vault','journey','contexts'].map(n=>read(n+'.js'))]){
     for(const [,id] of script.matchAll(/\$\('([^']+)'\)/g))assert.ok(all.has(id),id);
+  }
+});
+
+test('a deleted legacy source cannot change the grade of a different occurrence',()=>{
+  const older={word:'term',place:'Archive'},other={word:'term',place:'Call'};
+  const ui=vm.createContext({
+    works,localStorage:{getItem:()=>null},$:()=>({}),tidy:scope.tidy,
+    readings:[{place:'Archive',words:[['term']]}],cards:[other,older],cardGameId:()=>'re7'
+  });
+  vm.runInContext(read('anchor.js'),ui);
+  assert.equal(ui.linkedCard({},'term'),older);
+  ui.cards.pop();
+  assert.equal(ui.linkedCard({},'term'),undefined);
+});
+
+test('the selected occurrence controls the highlighted sense and idiom',()=>{
+  for(const [id,term,chapter,line,meaning] of [
+    ['uc4','relief',6,138,'松了口气'],['ucll','relief',4,144,'浮雕'],['re3','on steroids',0,26,'强化版']
+  ]){
+    const game=works.find(g=>g.id===id);
+    const hit=Concordance.occurrences(game,chapter,term).find(r=>r.line===line);
+    assert.ok(hit);
+    if(hit.unverified)assert.equal(Recall.sentenceFor(game,hit,term),undefined);
+    const verified={...hit,unverified:false};
+    assert.equal(Recall.contextGloss(verified,term,game),meaning);
+    assert.ok(Recall.markedText(Recall.sentenceFor(game,verified,term)).includes('【'+meaning+'】'));
   }
 });
 

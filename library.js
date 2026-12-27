@@ -43,7 +43,7 @@ async function mergeBackup(backup){
     if(!legacy)importStudy(backup);
     if(backup.kind==='material')loadBook(true);
     cards=cards.slice();
-    const byPlace=c=>JSON.stringify([tidy(c.word),c.place,cardGameId(c)]);
+    const byPlace=cardMatchKey;
     const seen=new Map(cards.map((c,i)=>[byPlace(c),i]));
     const defaults=new Map(cards.flatMap((c,i)=>c.untouched?[[tidy(c.word),i]]:[]));
     const accepted=[],numberMap=new Map();

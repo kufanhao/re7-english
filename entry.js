@@ -1,6 +1,21 @@
 // One dialog owns the two capture modes. Switching modes preserves unfinished input.
 let entry={},lookTimer,lookupVersion=0;
-const same=(a,b)=>tidy(a.word)===tidy(b.word)&&a.place===b.place;
+// A second meaning of the same word can occur even within a single
+// conversation. Keep the exact source in the identity used for imports too.
+function cardMatchKey(card){
+  const id=cardGameId(card),game={id},ref=card.origin;
+  let where=['place',card.place];
+  if(ref&&!ref.unverified&&isText(ref.term)){
+    const scene=Recall.sceneFor(game,ref);
+    if(scene){
+      const sentence=Recall.sentenceFor(game,ref,card.word);
+      where=['line',scene.chapter,scene.line,sentence?.index??ref.sentenceIndex??0];
+    }else if(ref.kind==='file')where=['file',ref.file,ref.line];
+    else if(ref.kind==='clip'&&isText(ref.text))where=['clip',ref.chapter,tidy(ref.text)];
+  }
+  return JSON.stringify([tidy(card.word),id,...where]);
+}
+const same=(a,b)=>tidy(a.word)===tidy(b.word)&&cardMatchKey(a)===cardMatchKey(b);
 function cardGameId(card){
   if(card.customGame)return card.customGame;
   const game=workForPlace(card.place);
@@ -120,6 +135,7 @@ $('singleTab').onclick=()=>{
   $('word').focus({preventScroll:true});
 };
 $('editor').addEventListener('close',()=>{
+  if($('editor').open)return; // A new edit may already have opened before the queued close event.
   lookupVersion++;clearTimeout(lookTimer);
   edit=null;entry={};
   $('entryPhoto').replaceChildren();
@@ -138,7 +154,7 @@ function autoMeaning(){
   const word=$('word').value.trim();
   const cue=Concordance.findCue(entry.game,$('place').value,word);
   const ref=entry.word===word&&entry.matches[entry.cursor];
-  const meaning=Recall.contextGloss(ref,word)||cue?.note.split('。')[0]||Lexicon.lookup(word).zh;
+  const meaning=Recall.contextGloss(ref,word,entry.game)||cue?.note.split('。')[0]||Lexicon.lookup(word).zh;
   if(!$('note').value||$('note').value===entry.autoNote){
     $('note').value=entry.autoNote=meaning;
   }
@@ -185,6 +201,35 @@ function renderSource(host,game,ref,card){
   if(url)box.append(link(url,ref.kind==='file'?'查看档案原文 ↗':ref.kind==='cue'?'查看场景出处 ↗':'对照原文 ↗'));
   host.append(box);
 }
+// The picker is shared by single and batch entry. Keep very common words
+// navigable without inserting thousands of options on every keystroke.
+function sourcePicker(select,game,refs,index,onPick,page=index){
+  const size=60,start=page-page%size,end=Math.min(start+size,refs.length);
+  select.replaceChildren();
+  function add(i){
+    const ref=refs[i],ch=game?.chapters?.[ref.chapter];
+    const scene=Recall.sceneFor(game,ref);
+    const sentence=Recall.sentenceFor(game,ref,ref.term);
+    const title=scene?.title||documentTitles[game?.id]?.[ref.file]||ref.title||ref.who;
+    const preview=sentence?Recall.markedText(sentence):ref.text;
+    const details=ref.unverified?'待核对短语':preview||ref.line&&'第 '+ref.line+' 行';
+    const label=[title,ch&&chapterTitle(ch),details].filter(Boolean).join(' · ');
+    select.add(new Option(label||'补充原文',String(i),false,i===index));
+  }
+  if(index<start||index>=end)add(index);
+  if(start)select.add(new Option('↑ 前 '+size+' 处','prev'));
+  for(let i=start;i<end;i++)add(i);
+  if(end<refs.length)select.add(new Option('↓ 后 '+Math.min(size,refs.length-end)+' 处','next'));
+  select.hidden=refs.length<2;
+  select.onchange=()=>{
+    const value=select.value;
+    if(value==='prev'||value==='next'){
+      sourcePicker(select,game,refs,index,onPick,value==='prev'?start-size:end);
+      select.focus();return;
+    }
+    onPick(Number(value));
+  };
+}
 function searchEntry(saved){
   const version=++lookupVersion;
   clearTimeout(lookTimer);
@@ -198,10 +243,13 @@ function searchEntry(saved){
     entry.matches=Concordance.findLines(rows,scope,word,'clip');
     if(saved?.kind==='clip')entry.cursor=Math.max(0,entry.matches.findIndex(x=>x.text===saved.text));
   }else if(game?.series&&word){
-    const refs=Concordance.candidates(game,scope,word);
-    entry.matches=refs;
+    const row={word,refs:Concordance.occurrences(game,scope,word)};
+    if(row.refs.some(r=>r.kind==='file'))Concordance.rankTogether(game,[row]);
+    entry.matches=row.refs;
     if(validSaved){
-      entry.matches=[saved,...refs.filter(x=>!(x.kind===saved.kind&&x.chapter===saved.chapter&&x.file===saved.file))];
+      // Preserve an explicitly chosen occurrence, including a corrected
+      // subtitle chapter. A later location in that chapter remains selectable.
+      entry.matches=[saved,...row.refs.filter(x=>!sameOccurrence(game,saved,x))];
     }
     if(!entry.matches.length&&entry.cue)entry.matches.push(entry.cue);
     if(validSaved&&saved.text)entry.cursor=0;
@@ -217,6 +265,15 @@ function showMatch(version){
   $('matchNav').hidden=matches.length<2;
   $('matchNumber').textContent=(cursor+1)+' / '+matches.length;
   $('matchActions').replaceChildren();body.replaceChildren();
+  if(matches.length>1){
+    const pick=create('select');
+    pick.setAttribute('aria-label',word+' 的出处');
+    sourcePicker(pick,game,matches,cursor,i=>{
+      clearTimeout(lookTimer);
+      entry.cursor=i;showMatch(++lookupVersion);
+    });
+    body.append(pick);
+  }
   $('save').textContent=edit?'保存修改':'存入生词本';
   autoMeaning();
   const sentence=Recall.sentenceFor(game,ref,word);
@@ -239,8 +296,9 @@ function showMatch(version){
     status.textContent=entry.loading?'正在核对完整短语…':'无法核对完整短语。';
   }else{
     const partial=Concordance.words(ref.term).join(' ')!==Concordance.words(word).join(' ');
-    status.textContent=(ref.kind==='file'?'已定位档案':ref.kind==='cue'?'找到场景线索，尚未核实原句':entry.loading?'已定位，正在读取原句…':ref.text?'已匹配原文':'已定位，点链接看原句')+(partial?' · 词形 '+ref.term:'');
+    status.textContent=(ref.kind==='file'?'已定位档案':ref.kind==='cue'?'找到场景线索，尚未核实原句':entry.loading?'已定位，正在读取原句…':ref.text?'已匹配原文':'已定位，点链接看原句')+(partial?' · 词形 '+ref.term:'')+(matches.length>1?' · 多处可选，请核对语境':'');
     renderSource(body,game,ref,{word,photoId:entry.photoId});
+    if(sentence)body.append(PracticeTools.lineText(sentence,[],'span'));
   }
   if(!ref||ref.unverified||ref.kind==='cue'){
     if(!edit)$('save').textContent=entry.loading?'正在匹配…':'暂存待定位';
@@ -260,24 +318,49 @@ function showMatch(version){
   }
   if(ref?.tried&&!ref.text)$('matchActions').append(button('重试读取',()=>{OriginalText.retry(game.id);delete ref.tried;showMatch(++lookupVersion)},'tiny'));
 }
+function sameOccurrence(game,a,b){
+  if(a.kind==='file'||b.kind==='file')return a.kind===b.kind&&a.file===b.file&&a.line===b.line;
+  if(!['line','subtitle'].includes(a.kind)||!['line','subtitle'].includes(b.kind))return false;
+  const pos=ref=>Recall.sceneFor(game,ref)||ref;
+  const left=pos(a),right=pos(b);
+  if(left.chapter!==right.chapter||left.line!==right.line)return false;
+  const index=ref=>ref.sourceId==='alternate'||ref.text&&!Number.isInteger(ref.sentenceIndex)
+    ?Recall.sentenceFor(game,ref,ref.term)?.index:ref.sentenceIndex;
+  const i=index(a),j=index(b);
+  if(i===undefined||j===undefined)return a.sourceId!=='alternate'&&b.sourceId!=='alternate';
+  return i===j;
+}
 async function readMatch(game,ref,word){
   const file=ref.kind==='file';
   const rows=await (file?OriginalText.fileText(game.id,ref):OriginalText.load(game.id,ref.chapter));
   const kind=file?'file':game.id==='tlou1'||game.id==='leftbehind'?'subtitle':'line';
-  const found=Concordance.findLines(rows,ref.chapter,word,kind,file?null:x=>Recall.sceneFor(game,x)?.key);
+  const found=Concordance.findLines(rows,ref.chapter,word,kind,undefined,true);
   const lines=file?found.map(line=>({...line,file:ref.file,readable:true})):found;
-  return {rows,lines};
+  const index=lines.findIndex(hit=>sameOccurrence(game,ref,hit));
+  if(index>0)lines.unshift(...lines.splice(index,1));
+  return {rows,lines,selected:index<0?undefined:lines[0]};
+}
+// Verify all candidate phrases in the chapter together. Co-occurrence in
+// an unordered Chinese index is never proof that an English phrase occurs.
+function updateMatches(game,refs,cursor,data){
+  const ref=refs[cursor],{lines,selected}=data;
+  if(ref.unverified){
+    const pending=r=>r.unverified&&r.chapter===ref.chapter;
+    const before=refs.slice(0,cursor).filter(r=>!pending(r));
+    const after=refs.slice(cursor+1).filter(r=>!pending(r));
+    refs.splice(0,refs.length,...before,...lines,...after);
+    return Math.min(before.length,Math.max(0,refs.length-1));
+  }
+  if(ref.kind==='file'&&lines.length)refs.splice(cursor,1,...lines);
+  else if(selected)refs[cursor]=selected;
+  else refs[cursor]={...ref,tried:true};
+  return cursor;
 }
 async function resolveLine(version,ref){
   const {game,word,matches,cursor}=entry;
-  const {rows,lines}=await readMatch(game,ref,word);
-  if(lookupVersion!==version)return;
-  if(lines.length){
-    matches.splice(cursor,1,...lines);
-  }else if(ref.unverified&&rows.length&&rows[0][3]!=='alternate'){
-    matches.splice(cursor,1);
-    entry.cursor=Math.max(0,Math.min(cursor,matches.length-1));
-  }else ref.tried=true;
+  const data=await readMatch(game,ref,word).catch(()=>({lines:[]}));
+  if(lookupVersion!==version||matches[cursor]!==ref)return;
+  entry.cursor=updateMatches(game,matches,cursor,data);
   showMatch(version);
 }
 function moveMatch(step){
@@ -289,12 +372,16 @@ $('prevMatch').onclick=()=>moveMatch(-1);
 $('nextMatch').onclick=()=>moveMatch(1);
 async function attachTarget(card,game,scope){
   if(!game?.series)return;
-  const candidates=Concordance.candidates(game,scope,card.word);
+  const candidates=Concordance.occurrences(game,scope,card.word);
+  const checked=new Set();
   for(const ref of candidates){
     if(!cards.includes(card)||card.origin)return;
+    if(ref.unverified&&checked.has(ref.chapter))continue;
+    if(ref.unverified)checked.add(ref.chapter);
     if(ref.kind==='file'&&!ref.readable){card.origin=ref;saveLocal();return}
     const word=card.word,place=card.place;
-    const {lines:[line]}=await readMatch(game,ref,word);
+    const {selected,lines}=await readMatch(game,ref,word);
+    const line=selected||(ref.unverified||ref.kind==='file'?lines[0]:null);
     if(!cards.includes(card)||card.origin||card.word!==word||card.place!==place)return;
     if(line||!ref.unverified){
       card.origin=line||ref;saveLocal();
@@ -305,7 +392,7 @@ async function attachTarget(card,game,scope){
 function applySavedLine(card,game,ref){
   // Saving while a publisher is still loading must not discard the later excerpt.
   if(!game||!ref||ref.text||ref.kind!=='line'&&!ref.readable)return;
-  readMatch(game,ref,card.word).then(({lines:[line]})=>{
+  readMatch(game,ref,card.word).then(({selected:line})=>{
     if(!cards.includes(card)||card.origin!==ref)return;
     if(!line)return;
     card.origin=line;saveLocal();
