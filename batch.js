@@ -114,7 +114,9 @@ const Batch=(()=>{
     const c=previewCard(r);
     const example=Recall.partFor(game,c,c.origin);
     slot.prompt.placeholder=example.prompt;
-    slot.preview.textContent=example.prompt+'　'+example.meaning;
+    slot.preview.textContent=example.prompt;
+    if(example.sentence)slot.preview.append(PracticeTools.lineText(example.sentence,[],'span'));
+    else slot.preview.append('　'+example.meaning);
     update();
   }
   async function choose(r,i,session){
@@ -128,6 +130,16 @@ const Batch=(()=>{
       try{data=await readMatch(game,ref,r.word)}catch{data={lines:[]}}
       if(session!==run||ticket!==r.turn)return;
       if(data.lines.length){
+        // When several speakers use a phrase, favour the scene containing
+        // other entries in this batch. Never override a manual choice.
+        if(ticket===1&&data.lines.length>1){
+          const others=rows.filter(x=>x!==r&&x.keep).map(x=>Recall.sceneFor(game,x.refs[x.index])?.key).filter(Boolean);
+          const score=ref=>{
+            const key=Recall.sceneFor(game,ref)?.key;
+            return others.filter(k=>k===key).length;
+          };
+          data.lines.sort((a,b)=>score(b)-score(a));
+        }
         r.refs.splice(r.index,1,...data.lines);
         r.loading=false;renderMatch(r);return;
       }

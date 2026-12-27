@@ -171,7 +171,7 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing{backgrou
 @media(max-width:700px){#saved .wordgrid .wordtext{font-size:17px;white-space:normal;overflow-wrap:anywhere}.spoken{gap:4px}}
 </style>
 <link rel="stylesheet" href="./anchor.css?v=9">
-<link rel="stylesheet" href="./learning.css?v=9">
+<link rel="stylesheet" href="./learning.css?v=11">
 <link rel="stylesheet" href="./vault.css?v=7">
 <link rel="stylesheet" href="./directory.css?v=9">
 <header><div class="wrap">
@@ -252,6 +252,7 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing{backgrou
       <article class="story">
         <button type="button" id="scenePicture" aria-label="放大场景画面" title="放大场景画面"></button>
         <div id="origin"></div><h1 id="storyTitle"></h1><p id="chinese"></p>
+        <section id="targetLines" aria-label="原句译文" hidden></section>
         <div id="translationMode" class="row"></div>
       </article>
       <section class="writing">
@@ -418,7 +419,9 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing{backgrou
 </details>
 <details id="personalize"><summary>调整回译场景</summary>
   <label>场景名<input id="customLocation" maxlength="80" placeholder="同章同名的词会一起复习"></label>
-  <label>中文回译提示<textarea id="customPrompt" maxlength="1000" rows="2" placeholder="留空时根据原文和场景自动生成"></textarea></label>
+  <label>中文情节<textarea id="customPrompt" maxlength="1000" rows="2" placeholder="留空时使用原有情节"></textarea></label>
+  <label>校正原句译文<textarea id="customSentence" maxlength="1000" rows="2" placeholder="例如：你【手腕】上戴的是什么？" aria-describedby="sentenceHelp"></textarea></label>
+  <small id="sentenceHelp">用【】圈出要加粗的意思。留空恢复预写译文，只对本机词卡生效。</small>
 </details>
 <small id="sourcePrivacy">记词和匹配在本机完成。打开剑桥词典会将查询词发给该网站。</small>
 <div class="row between">
@@ -558,7 +561,7 @@ const storage='re7-english-cards-v1';
 const day=()=>{let d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000};
 const intervals=[1,3,7,14,30];
 const valid=c=>c&&[c.word,c.note,c.place].every(v=>typeof v==='string'&&v.trim())&&
-  [c.ipa,c.promptZh,c.sceneName,c.customGame].every(v=>v===undefined||typeof v==='string')&&
+  [c.ipa,c.promptZh,c.sentenceZh,c.sceneName,c.customGame].every(v=>v===undefined||typeof v==='string')&&
   Number.isInteger(c.level)&&c.level>=0&&c.level<intervals.length&&Number.isSafeInteger(c.due)&&c.due>0&&c.due<1000000;
 let cards=[],edit=null,canSave=true;
 const batchKey=storage+'-main-house-files-1';
@@ -841,17 +844,18 @@ $('file').onchange=async e=>{
 <script src="./anchor.js?v=10"></script>
 <script src="./source-reader.js?v=10"></script>
 <script src="./line-index.js?v=7"></script>
-<script src="./concordance.js?v=10"></script>
+<script src="./concordance.js?v=11"></script>
 <script src="./lexicon-data.js?v=7"></script>
 <script src="./lexicon.js?v=7"></script>
 <script src="./scene-art.js?v=8"></script>
 <script src="./document-titles.js?v=7"></script>
 <script src="./photos.js?v=8"></script>
 <script src="./scene-prompts.js?v=1"></script>
-<script src="./recall.js?v=10"></script>
-<script src="./study-tools.js?v=10"></script>
-<script src="./entry.js?v=10"></script>
-<script src="./batch.js?v=10"></script>
+<script src="./line-translations.js?v=1"></script>
+<script src="./recall.js?v=11"></script>
+<script src="./study-tools.js?v=11"></script>
+<script src="./entry.js?v=11"></script>
+<script src="./batch.js?v=11"></script>
 <script src="./vault.js?v=9"></script>
 <script src="./library.js?v=9"></script>
 <script>

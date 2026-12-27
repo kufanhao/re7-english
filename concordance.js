@@ -48,11 +48,18 @@ const Concordance=(()=>{
     const span=range(text,tokens);
     if(!span)return;
     const [a,b]=span;
-    // Keep the complete matching sentence where possible, including its punctuation.
-    const left=text.slice(0,a).match(/(?:^|[.!?…]\s+)([^.!?…]*)$/);
-    const right=text.slice(b).match(/^.*?(?:[.!?…](?=\s|$)|$)/);
-    const start=Math.max(a-125,left?a-left[1].length:0),end=Math.min(b+135,b+(right?.[0].length||0));
-    return {text:(start===a-125?'…':'')+text.slice(start,end).trim()+(end===b+135?'…':''),term:text.slice(a,b)};
+    // Match the study translations' sentence boundaries, including titles
+    // (Mr. Winters) and pauses within a sentence (I… I mean... well).
+    let left=0,right=text.length,sentenceIndex=0;
+    for(const gap of text.matchAll(/(?<=[.!?…])\s+/g)){
+      const next=gap.index+gap[0].length,prior=text.slice(left,gap.index);
+      if(/(?:^|\s)(?:Mr|Ms|Mrs|Dr|St|Lt|Capt|Col|Sgt|Prof|Jr|Gen|Rev)\.$/i.test(prior)||
+        (/(?:\.\.\.|…)$/.test(prior)&&/[a-z]/.test(text[next]))||!words(prior).length)continue;
+      if(next<=a){left=next;sentenceIndex++}
+      else if(gap.index>=b){right=gap.index;break}
+    }
+    const start=Math.max(a-180,left),end=Math.min(b+180,right);
+    return {text:(start>left?'…':'')+text.slice(start,end).trim()+(end<right?'…':''),term:text.slice(a,b),sentenceIndex};
   }
   function fileKey(tokens){
     if(tokens.length===1)return tokens[0];

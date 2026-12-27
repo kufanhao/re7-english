@@ -26,7 +26,111 @@ const Recall=(()=>{
     if(!rows||!Number.isInteger(line)||line<1)return;
     const row=rows.find(([last])=>line<=last);
     if(!row)return;
-    return {key:chapter+'|'+row[0],title:row[1],prompt:row[2],line};
+    return {key:chapter+'|'+row[0],title:row[1],prompt:row[2],chapter,line};
+  }
+  // Each dialogue row may contain several sentences. Resolve by its original
+  // position, then by the selected expression and the words in its excerpt.
+  const vocabularies=new WeakMap();
+  function sentenceFor(game,ref,word){
+    const scene=sceneFor(game,ref);
+    if(!scene||typeof lineTranslations==='undefined')return;
+    const {chapter,line}=scene;
+    const sentences=lineTranslations[game.id]?.[chapter]?.[line-1];
+    if(!sentences)return;
+    const terms=sourceIndex[game.id].chapters[chapter].terms;
+    if(!vocabularies.has(terms)){
+      vocabularies.set(terms,new Map(Object.keys(terms).sort().map((term,id)=>[term,id])));
+    }
+    const ids=vocabularies.get(terms);
+    const indices=text=>OriginalText.words(text).map(t=>ids.get(t));
+    const target=indices(ref.term||word);
+    if(!target.length||target.includes(undefined))return;
+    const excerpt=new Set(indices(ref.text||''));
+    let best,score=-1;
+    for(const [index,row] of sentences.entries()){
+      const spans=new Map();
+      for(let k=1;k<row.length;k+=3)spans.set(row[k],[row[k+1],row[k+2]]);
+      if(!target.every(id=>spans.has(id)))continue;
+      let overlap=0;
+      for(const id of excerpt)if(spans.has(id))overlap++;
+      // A changed transcript can put the same word in an unrelated line.
+      if(excerpt.size>=4&&overlap<Math.min(2,spans.size))continue;
+      // Old cards have no sentence number. The alternative transcript also
+      // uses its own boundaries, so use the excerpt to break ties there.
+      const sameIndex=ref.sourceId!=='alternate'&&ref.sentenceIndex===index;
+      const value=overlap/(excerpt.size+spans.size)+(sameIndex?1:0);
+      if(value<=score)continue;
+      score=value;
+      const ranges=target.map(id=>spans.get(id)).filter(([a,b])=>b>a).sort((a,b)=>a[0]-b[0]);
+      best={chapter,line,index,text:row[0],ranges};
+    }
+    return best;
+  }
+  function orderLines(a,b){
+    return a.chapter-b.chapter||a.line-b.line||a.index-b.index;
+  }
+  function markedText({text,ranges}){
+    let out='',pos=0;
+    for(const [a,b] of ranges){
+      if(a<pos)continue;
+      out+=text.slice(pos,a)+'【'+text.slice(a,b)+'】';pos=b;
+    }
+    return out+text.slice(pos);
+  }
+  function readCorrection(value){
+    if(!isText(value))return;
+    const ranges=[];
+    let text='',pos=0;
+    for(const match of value.matchAll(/【([^【】]+)】/gu)){
+      if(!match[1].trim())return;
+      text+=value.slice(pos,match.index);
+      ranges.push([text.length,text.length+match[1].length]);
+      text+=match[1];pos=match.index+match[0].length;
+    }
+    text+=value.slice(pos);
+    if(ranges.length&&!/[【】]/.test(text))return {text,ranges};
+  }
+  function originals(parts){
+    // Match the order of the Chinese prompts, even when cards were saved
+    // in reverse order or grading still follows a previous draft.
+    const rows=parts.slice().sort((a,b)=>a.sentence&&b.sentence?orderLines(a.sentence,b.sentence):
+      Number(!!b.sentence)-Number(!!a.sentence));
+    return [...new Set(rows.map(p=>p.en))].join('\n');
+  }
+  function mergeSentences(parts){
+    const groups=new Map();
+    // If one card corrects the shared sentence, move the other highlights
+    // only when their original meaning still occurs unambiguously.
+    const corrections=parts.map(p=>p.sentence).filter(s=>s?.corrected);
+    for(const {sentence} of parts){
+      if(!sentence)continue;
+      const {chapter,line,index}=sentence;
+      let {text,ranges}=sentence;
+      if(!sentence.corrected&&ranges.length){
+        for(const other of corrections){
+          if(orderLines(sentence,other)!==0||text===other.text)continue;
+          const moved=ranges.map(([a,b])=>{
+            const term=text.slice(a,b),pos=other.text.indexOf(term);
+            if(pos>=0&&pos===other.text.lastIndexOf(term))return [pos,pos+term.length];
+          });
+          if(moved.every(Boolean)){text=other.text;ranges=moved;break}
+        }
+      }
+      const id=[chapter,line,index,text].join('/');
+      if(!groups.has(id))groups.set(id,{chapter,line,index,text,ranges:[]});
+      groups.get(id).ranges.push(...ranges);
+    }
+    const ordered=[...groups.values()].sort(orderLines);
+    for(const item of ordered){
+      const merged=[];
+      for(const [a,b] of item.ranges.sort((x,y)=>x[0]-y[0])){
+        const last=merged.at(-1);
+        if(last&&a<last[1])last[1]=Math.max(last[1],b);
+        else merged.push([a,b]);
+      }
+      item.ranges=merged;
+    }
+    return ordered;
   }
   function contextGloss(ref,word){
     if(ref?.file==='jacks-journal'&&tidy(word)==='parish')return '路易斯安那州相当于县的行政区，这里指当地政府';
@@ -87,7 +191,13 @@ const Recall=(()=>{
       prompt=(ref.kind==='clip'?'根据你补充的片段，':'结合画面，')+'试着替'+speaker+action+'。';
     }
     if(!prompt)prompt=ref?'回想这一幕中出现的表达。':'试着用英文说出下面的意思。';
-    return {prompt,promptSource,meaning:meaning||'暂缺释义',en:ref?.text||ref?.term||c.word,original:!!ref?.text};
+    let sentence=sentenceFor(game,ref,c.word);
+    const correction=readCorrection(c.sentenceZh);
+    if(correction){
+      const position=sentence||{chapter:ref?.chapter??0,line:ref?.line??0,index:0};
+      sentence={...position,...correction,corrected:true};
+    }
+    return {prompt,promptSource,sentence,meaning:meaning||'暂缺释义',en:ref?.text||ref?.term||c.word,original:!!ref?.text};
   }
   function refFor(c,game){
     if(c.origin&&isText(c.origin.term)&&['line','file','clip','subtitle','cue'].includes(c.origin.kind)&&
@@ -177,11 +287,12 @@ const Recall=(()=>{
       return [c.word,parts[i].meaning,...aliases];
     });
     const prompts=[...new Set(parts.map(p=>p.prompt))];
+    const sentences=mergeSentences(parts);
     const clues=parts.map(p=>zhPart(p.meaning).split(/[，、]/)[0]).filter(w=>w&&w!=='暂缺释义');
     const context=prompts.join('\n');
     const missing=clues.filter(clue=>!context.includes(clue));
-    const zh=context+(missing.length?'\n尝试用上「'+missing.join('」「')+'」。':clues.length?'':'\n暂缺释义，可以先看提示，稍后编辑词卡。');
-    const en=[...new Set(parts.map(p=>p.en))].join('\n');
+    const zh=sentences.length?context:context+(missing.length?'\n尝试用上「'+missing.join('」「')+'」。':clues.length?'':'\n暂缺释义，可以先看提示，稍后编辑词卡。');
+    const en=originals(parts);
     const file=selected[0].ref?.file;
     const name=documentTitles[game.id]?.[file];
     let source=scene.source;
@@ -190,7 +301,7 @@ const Recall=(()=>{
       if(name!==scene.title)source+=' · '+name;
       if(numbers.length)source+=' · 第 '+numbers.join('、')+' 段';
     }
-    return {...scene,source:safeZh(source,targets),targets,parts,zh:safeZh(zh,targets),en,title:safeZh(scene.title,targets),
+    return {...scene,source:safeZh(source,targets),targets,parts,sentences,zh:safeZh(zh,targets),en,title:safeZh(scene.title,targets),
       refs:selected.map(t=>t.ref),members:selected.map(t=>t.card)};
   }
   function image(game,scene,cls){
@@ -214,5 +325,5 @@ const Recall=(()=>{
     if(saved.members?.some(id=>ids.includes(id))){r.text=saved.text;r.original=saved.original}
     return r;
   }
-  return {gloss,contextGloss,matchCue,sceneFor,titleFor,partFor,refFor,build,exercise,image,dueCount,roundFor,safeZh};
+  return {gloss,contextGloss,matchCue,sceneFor,sentenceFor,markedText,readCorrection,originals,titleFor,partFor,refFor,build,exercise,image,dueCount,roundFor,safeZh};
 })();

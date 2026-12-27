@@ -1,4 +1,5 @@
-// Show the chosen scene first. Full-line translation is optional and local.
+// Context stays visible above the translated sentences. Only unindexed
+// passages need the optional translation engine on the learner's device.
 const PracticeTools=(()=>{
   const options={sourceLanguage:'en',targetLanguage:'zh'};
   let engine,loading,version=0;
@@ -80,15 +81,45 @@ const PracticeTools=(()=>{
     }
     host.append(box);
   }
+  function lineText({text,ranges},targets=[],tag='p'){
+    const node=create(tag,undefined,tag==='p'?'translatedLine':'linePreview');
+    const safe=s=>Recall.safeZh(s,targets);
+    let pos=0;
+    for(const [a,b] of ranges){
+      if(a<pos||a>=b||b>text.length)continue;
+      node.append(safe(text.slice(pos,a)),create('strong',safe(text.slice(a,b))));
+      pos=b;
+    }
+    node.append(safe(text.slice(pos)));
+    return node;
+  }
+  function translatedLines(scene){
+    const box=$('targetLines');
+    box.replaceChildren();box.hidden=true;
+    if(!scene.sentences?.length)return;
+    box.hidden=false;
+    box.append(create('div','原句译文','lineHeading'));
+    for(const sentence of scene.sentences)box.append(lineText(sentence,scene.targets));
+    // A Chinese sentence need not contain an independent word for every
+    // English expression. Keep unmatched glosses visibly separate.
+    const other=scene.parts.filter(p=>!p.sentence?.ranges.length);
+    if(other.length){
+      const note=create('small','词义提示　','extraGloss');
+      const clues=[...new Set(other.map(p=>Recall.safeZh(p.meaning,scene.targets)))];
+      clues.forEach((s,i)=>{if(i)note.append(' · ');note.append(create('strong',s))});
+      box.append(note);
+    }
+  }
   function guide(game,scene,writing){
     const token=++version;
     const bar=$('translationMode');
     bar.replaceChildren();bar.hidden=true;
+    translatedLines(scene);
     $('scenePicture').replaceChildren();
     const img=Recall.image(game,scene,'storyFrame');
     if(img)$('scenePicture').append(img);
     $('hearLine').textContent=scene.auto&&!scene.parts.some(p=>p.original)?'听目标词朗读':'听英文朗读';
-    if(!scene.auto)return;
+    if(!scene.auto||scene.sentences.length)return;
     const hasLines=scene.parts.some(p=>p.original);
     bar.hidden=false;
     const sources=[...new Set(scene.parts.map(p=>p.promptSource))].join('、');
@@ -114,18 +145,10 @@ const PracticeTools=(()=>{
         }
         if(token!==version)return;
         const chinese=Recall.safeZh([...new Set(lines)].join('\n'),scene.targets);
-        const original=scene.zh;
-        $('chinese').textContent=chinese;
-        let full=true;
-        const translated='本机翻译 · 可对照原句校正';
-        msg.textContent=translated;
-        const toggle=button('看情节提示',()=>{
-          full=!full;
-          $('chinese').textContent=full?chinese:original;
-          msg.textContent=full?translated:caption;
-          toggle.textContent=full?'看情节提示':'看整句翻译';
-        },'tiny');
-        bar.replaceChildren(msg,toggle);
+        const box=$('targetLines');
+        box.replaceChildren(create('div','本机翻译','lineHeading'));
+        for(const line of chinese.split('\n'))box.append(create('p',line));
+        box.hidden=false;bar.hidden=true;
       }catch{
         loading=null;
         if(token===version)msg.textContent='本机翻译暂不可用，仍可按照中文情境回译。';
@@ -162,7 +185,9 @@ const PracticeTools=(()=>{
         const card=scene.members[i];
         const reload=button('读取第 '+(i+1)+' 处原句',async()=>{
           reload.disabled=true;
-          const hit=(await readMatch(game,ref,card.word)).lines[0];
+          const where=Recall.sceneFor(game,ref);
+          const hits=(await readMatch(game,ref,card.word)).lines;
+          const hit=where?hits.find(h=>Recall.sceneFor(game,h)?.line===where.line):hits[0];
           reload.disabled=false;
           if(!hit){reload.textContent='暂无原文，再试一次';return}
           if(card.origin!==ref||!cards.includes(card))return;
@@ -170,7 +195,7 @@ const PracticeTools=(()=>{
           if(currentScene!==scene)return;
           scene.refs[i]=hit;
           scene.parts[i]=Recall.partFor(game,card,hit);
-          scene.en=[...new Set(scene.parts.map(p=>p.en))].join('\n');
+          scene.en=Recall.originals(scene.parts);
           showReference();
         },'tiny');
         $('sourceNotes').append(reload);
@@ -180,5 +205,5 @@ const PracticeTools=(()=>{
       $('sourceNotes').append(link('https://www.youtube.com/watch?v='+game.video+'&t='+game.chapters[scene.chapter].seconds+'s','听本章实机对白 ↗'));
     }
   }
-  return {guide,reference,connections,matchKey};
+  return {guide,reference,connections,matchKey,lineText};
 })();

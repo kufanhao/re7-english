@@ -19,6 +19,14 @@
 #tryTools #compare{margin-left:auto}
 #translationMode{margin-top:12px;gap:10px}
 #translationMode button{padding:4px 8px}
+#targetLines{clear:both;padding-top:18px}
+#targetLines .lineHeading{display:flex;align-items:center;gap:12px;color:var(--glint);font-size:13px;font-weight:600;letter-spacing:.08em}
+#targetLines .lineHeading::after{content:"";flex:1;border-top:1px solid var(--edge)}
+#targetLines p{margin:6px 0 0;line-height:1.85;font-size:clamp(17px,1.55vw,20px)}
+#targetLines strong,.linePreview strong{font-weight:750;color:var(--focus);background:color-mix(in srgb,var(--focus) 10%,transparent);padding:1px 2px;border-radius:3px}
+#targetLines .extraGloss{display:block;margin-top:8px;font-size:14px;color:var(--dim)}
+.story:has(#targetLines:not([hidden])) #chinese{font:400 16px/1.8 system-ui,sans-serif;color:var(--dim)}
+.linePreview{display:block;margin-top:5px;color:var(--ink)}
 #sourceNotes{gap:7px 16px;font-size:14px;margin:10px 0}
 #sceneList{max-height:65vh;overflow-y:auto}
 #queueRows .queueNo{width:fit-content;justify-self:center}

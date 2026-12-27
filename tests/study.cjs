@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const read=file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8');
-const names=['dialogues','catalog','source-reader','line-index','concordance','lexicon-data','lexicon','document-titles','scene-art','scene-prompts','recall'];
+const names=['dialogues','catalog','source-reader','line-index','concordance','lexicon-data','lexicon','document-titles','scene-art','scene-prompts','line-translations','recall'];
 const scope=vm.createContext({
   isText:s=>typeof s==='string'&&!!s.trim(),tidy:s=>s.trim().toLowerCase(),
   chapterTitle:ch=>ch.label,study:{rounds:{}},day:()=>5,
@@ -14,6 +14,7 @@ const scope=vm.createContext({
 for(const name of names)vm.runInContext(read(name+'.js'),scope,{filename:name+'.js'});
 const {works,sourceIndex,Concordance,Lexicon,Recall,sceneArt,documentTitles,scenePrompts}=vm.runInContext(
   '({works,sourceIndex,Concordance,Lexicon,Recall,sceneArt,documentTitles,scenePrompts})',scope);
+const translations=vm.runInContext('lineTranslations',scope);
 
 test('page controls are unique and shared navigation has no missing targets',()=>{
   const html=read('RE7 英文对白复习.html');
@@ -171,6 +172,103 @@ test('every original line and subtitle resolves to its own chapter and scene',()
     }
   }
   assert.equal(total,19810);assert.equal(segments,1783);
+});
+test('every dialogue row has Chinese sentences with valid in-chapter word IDs and offsets',()=>{
+  let rows=0,count=0;
+  for(const g of works){
+    const chapters=translations[g.id];
+    assert.deepEqual(Array.from(chapters,ch=>ch.length),chapterLengths[g.id]);
+    for(const [chapter,lines] of chapters.entries()){
+      const terms=sourceIndex[g.id].chapters[chapter].terms;
+      const vocabulary=Object.keys(terms).sort();
+      const firstHit=new Map();
+      for(const [j,line] of lines.entries()){
+        assert.ok(line.length);rows++;
+        for(const [index,s] of line.entries()){
+          const text=s[0];count++;
+          assert.match(text,/[\u3400-\u9fff]/);
+          assert.equal(s.length%3,1);
+          let previous=-1,marked=false;
+          for(let i=1;i<s.length;i+=3){
+            const id=s[i],a=s[i+1],b=s[i+2];
+            assert.ok(id>previous&&id<vocabulary.length&&Number.isInteger(id));
+            previous=id;
+            if(!firstHit.has(id))firstHit.set(id,j+1);
+            assert.ok(Number.isInteger(a)&&Number.isInteger(b)&&a>=0&&b<=text.length);
+            if(!b){assert.equal(a,0);continue}
+            assert.ok(b>a);
+            if(!marked){
+              const hit=Recall.sentenceFor(g,{kind:'line',chapter,line:j+1,term:vocabulary[id],sentenceIndex:index});
+              assert.equal(hit.text,text);
+              assert.equal(hit.text.slice(...hit.ranges[0]),text.slice(a,b));
+              marked=true;
+            }
+          }
+          assert.ok(marked,g.id+' '+chapter+'/'+(j+1)+' · '+text);
+        }
+      }
+      for(const [id,t] of vocabulary.entries())assert.equal(firstHit.get(id),terms[t]>>8,g.id+' '+t);
+    }
+  }
+  assert.deepEqual([rows,count],[19810,38262]);
+});
+test('translate the selected sentence, merge shared meanings and keep reference order',()=>{
+  const g={...works.find(w=>w.id==='re7'),scenes:[]};
+  const cards=['codex','wrist','shut up','stay alive'].map((word,i)=>({
+    word,note:'词义',place:'主屋',serial:i+1,due:5,
+    origin:{kind:'line',chapter:1,line:23,term:word,who:'Zoe',
+      text:i<2?'wrist and codex':'shut up and stay alive'}
+  }));
+  Recall.build(g,cards);
+  const call=Recall.exercise(g,g.scenes[0]);
+  assert.equal(call.sentences.length,2);
+  const bold=row=>Array.from(row.ranges,span=>row.text.slice(...span));
+  assert.deepEqual(bold(call.sentences[0]),['活命','闭嘴']);
+  assert.deepEqual(bold(call.sentences[1]),['手腕','腕式生命体征监测器']);
+  assert.doesNotMatch(call.zh,/尝试用上/);
+  assert.match(call.en,/^shut up.*\nwrist/);
+  cards[0].due=9;
+  const due=Recall.exercise(g,g.scenes[0]);
+  assert.deepEqual(bold(due.sentences[1]),['手腕']);
+  assert.equal(call.sentences[1].ranges.length,2);
+});
+test('resolve subtitle IDs and alternative rows, guard unknown clips and untranslated words',()=>{
+  const g=works.find(w=>w.id==='re7');
+  const ref={kind:'line',chapter:1,line:23,term:'codex'};
+  const alt=scenePrompts.re7.alternate[1].indexOf(23)+1;
+  assert.ok(alt);
+  const get=r=>Recall.sentenceFor(g,{...ref,...r});
+  assert.equal(get({sourceId:'alternate',line:alt}).text,get({}).text);
+  assert.equal(get({kind:'clip'}),undefined);
+  assert.equal(get({unverified:true}),undefined);
+  assert.equal(get({term:'otherword'}),undefined);
+  assert.equal(get({term:'the'}).ranges.length,0);
+  const first=works.find(w=>w.id==='tlou1');
+  const raw=Concordance.candidates(first,'','contractor')[0];
+  const sourceId=scenePrompts.tlou1.subtitleIds[raw.chapter][raw.line-1];
+  const hit=Recall.sentenceFor(first,{...raw,kind:'subtitle',chapter:7,sourceId});
+  assert.equal(hit.text.slice(...hit.ranges[0]),'承包商');
+  assert.equal(hit.chapter,raw.chapter);
+  const rows=[[0,'A','Okay. Mr. North… please come back. Okay!']];
+  const [match]=Concordance.findLines(rows,0,'North');
+  assert.equal(match.text,'Mr. North… please come back.');
+  assert.equal(match.sentenceIndex,1);
+});
+test('local corrections merge with other cards and never mutate the shared translation',()=>{
+  const game={...works.find(w=>w.id==='re7'),scenes:[]};
+  const items=['wrist','codex'].map((word,i)=>({
+    serial:20+i,due:4,word,place:'主屋',note:'提示',
+    origin:{kind:'line',chapter:1,line:23,term:word}
+  }));
+  items[1].sentenceZh='你手腕上的是【生命体征仪】。';
+  Recall.build(game,items);
+  const edited=Recall.exercise(game,game.scenes[0]);
+  assert.equal(edited.sentences.length,1);
+  assert.equal(Recall.markedText(edited.sentences[0]),'你【手腕】上的是【生命体征仪】。');
+  delete items[1].sentenceZh;
+  const source=Recall.exercise(game,game.scenes[0]);
+  assert.match(Recall.markedText(source.sentences[0]),/【腕式生命体征监测器】/);
+  for(const invalid of ['词句','一【二','【】','【一【二】','【一】二】'])assert.equal(Recall.readCorrection(invalid),undefined);
 });
 test('all indexed documents have a summary, with detailed paragraph overrides',()=>{
   let count=0;

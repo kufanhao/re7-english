@@ -46,7 +46,7 @@ function bookScope(){
 function captureDraft(){
   return {game:entry.game,chapter:$('place').value,word:$('word').value,note:$('note').value,ipa:$('ipa').value,
     photoId:entry.photoId,photoData:entry.photoData,sceneName:$('customLocation').value,promptZh:$('customPrompt').value,
-    autoNote:entry.autoNote,scene:entry.scene,passage:$('passage').value,ref:entry.matches?.[entry.cursor]};
+    sentenceZh:$('customSentence').value,autoNote:entry.autoNote,scene:entry.scene,passage:$('passage').value,ref:entry.matches?.[entry.cursor]};
 }
 function startEntry(game,chapter='',data={},card=null){
   edit=card;
@@ -55,6 +55,7 @@ function startEntry(game,chapter='',data={},card=null){
   ScenePhotos.picker($('entryPhoto'),entry);
   $('customLocation').value=data.sceneName||'';
   $('customPrompt').value=data.promptZh||'';
+  $('customSentence').value=data.sentenceZh||'';
   $('personalize').open=false;
   const choices=game?.chapters||[];
   const free=!game?.series;
@@ -113,7 +114,7 @@ $('singleTab').onclick=()=>{
   if($('batch').hidden||!$('batchPreview').hidden)return;
   captureMode(false);
   const draft=captureDraft();
-  if(!draft.word&&!draft.note&&!draft.ipa&&!draft.photoData&&!draft.passage&&!draft.sceneName&&!draft.promptZh){
+  if(!draft.word&&!draft.note&&!draft.ipa&&!draft.photoData&&!draft.passage&&!draft.sceneName&&!draft.promptZh&&!draft.sentenceZh){
     startEntry(games().find(g=>g.id===$('batchWork').value),$('batchChapter').value);
   }
   $('word').focus({preventScroll:true});
@@ -125,8 +126,8 @@ $('editor').addEventListener('close',()=>{
 });
 $('entryGame').onchange=()=>{
   const game=games().find(g=>g.id===$('entryGame').value);
-  const {word,ipa,note,autoNote,photoId,photoData,sceneName,promptZh}=captureDraft();
-  startEntry(game,'',{word,ipa,note:note===autoNote?'':note,photoId,photoData,sceneName,promptZh},edit);
+  const {word,ipa,note,autoNote,photoId,photoData,sceneName,promptZh,sentenceZh}=captureDraft();
+  startEntry(game,'',{word,ipa,note:note===autoNote?'':note,photoId,photoData,sceneName,promptZh,sentenceZh},edit);
 };
 $('place').onchange=()=>{
   entry.scene=undefined;autoMeaning();
@@ -218,6 +219,8 @@ function showMatch(version){
   $('matchActions').replaceChildren();body.replaceChildren();
   $('save').textContent=edit?'保存修改':'存入生词本';
   autoMeaning();
+  const sentence=Recall.sentenceFor(game,ref,word);
+  $('customSentence').placeholder=sentence?Recall.markedText(sentence):'例如：你【手腕】上戴的是什么？';
   if(!active)return;
   if((ref?.kind==='line'||ref?.kind==='file'&&ref.readable)&&!ref.text&&!ref.tried){
     entry.loading=true;
@@ -339,6 +342,11 @@ $('entry').onsubmit=async e=>{
   const sceneName=$('customLocation').value.trim(),promptZh=$('customPrompt').value.trim();
   if(sceneName)c.sceneName=sceneName;
   if(promptZh)c.promptZh=promptZh;
+  const sentenceZh=$('customSentence').value.trim();
+  if(sentenceZh){
+    if(!Recall.readCorrection(sentenceZh))return warn('请用成对的【】圈出要加粗的部分，或清空以恢复预写译文。');
+    c.sentenceZh=sentenceZh;
+  }
   if(ref){
     const {tried,variant,...origin}=ref;
     c.origin=origin;
@@ -359,7 +367,7 @@ $('entry').onsubmit=async e=>{
   }catch(error){return warn(error.message)}
   finally{$('save').disabled=false}
   const card=edit||{level:0,due:day()};
-  for(const key of ['ipa','customGame','origin','untouched','photoId','sceneName','promptZh'])delete card[key];
+  for(const key of ['ipa','customGame','origin','untouched','photoId','sceneName','promptZh','sentenceZh'])delete card[key];
   Object.assign(card,c);
   if(!edit)cards.unshift(card);
   assignSerials();
