@@ -5,15 +5,15 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const read=file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8');
-const names=['dialogues','catalog','source-reader','line-index','concordance','lexicon-data','lexicon','document-titles','scene-art','recall'];
+const names=['dialogues','catalog','source-reader','line-index','concordance','lexicon-data','lexicon','document-titles','scene-art','scene-prompts','recall'];
 const scope=vm.createContext({
   isText:s=>typeof s==='string'&&!!s.trim(),tidy:s=>s.trim().toLowerCase(),
   chapterTitle:ch=>ch.label,study:{rounds:{}},day:()=>5,
   sceneKey:(g,s)=>g.id+'/'+s.id,targetPattern:([word])=>new RegExp(word,'gi'),
 });
 for(const name of names)vm.runInContext(read(name+'.js'),scope,{filename:name+'.js'});
-const {works,sourceIndex,Concordance,Lexicon,Recall,sceneArt,documentTitles}=vm.runInContext(
-  '({works,sourceIndex,Concordance,Lexicon,Recall,sceneArt,documentTitles})',scope);
+const {works,sourceIndex,Concordance,Lexicon,Recall,sceneArt,documentTitles,scenePrompts}=vm.runInContext(
+  '({works,sourceIndex,Concordance,Lexicon,Recall,sceneArt,documentTitles,scenePrompts})',scope);
 
 test('page controls are unique and shared navigation has no missing targets',()=>{
   const html=read('RE7 英文对白复习.html');
@@ -29,7 +29,7 @@ test('page controls are unique and shared navigation has no missing targets',()=
 test('series covers still open the script after practice becomes available',()=>{
   const links=[];
   const ui=vm.createContext({
-    works,
+    works,scenePrompts,
     localStorage:{getItem:()=>null},
     create:()=>({style:{setProperty(){}},append(){}}),
     $:id=>id==='gameTiles'?{append:tile=>links.push(tile.href)}:{}
@@ -119,4 +119,110 @@ test('matching personal scene names group only within a chapter',()=>{
   Recall.build(g,cards);
   assert.equal(g.scenes.length,2);
   assert.equal(g.scenes.find(s=>s.id==='auto-1').targets.length,2);
+});
+
+// Counts come from the input used to build line-index.js. The vocabulary
+// index stores only the first occurrence, so max(term position) is insufficient.
+const chapterLengths={
+  re7:[80,98,45,20,38,94,18,184,126,73],
+  re2:[38,89,94,107,114,12,24,105,96,127,39,99,105,96,117,14,22,94,107,123,23,0],
+  re3:[93,63,19,49,54,20,68,22,68],
+  re8:[61,169,59,39,30,67,13,78,206,358,10],
+  re4:[47,26,20,27,59,69,79,40,80,43,108,35,21,100,33,63,300,64,39],
+  re9:[96,34,4,48,90,25,34,58,19,35,88,69,33,40,123],
+  uc4:[52,158,269,95,222,168,301,152,266,285,345,371,196,72,94,180,288,211,194,157,221,23,252,68],
+  ucll:[49,111,180,93,383,278,76,304,336,208],
+  tlou1:[127,262,79,273,152,148,235,94,207,45,112,32],
+  leftbehind:[16,219,37,209,77,29],
+  tlou2:[843,995,526,236,130,918,348,403,154,207,23],
+};
+test('every original line and subtitle resolves to its own chapter and scene',()=>{
+  let total=0,segments=0;
+  for(const g of works){
+    const data=scenePrompts[g.id],lengths=chapterLengths[g.id];
+    assert.equal(data.chapters.length,g.chapters.length);
+    assert.equal(lengths.length,g.chapters.length);
+    for(const [i,rows] of data.chapters.entries()){
+      let previous=0;const n=lengths[i],idx=sourceIndex[g.id].chapters[i];
+      if(idx.ids)assert.equal(data.subtitleIds[i].length,idx.ids.length);
+      for(const [end,title,zh] of rows){
+        assert.ok(Number.isInteger(end)&&end>previous&&end<=n,g.id+'/'+i);
+        assert.match(title,/[\u3400-\u9fff]/);
+        assert.match(zh,/[\u3400-\u9fff]{2}/);
+        for(let line=previous+1;line<=end;line++){
+          const ref={chapter:i,line,kind:idx.ids?'subtitle':'line',sourceId:data.subtitleIds?.[i][line-1]};
+          const scene=Recall.sceneFor(g,ref);
+          assert.equal(scene.title,title);assert.equal(scene.line,line);
+          assert.equal(scene.prompt,zh);total++;
+        }
+        segments++;previous=end;
+      }
+      assert.equal(previous,n,g.id+'/'+i+' end');
+      assert.equal(Recall.sceneFor(g,{chapter:i,line:n+1,kind:'line'}),undefined);
+      // A hit in the offline vocabulary index should work without a text request.
+      for(const encoded of Object.values(idx.terms))assert.ok(Recall.sceneFor(g,{chapter:i,line:encoded>>8,kind:'line'}));
+      if(data.alternate){
+        assert.equal(data.alternate[i].length,sourceIndex[g.id].backup.matches[i].length);
+        for(const [j,line] of data.alternate[i].entries()){
+          const mapped=Recall.sceneFor(g,{chapter:i,line:j+1,kind:'line',sourceId:'alternate'});
+          if(!line)assert.equal(mapped,undefined);else assert.equal(mapped.line,line);
+        }
+      }
+    }
+  }
+  assert.equal(total,19810);assert.equal(segments,1783);
+});
+test('all indexed documents have a summary, with detailed paragraph overrides',()=>{
+  let count=0;
+  for(const g of works){
+    for(const f of sourceIndex[g.id].files){
+      const ref={kind:'file',file:f.slug,chapter:f.ch[0],line:1,term:'test'};
+      const part=Recall.partFor(g,{word:'test',note:'测试'},ref);
+      assert.equal(part.promptSource,'预写情境',g.id+'/'+f.slug);
+      assert.match(part.prompt,/[\u3400-\u9fff]{2}/);count++;
+    }
+  }
+  assert.equal(count,438);
+  const g=works.find(w=>w.id==='re7'),card={word:'shore up',note:'加固'};
+  const ref=Concordance.candidates(g,'',card.word).find(x=>x.file==='jacks-journal');
+  assert.match(Recall.partFor(g,card,ref).prompt,/屋顶/);
+});
+test('group actual conversations across gaps, split neighboring scenes and preserve drafts',()=>{
+  const game=()=>({...works.find(w=>w.id==='re7'),scenes:[]});
+  const cards=['codex','deputy','wrist','officer'].map((word,i)=>({
+    word,serial:i+1,level:2,due:5,place:'主屋',note:'提示',
+    origin:{kind:'line',term:word,chapter:1,line:[23,41,23,25][i]}
+  }));
+  const g=game();Recall.build(g,cards);
+  assert.equal(g.scenes.length,3);
+  const call=Recall.exercise(g,g.scenes.find(s=>s.id==='auto-1'));
+  assert.equal(call.members.length,2);assert.match(call.title,/佐伊/);
+  assert.equal((call.zh.match(/佐伊/g)||[]).length,1);
+  assert.match(call.zh,/手腕/);
+  assert.equal(Recall.partFor(g,{...cards[0],promptZh:'自己的场景'},cards[0].origin).prompt,'自己的场景');
+  const a=game();
+  Recall.build(a,[15,24].map((line,i)=>({...cards[i],origin:{kind:'line',chapter:0,line,term:cards[i].word}})));
+  assert.equal(a.scenes.length,1);
+  const draft={members:[4,1],phase:'write',text:'partial',hints:[0,1],ratings:[-1,-1]};
+  scope.study.rounds['re7/auto-1']=draft;
+  try{
+    const b=game();Recall.build(b,cards);
+    const round=Recall.exercise(b,b.scenes.find(s=>s.id==='auto-1'));
+    assert.deepEqual(Array.from(round.members,c=>c.serial),[4,1]);
+    assert.equal(Recall.roundFor(round,draft),draft);
+  }finally{delete scope.study.rounds['re7/auto-1']}
+});
+test('distinct occurrences, fallback transcript slots and unknown clips stay separate',()=>{
+  const g=works.find(w=>w.id==='re7');
+  const rows=Array.from({length:27},()=>[1,'Voice','word']);
+  const lines=Concordance.findLines(rows,1,'word','line',r=>Recall.sceneFor(g,r)?.key);
+  assert.ok(lines.some(r=>r.line===21)&&lines.some(r=>r.line===25));
+  const [alt]=Concordance.findLines([[1,'Voice','word','alternate',8]],1,'word');
+  assert.equal(alt.line,8);
+  assert.equal(Recall.sceneFor(g,{...alt,unverified:true}),undefined);
+  assert.equal(Recall.sceneFor(g,{...alt,kind:'clip'}),undefined);
+  const first=works.find(w=>w.id==='tlou1');
+  const sub={kind:'subtitle',chapter:1,line:1,corrected:true,sourceId:scenePrompts.tlou1.subtitleIds[0][30]};
+  assert.match(Recall.sceneFor(first,sub).title,/手表/);
+  assert.equal(Recall.sceneFor(first,{...sub,sourceId:'unknown'}),undefined);
 });

@@ -1,5 +1,4 @@
-// No text is sent to a translation service. Prefer the browser's local engine
-// for full lines if installed. Guided Chinese recall works without a model.
+// Show the chosen scene first. Full-line translation is optional and local.
 const PracticeTools=(()=>{
   const options={sourceLanguage:'en',targetLanguage:'zh'};
   let engine,loading,version=0;
@@ -93,7 +92,7 @@ const PracticeTools=(()=>{
     const hasLines=scene.parts.some(p=>p.original);
     bar.hidden=false;
     const sources=[...new Set(scene.parts.map(p=>p.promptSource))].join('、');
-    const caption=sources+' · '+(hasLines?'试着回译整句，也可以只写目标表达。':'写出目标表达，再展开核对出处。');
+    const caption=sources+' · '+(hasLines?'根据情节说出目标表达，再对照原句。':'写出目标表达，再展开核对出处。');
     const msg=create('small',caption);
     bar.append(msg);
     const tool=globalThis.Translator;
@@ -113,7 +112,7 @@ const PracticeTools=(()=>{
           const result=c.promptZh||(!part.original?'':await engine.translate(part.en));
           lines.push(result&&/[\u3400-\u9fff]/.test(result)?result:part.prompt+'（'+part.meaning+'）');
         }
-        if(token!==version||round.text.trim())return;
+        if(token!==version)return;
         const chinese=Recall.safeZh([...new Set(lines)].join('\n'),scene.targets);
         const original=scene.zh;
         $('chinese').textContent=chinese;
@@ -134,10 +133,10 @@ const PracticeTools=(()=>{
     }
     Promise.resolve().then(()=>tool.availability(options)).then(state=>{
       if(token!==version)return;
-      if(engine||state==='available')translate();
-      else if(state==='downloadable'||state==='downloading'){
-        const activate=button('启用本机整句翻译',()=>{activate.remove();translate()},'tiny');
-        activate.title='首次使用可能需要下载浏览器语言包，不会上传台词。';
+      const ready=engine||state==='available';
+      if(ready||state==='downloadable'||state==='downloading'){
+        const activate=button(ready?'看整句翻译':'启用本机整句翻译',()=>{activate.remove();translate()},'tiny');
+        activate.title=ready?'使用浏览器的本机翻译':'首次使用可能需要下载浏览器语言包，不会上传台词。';
         bar.append(activate);
       }
     }).catch(()=>{});

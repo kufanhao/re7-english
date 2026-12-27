@@ -52,7 +52,8 @@ const Batch=(()=>{
   function locationKey(ref){
     if(!ref)return '';
     if(ref.kind==='file')return 'doc:'+ref.file;
-    return 'scene:'+ref.chapter+':'+Math.floor((ref.line||0)/5);
+    const scene=Recall.sceneFor(game,ref);
+    return scene?'scene:'+scene.key:'chapter:'+ref.chapter;
   }
   function rank(){
     const popularity=new Map();
@@ -102,7 +103,7 @@ const Batch=(()=>{
     slot.detail.replaceChildren();slot.choose.replaceChildren();
     r.refs.forEach((x,i)=>{
       const ch=game.chapters?.[x.chapter];
-      const where=[ch&&chapterTitle(ch),documentTitles[game.id]?.[x.file]||x.who||x.title,x.line&&!x.sourceId?'#'+x.line:''].filter(Boolean).join(' · ');
+      const where=[ch&&chapterTitle(ch),Recall.sceneFor(game,x)?.title,documentTitles[game.id]?.[x.file]||x.who||x.title,x.line&&!x.sourceId?'#'+x.line:''].filter(Boolean).join(' · ');
       slot.choose.add(new Option(where||'补充原文',String(i),false,i===r.index));
     });
     slot.choose.hidden=r.refs.length<2;

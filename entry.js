@@ -168,7 +168,9 @@ function renderSource(host,game,ref,card){
   const caption=create('div');
   caption.append(create('strong',ch?chapterTitle(ch):'本机补充'));
   const kind={line:ref.sourceId==='alternate'?'对白 · 备用稿':'对白',file:'档案',clip:'补充原文',cue:ch?.source||'场景线索',subtitle:ref.corrected?'字幕 · 自选章节':'字幕 · 按场景推定'}[ref.kind];
+  const scene=Recall.sceneFor(game,ref);
   const name=ref.file?documentTitles[game.id]?.[ref.file]||ref.who:ref.who;
+  if(scene)caption.append(create('small',scene.title,'sourceScene'));
   caption.append(create('small',[kind,name,ref.line&&!ref.sourceId?'第 '+ref.line+(ref.kind==='file'?' 段':' 行'):''].filter(Boolean).join(' · ')));
   head.append(caption);box.append(head);
   if(ref.text){
@@ -259,7 +261,7 @@ async function readMatch(game,ref,word){
   const file=ref.kind==='file';
   const rows=await (file?OriginalText.fileText(game.id,ref):OriginalText.load(game.id,ref.chapter));
   const kind=file?'file':game.id==='tlou1'||game.id==='leftbehind'?'subtitle':'line';
-  const found=Concordance.findLines(rows,ref.chapter,word,kind);
+  const found=Concordance.findLines(rows,ref.chapter,word,kind,file?null:x=>Recall.sceneFor(game,x)?.key);
   const lines=file?found.map(line=>({...line,file:ref.file,readable:true})):found;
   return {rows,lines};
 }

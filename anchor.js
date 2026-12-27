@@ -135,8 +135,8 @@ function renderTile(entry,members){
     cover.src='./assets/'+entry.art+'-cover.jpg';cover.alt='';cover.width=300;cover.height=450;
     tile.append(cover);
   }
-  const indexed=members.reduce((n,g)=>n+(g.chapters||[]).reduce((c,ch)=>c+ch.rows.length,0),0);
-  const info=isSeries?members.length+' 部作品　·　'+indexed+' 处场景':first.scenes.length+' 段情节';
+  const indexed=members.reduce((n,g)=>n+(scenePrompts[g.id]?.chapters||[]).reduce((c,rows)=>c+rows.length,0),0);
+  const info=isSeries?members.length+' 部作品　·　'+indexed+' 段情节':first.scenes.length+' 段情节';
   tile.append(create('span',entry.subtitle||'个人游戏','subtitle'),create('strong',entry.title),create('span',info,'tileInfo'));
   const foot=create('div',undefined,'tileFoot');
   foot.append(create('span',isSeries?'查对白':'练习情节'),create('span','→','tileBtn'));
@@ -335,7 +335,7 @@ function renderScenes(){
     }
     list.append(details);
   });
-  $('matchCount').textContent=matches+' 处场景';
+  $('matchCount').textContent=matches+' 处';
   if(!matches)list.append(create('p',/[a-z]/i.test(query)?'推荐场景里没有这个词，仍可查找原句。':selected?'本章没有匹配的场景，试试选择「全部章节」。':'未找到匹配场景，可以换个关键词。','muted'));
 }
 $('search').oninput=renderScenes;

@@ -85,20 +85,24 @@ const Concordance=(()=>{
     }
     return [...matches.filter(m=>!m.unverified),...files.filter(f=>!f.variant),...matches.filter(m=>m.unverified),...fallback,...files.filter(f=>f.variant)];
   }
-  function findLines(rows,chapter,word,kind='line'){
+  function findLines(rows,chapter,word,kind='line',sceneKey){
     const sets=variants(word);
     if(!sets.length)return [];
     const results=[],fallback=[],seen=new Set(),counts=new Map();
-    for(const [id,who,speech,sourceId] of rows){
+    for(const [id,who,speech,sourceId,slot] of rows){
       if(chapter!==''&&id!==Number(chapter))continue;
       const n=(counts.get(id)||0)+1;counts.set(id,n);
       const raw=' '+words(speech).join(' ')+' ';
       const tokens=sets.find(seq=>raw.includes(' '+seq.join(' ')+' '));
       if(!tokens)continue;
       const excerpt=quote(speech,tokens);
-      if(!excerpt||seen.has(id+'|'+who+'|'+excerpt.text))continue;
-      seen.add(id+'|'+who+'|'+excerpt.text);
-      (tokens===sets[0]?results:fallback).push({kind,chapter:id,who,line:n,...excerpt,...(sourceId?{sourceId}:{})});
+      if(!excerpt)continue;
+      const ref={kind,chapter:id,who,line:slot||n,...excerpt,...(sourceId?{sourceId}:{})};
+      // A repeated line can occur in different scenes. Keep each distinct context.
+      const key=[id,sceneKey?.(ref),who,excerpt.text].join('|');
+      if(seen.has(key))continue;
+      seen.add(key);
+      (tokens===sets[0]?results:fallback).push(ref);
     }
     return results.concat(fallback);
   }

@@ -96,7 +96,7 @@ const OriginalText=(()=>{
   }
   // If the chapter publisher is unavailable, only use lines independently
   // aligned to this chapter in the second transcript. No guess by page order.
-  async function alternate(index){
+  async function alternate(index,game){
     const rows=await blogger(index.backup.post,'alternate');
     const byKey=new Map();
     for(const [,who,text] of rows){
@@ -104,7 +104,11 @@ const OriginalText=(()=>{
       for(const c of words(text).join(' '))h=(Math.imul(h,31)+c.charCodeAt(0))|0;
       byKey.set((h>>>0).toString(36),[who,text]);
     }
-    return index.chapters.flatMap((ch,i)=>index.backup.matches[i].filter(k=>byKey.has(k)).map(k=>[i,...byKey.get(k),'alternate']));
+    // Keep the stable slot even when a later edition drops a line. Only use
+    // passages aligned with a specific scene in the primary transcript.
+    return index.chapters.flatMap((ch,i)=>index.backup.matches[i].flatMap((k,j)=>
+      byKey.has(k)&&scenePrompts[game]?.alternate?.[i]?.[j]?
+        [[i,...byKey.get(k),'alternate',j+1]]:[]));
   }
   // This cache contains public material only. Failure or eviction never blocks saving a card.
   function cache(game,rows){
@@ -135,7 +139,7 @@ const OriginalText=(()=>{
       if(rows.length){cache(game,rows);return rows}
     }catch{}
     if(old?.rows?.length)return old.rows;
-    if(index.backup)return alternate(index);
+    if(index.backup)return alternate(index,game);
     return [];
   }
   const documents=new Map();

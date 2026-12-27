@@ -1,55 +1,33 @@
 // Derive the exercise from the current cards instead of duplicating their schedule
 // in a second store. Authored scenes always keep their IDs, progress and wording.
 const Recall=(()=>{
-  const documents={
-    'newspaper-article-over-20-missing':['主屋里的失踪案报道','报纸提到当地接连有人失踪，警方在追查这些人的去向。'],
-    'newspaper-article-missing-people':['客房的旧报纸','一份旧报纸提到了路易斯安那州的失踪事件。'],
-    'jacks-journal':['杰克记下的风暴','杰克在日记里记下了风暴、洪水和附近居民的反应。'],
-    'memo-about-relief':['狗头浮雕的线索','伊森发现，一份备忘录可能藏着打开大门的线索。'],
-    'doctors-letter':['医生寄来的信','一封信向贝克家解释了检查结果和下一步的医疗安排。'],
-    'zoes-investigation-notes':['佐伊的调查记录','佐伊在调查感染的原因，想办法让一家人恢复正常。'],
-    'infection-report':['感染记录','研究人员写下了感染后出现的变化。'],
-    'wrenwood-city-guide':['鹪木市旅行指南','格蕾丝调查旅馆时拿到了当地的旅行指南。'],
-    'notice-of-closure':['旅馆停业通知','格蕾丝在旅馆读到有关停业的通知。'],
-    'alyssas-journal':['母亲留下的记录','格蕾丝重新读到母亲记下的事情。']
-  };
-  // Short situational prompts keyed by public document and paragraph number.
-  // The learner only sees the paragraphs linked to this round's cards.
-  const passages={
-    'newspaper-article-over-20-missing':{
-      2:'一名来路易斯安那州旅行的大学生失去了音讯。州警已经开始搜寻她。',
-      3:'过去两年，南部各地接到的失踪报案急剧增多。',
-      4:'失踪的多是游客和流浪者，人数可能已经超过二十。',
-      5:'警方怀疑有人作案，几起失踪案或许还有关联。他们准备增派人手，在当地加强盘问。'
-    },
-    'jacks-journal':{
-      2:'听说又要来暴风雨了。',
-      3:'上回风暴过后，光收拾屋子就够我忙的了。这回得把窗户钉牢，叫卢卡斯来帮我加固屋顶。',
-      5:'水总算退了。我们住的房子没事，老屋却损坏得很厉害。',
-      6:'卢卡斯正为一艘冲进沼泽河汊的大船大惊小怪。真有这回事的话，我得向县里的当局报告。',
-      7:'明天我得亲自去看一看。'
-    },
-    'memo-about-relief':{
-      2:'要是再有客人想跑，就把那几块狗头浮雕藏起来，叫他们出不了门。',
-      4:'客厅里那座落地钟可以藏一块。',
-      5:'另一块可以夹在娱乐室的书里。',
-      6:'最后一块就藏在地下室的解剖室。'
-    },
-    'doctors-letter':{
-      2:'上次来做检查已经是很久以前了，最近身体怎么样？',
-      3:'医生看完了片子，发现颅骨内的阴影像是真菌组织。',
-      4:'贝克太太听见的怪声和出现的幻觉，可能都跟这些东西有关。',
-      5:'如果病因是寄生真菌，就得尽快清除。医生很担心她的健康。',
-      6:'医生强烈建议她一收到信就来医院，接受进一步检查。'
-    },
-    'infection-report':{
-      5:'霉菌靠吸收宿主的养分繁殖，逐步侵占体内的细胞。',
-      6:'感染的副作用之一，是人体获得了惊人的再生能力。',
-      9:'一旦霉菌侵入大脑，受试者就会听到怪声、出现幻觉，逐渐失去自主控制。',
-      10:'继续下去，宿主会完全失去自我意识。',
-      12:'当全身细胞都被侵占，感染者会失去人形，力量也会大得惊人。'
+  // A quoted sentence is only part of a line. Match the original reference
+  // rather than guessing from its vocabulary, speaker or nearest scene.
+  const subtitles=new Map();
+  function sceneFor(game,ref){
+    if(!game||!ref||ref.unverified||!['line','subtitle'].includes(ref.kind))return;
+    const data=scenePrompts[game.id];
+    if(!data?.chapters)return;
+    let {chapter,line,sourceId}=ref;
+    if(sourceId==='alternate'){
+      // Secondary transcript rows follow backup.matches order, not story order.
+      line=data.alternate?.[chapter]?.[line-1];
+    }else if(sourceId&&ref.kind==='subtitle'){
+      if(!subtitles.has(game.id)){
+        const byId=new Map();
+        data.subtitleIds?.forEach((ids,i)=>ids.forEach((id,j)=>byId.set(id,[i,j+1])));
+        subtitles.set(game.id,byId);
+      }
+      const found=subtitles.get(game.id).get(sourceId);
+      if(!found)return;
+      [chapter,line]=found;
     }
-  };
+    const rows=data.chapters[chapter];
+    if(!rows||!Number.isInteger(line)||line<1)return;
+    const row=rows.find(([last])=>line<=last);
+    if(!row)return;
+    return {key:chapter+'|'+row[0],title:row[1],prompt:row[2],line};
+  }
   function contextGloss(ref,word){
     if(ref?.file==='jacks-journal'&&tidy(word)==='parish')return '路易斯安那州相当于县的行政区，这里指当地政府';
     if(ref?.who==='Zoe'&&tidy(word)==='codex')return '腕式生命体征监测器';
@@ -78,9 +56,10 @@ const Recall=(()=>{
   }
   function titleFor(game,c,ref){
     if(isText(c.sceneName))return c.sceneName;
-    if(ref?.kind==='file')return documents[ref.file]?.[0]||documentTitles[game.id]?.[ref.file]||'阅读档案 · 第 '+(ref.line||1)+' 段';
+    if(ref?.kind==='file')return scenePrompts[game.id]?.fileTitles?.[ref.file]||documentTitles[game.id]?.[ref.file]||'阅读档案 · 第 '+(ref.line||1)+' 段';
     if(!ref)return c.place.includes(' · ')?c.place.split(' · ').at(-1):'自由记录';
-    if(game.id==='re7'&&ref.chapter===1&&ref.line>=19&&ref.line<=25)return '佐伊打来的电话';
+    const scene=sceneFor(game,ref);
+    if(scene)return scene.title;
     const cue=matchCue(game,ref,c.word);
     if(cue)return cue[0];
     if(ref.kind==='clip')return '补充的原文';
@@ -88,16 +67,15 @@ const Recall=(()=>{
     return who?who+' 的对白':'场景片段 '+(ref.line||'');
   }
   function partFor(game,c,ref){
-    const cue=matchCue(game,ref,c.word);
     const meaning=(c.note===Lexicon.lookup(c.word).zh&&contextGloss(ref,c.word))||gloss(c.word,c.note);
-    let prompt=isText(c.promptZh)?c.promptZh:'';
-    if(!prompt&&game.id==='re9'&&ref?.chapter===0&&ref.who==='Hotel Manager'&&/\boutage\b/i.test(ref.text||''))prompt='旅馆突然断电，经理向客人道歉。请替他说一句「刚才停电了，实在抱歉。」';
-    if(!prompt&&game.id==='re7'&&ref?.chapter===1&&/\bcodex\b/i.test(ref.text||''))prompt='电话里，佐伊告诉伊森，手腕上的东西叫生命体征仪。';
-    if(!prompt&&cue){
+    const data=scenePrompts[game.id];
+    let prompt=isText(c.promptZh)?c.promptZh:sceneFor(game,ref)?.prompt;
+    if(!prompt&&ref?.kind==='file')prompt=data?.passages?.[ref.file]?.[ref.line]||data?.files?.[ref.file];
+    const cue=!prompt&&ref?.kind!=='clip'&&matchCue(game,ref,c.word);
+    if(cue){
       const detail=cue[2].split('。').slice(1).join('。').trim();
       prompt=detail||cue[0];
     }
-    if(!prompt&&ref?.kind==='file')prompt=(game.id==='re7'&&passages[ref.file]?.[ref.line])||documents[ref.file]?.[1];
     const promptSource=isText(c.promptZh)?'自定义提示':prompt?'预写情境':'词义提示';
     if(!prompt&&ref?.kind==='file'){
       prompt='翻到《'+titleFor(game,c,ref)+'》'+(ref.line?'的第 '+ref.line+' 段':'')+'，试着说出里面的关键信息。';
@@ -122,11 +100,12 @@ const Recall=(()=>{
     const ch=cardChapter(c,game);
     if(ch!=='')return {kind:'cue',chapter:Number(ch),term:c.word};
   }
-  function identity(c,ref){
+  function identity(c,ref,scene){
     const chapter=ref?.chapter??'';
     if(isText(c.sceneName))return ['name',chapter,tidy(c.sceneName)].join('|');
     if(ref?.kind==='file')return 'file|'+ref.file;
     if(ref?.kind==='clip')return 'clip|'+chapter+'|'+tidy(ref.text||c.word);
+    if(scene)return 'scene|'+chapter+'|'+scene.key;
     if(ref?.kind==='subtitle'||ref?.sourceId==='alternate')return 'passage|'+chapter+'|'+(ref.sourceId!=='alternate'&&ref.sourceId||ref.text||ref.line);
     if(ref?.kind==='line'&&Number.isInteger(ref.line))return 'dialogue|'+chapter;
     return 'card|'+c.serial;
@@ -136,20 +115,31 @@ const Recall=(()=>{
     for(const s of authored)for(const [w]of s.targets){
       const c=linkedCard(s,w);if(c)claimed.add(c);
     }
+    // Cards from a partially answered exercise keep their membership and
+    // order even when an update introduces more accurate scene boundaries.
+    const remaining=new Map(items.filter(c=>!claimed.has(c)).map(c=>[c.serial,c]));
     const buckets=new Map();
-    for(const card of items){
-      if(claimed.has(card))continue;
-      const ref=refFor(card,game),key=identity(card,ref);
+    for(const [key,r] of Object.entries(study.rounds)){
+      if(!key.startsWith(game.id+'/auto-')||r.phase==='done'||!r.members?.length)continue;
+      if(r.phase==='write'&&!r.text&&!r.hints.some(Boolean))continue;
+      if(!r.members.every(n=>remaining.has(n))||r.members.length>8)continue;
+      if(key!==game.id+'/auto-'+Math.min(...r.members))continue;
+      const band=r.members.map(n=>remaining.get(n)).map((card,order)=>({card,order,ref:refFor(card,game)}));
+      buckets.set('draft|'+key,band);
+      for(const n of r.members)remaining.delete(n);
+    }
+    for(const card of remaining.values()){
+      const ref=refFor(card,game),scene=sceneFor(game,ref);
+      const key=identity(card,ref,scene);
       if(!buckets.has(key))buckets.set(key,[]);
-      buckets.get(key).push({card,ref});
+      buckets.get(key).push({card,ref,order:scene?.line||ref?.line||0});
     }
     const scenes=[];
     for(const [key,bucket] of buckets){
-      bucket.sort((a,b)=>(a.ref?.line||0)-(b.ref?.line||0)||a.card.serial-b.card.serial);
+      bucket.sort((a,b)=>a.order-b.order||a.card.serial-b.card.serial);
       let band=[];
       for(const item of bucket){
-        // A single conversation may cover several consecutive lines. Never
-        // merge a chapter wholesale or treat subtitle-table row IDs as time.
+        // Keep the distance rule only for legacy, unindexed dialogue.
         const far=key.startsWith('dialogue|')&&band.length&&item.ref.line-band[0].ref.line>4;
         if(far||band.length>=8||band.some(t=>tidy(item.card.word)===tidy(t.card.word))){
           scenes.push(make(game,band));band=[];
@@ -224,5 +214,5 @@ const Recall=(()=>{
     if(saved.members?.some(id=>ids.includes(id))){r.text=saved.text;r.original=saved.original}
     return r;
   }
-  return {gloss,contextGloss,matchCue,titleFor,partFor,refFor,build,exercise,image,dueCount,roundFor,safeZh};
+  return {gloss,contextGloss,matchCue,sceneFor,titleFor,partFor,refFor,build,exercise,image,dueCount,roundFor,safeZh};
 })();
