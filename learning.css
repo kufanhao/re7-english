@@ -1,20 +1,10 @@
 /* Study from a visual cue first. The English is revealed on demand. */
-#shelf .shelfActions{gap:9px}
-#shelf .shelfActions button{padding:9px 14px}
-#shelf .localData{margin-top:24px;gap:14px}
-#shelf .localData button{padding:8px 11px}
-#queue h2{flex-wrap:wrap;font-size:20px}
-#queue h2 small{font-weight:400}
 #queueRows .queueLine{grid-template-columns:92px minmax(0,1.1fr) minmax(0,1.5fr) 104px 20px;padding:12px 18px}
-.queueFrame,.cueFrame,.reviewPic,.pickPreview,.storyFrame{display:block;object-fit:cover;aspect-ratio:16/9;width:100%;border-radius:6px;background:#10221d}
+.queueFrame,.cueFrame,.pickPreview,.storyFrame{display:block;object-fit:cover;aspect-ratio:16/9;width:100%;border-radius:6px;background:#10221d}
 .queueFrame{width:92px}
 .cueFrame{width:104px;flex:none}
 #home .scene>div{flex:1}
 #home .scene .tiny{margin-left:auto}
-#review .reviewHead{display:flex;align-items:center;gap:13px;margin:10px 0}
-#review h2{font-size:19px;margin:7px 0}
-.reviewPic{width:34%;max-width:124px}
-#review .reviewStart{background:#ffd598;color:#193227;font-size:14px;border-radius:7px;font-weight:650;padding:8px 14px;display:inline-block;text-decoration:none}
 #scenePicture:empty{display:none}
 .exercise .story{display:flow-root;padding:24px 28px}
 #scenePicture{float:right;width:45%;margin:0 0 12px 20px;cursor:zoom-in;background:#111d19;border:0;border-radius:8px;overflow:hidden;padding:0}
@@ -33,7 +23,6 @@
 #sceneList{max-height:65vh;overflow-y:auto}
 #queueRows .queueNo{width:fit-content;justify-self:center}
 #queueRows .queueLine:has(.queueNo){padding-block:18px}
-#entry .photoPicker,#personalize{margin:6px 0 12px}
 #personalize summary{color:var(--accent);font-size:14px}
 #personalize label{margin-top:8px}
 .photoPicker .row{gap:8px}
@@ -42,14 +31,10 @@
 #savedTip{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:13px;z-index:20;width:max-content;max-width:94vw;border:1px solid #698375;background:#193c30;box-shadow:0 8px 30px #0003;color:#fff8e8;border-radius:14px;padding:12px 16px;font-size:14px;overflow-wrap:anywhere}
 #savedTip button,#savedTip a{color:#ffcf84;white-space:nowrap}
 #savedTip button{border:none;background:none;padding:3px;font-size:18px}
-#batch{width:min(92vw,760px);max-height:90vh;max-height:90dvh;background:var(--panel);color:var(--ink);padding:0;overflow:hidden;border:1px solid var(--edge);border-radius:16px}
-#batch[open]{display:flex;flex-direction:column}
-#batch::backdrop{background:#081f18c4}
 .batchTop,.batchBottom,#batchBody{padding:16px 24px}
 .batchTop,.batchBottom{flex:none}
 .batchTop{border-bottom:1px solid var(--edge)}
 .batchTop h2{font-size:21px;margin:0}
-#batchClose{font-size:20px;padding:1px 10px}
 #batchInfo{font-size:14px}
 #batchBody{overflow:auto;overscroll-behavior:contain}
 #batch .batchFields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -87,17 +72,9 @@
 .alsoFound summary{font-size:14px;color:var(--accent)}
 .alsoFound .original{flex:1 0 100%}
 @media(max-width:740px){
-  #shelf .shelfActions{position:static}
   .exercise .story{padding:18px}
   #scenePicture{float:none;width:100%;margin:0 0 15px}
-  #shelf .lead{gap:12px}
-  #shelf .lead p{margin-top:4px}
-  #shelf:has(#resume:not([hidden])){display:flex;flex-direction:column}
-  #shelf:has(#resume:not([hidden])) .lead{order:-2}
-  #shelf:has(#resume:not([hidden])) #queue{order:-1;margin:0 0 22px}
-  #shelf .localData{padding:14px}
-  #shelf .localData .row,#shelf .shelfActions{gap:7px}
-  #shelf .localData button,#shelf .shelfActions button,#shelf .cta{font-size:13px;padding:8px 10px}
+  #queueRows .arrow{display:none}
   #queueRows .queueLine{grid-template-columns:73px minmax(0,1fr) auto;gap:4px 10px;padding:10px}
   #queueRows .queueLine :is(.queueFrame,.queueNo){width:73px;grid-row:1/3;grid-column:1}
   #queueRows .queueLine:has(.queueNo){grid-template-columns:26px minmax(0,1fr) auto;padding-block:12px}
@@ -105,14 +82,9 @@
   #queueRows .queueLine strong{grid-column:2;grid-row:1}
   #queueRows .queueLine small{grid-row:2;grid-column:2/4;font-size:12px}
   #queueRows .queueLine .qty{grid-row:1;grid-column:3;font-size:12px}
-  #queueRows .arrow{display:none}
-  #queue h2{font-size:17px;gap:5px}
-  #queue h2 small{font-size:12px}
   #home .scene{flex-wrap:wrap;gap:9px}
   #home .scene>div{flex:1 1 170px}
   .cueFrame{width:75px}
-  .gameHead .row{gap:6px}
-  #batch{width:96vw;max-height:94dvh}
   .batchTop,.batchBottom,#batchBody{padding:12px 14px}
   #batch .batchFields,#batchPreview .batchFields{grid-template-columns:minmax(0,1fr);gap:1px}
   #batchPreview .batchFields input{margin:5px 0}
@@ -126,11 +98,51 @@
   .relatedFrame img{width:115px;margin:0 0 10px}
 }
 @media(max-width:410px){
-  #shelf .shelfActions{display:grid;grid-template-columns:1fr 1fr;width:100%}
-  #shelf .shelfActions .cta{grid-column:1/-1;justify-content:center}
-  #shelf .localData .row{gap:5px}
-  #shelf .localData button{font-size:12px;padding:7px 8px}
   #home .scene .cueFrame{width:65px}
   #home .scene>div{flex-basis:145px}
-  #queue h2 small{display:none}
+}
+/* Both ways to save words share the heading, scope and footer placement. */
+#editor[open]{display:flex;flex-direction:column;overflow:hidden;max-height:92vh;max-height:92dvh;width:min(94vw,580px);border-radius:16px;background:var(--panel);color:var(--ink);box-shadow:0 22px 80px #05150e33}
+#editor.bulk{width:min(94vw,720px)}
+#editor .captureHead{padding:16px 22px;gap:16px;flex:none;border-bottom:1px solid var(--edge)}
+#editor #formTitle{font-size:21px;line-height:1.45;padding:0;margin:0}
+#editor #closeEditor{margin-left:auto}
+#editor #entryPanel{overflow:auto;overscroll-behavior:contain;min-height:0;padding:18px 23px 0;background:var(--panel)}
+#editor #entryPanel label,#batch label{display:block;font-size:14px;min-width:0;font-weight:500}
+#entryPanel label :is(input,textarea,select),#batch :is(input,select,textarea){font-weight:400;font-size:15px;border-radius:8px}
+#entryPanel label :is(input,textarea,select){margin:5px 0 12px;padding:10px 12px}
+#entryPanel #word,#entryPanel #ipa,#entryPanel #note{font-size:16px}
+.fieldPair,#batchInput .batchFields{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.fieldPair label{min-width:0}
+.fieldPair:has(label[hidden]),#batchInput .batchFields:has(label[hidden]){grid-template-columns:minmax(0,1fr)}
+#entryPanel :is(#personalize,#addPassage),#entryPhoto{margin:9px 0 12px}
+#entryPanel :is(#personalize,#addPassage) summary{font-size:14px;font-weight:550;padding:6px 0}
+#entryPhoto button{min-height:37px}
+#entryPanel #sourcePrivacy{padding:2px 0 16px;font-size:12px}
+#editor #entry>.row.between{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--edge);padding:13px 0;box-shadow:0 -7px 9px var(--panel);z-index:1}
+#editor #save,#batchSubmit,#batchAnalyze{margin-left:auto;padding:10px 17px;min-height:44px;border-radius:9px}
+#batch{min-height:0;display:flex;flex-direction:column}
+#batch .batchTop{border:0;padding-bottom:0}
+#batch .batchBottom{padding-block:14px}
+#batchInput textarea{margin-bottom:0}
+#batchMessage:empty{display:none}
+#batchRows .original{grid-template-columns:minmax(0,1fr) auto}
+#batchRows .batchItem>div:first-child strong{overflow-wrap:anywhere}
+#editor .batchMore input{width:100%}
+#batch .batchFields input{font-size:16px}
+#editor .batchItem .listen{min-width:34px;min-height:34px}
+#editor #notice:empty{display:none}
+#editor #notice:not(:empty){flex-basis:100%;margin:0;color:var(--gold);font-size:14px}
+@media(max-width:640px){
+  #editor[open],#editor.bulk{width:96vw;max-height:94dvh;max-width:96vw}
+  #editor .captureHead{padding:12px 14px;gap:10px}
+  #editor #formTitle{font-size:19px}
+  #editor .segments button{padding-inline:14px}
+  #editor #entryPanel{padding:13px 15px 0}
+  #entryPanel label :is(input,textarea,select),#batch :is(input,select,textarea){font-size:16px}
+  #entryPanel select,#batch select{overflow:hidden;text-overflow:ellipsis}
+  #editor #entry>.row.between{padding:10px 0}
+  #batchInput .batchFields,.fieldPair{grid-template-columns:minmax(0,1fr);gap:0}
+  #batch .batchBottom{padding-block:11px}
+  #batchSubmit,#batchAnalyze{font-size:14px;padding-inline:13px}
 }

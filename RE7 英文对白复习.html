@@ -26,38 +26,28 @@ header{background:radial-gradient(ellipse at right top,#334e41,transparent 64%),
 .wrap{width:min(1100px,92%);margin:auto} h1,h2,h3,p{margin:0} h1{font-size:clamp(24px,4vw,38px);letter-spacing:.025em;margin:6px 0 10px}h1 b{color:#efbd69} h2{font-size:21px}h3{font-size:17px}
 .eyebrow,.num,kbd,.key{font:600 13px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.08em}.eyebrow{color:#efbd69;letter-spacing:.16em}
 a{color:#17604c;text-underline-offset:4px;text-decoration-thickness:1px}
-header p{color:#d9e2da;font-size:15px}nav,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}nav{margin-top:21px}nav a{color:#fff;border:1px solid #7f978d;padding:8px 14px;border-radius:6px;font-size:14px;text-decoration:none}nav a:first-child{background:#f5c77e;color:#202d23;border-color:#f5c77e;font-weight:bold}nav a:hover{border-color:#fff;box-shadow:0 0 0 1px #fff}
-main{display:grid;grid-template-columns:1.75fr 1fr;gap:28px;padding:28px 0}aside{min-width:0}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+main{padding:28px 0}aside{min-width:0}
 .panel,details.chapter{background:#fffef9;border:1px solid #dcded3;border-radius:10px;margin-bottom:12px;overflow:hidden}.panel{padding:19px}.muted,small{color:#606b62;font-size:14px}.muted{margin:5px 0 12px}
 input,select,button,textarea{font:inherit;font-size:15px;border:1px solid #bdc6bb;color:inherit;border-radius:6px;background:#fff;padding:9px 11px;max-width:100%}input,select,textarea{width:100%;display:block;margin:6px 0 10px}textarea{resize:vertical}input:focus,textarea:focus,select:focus{outline:2px solid #30765d}
 button{cursor:pointer;color:#20523f;font-weight:550;line-height:1.5}button:hover{background:#e9efe8}.primary{background:#225d48;color:white;border-color:#225d48}.primary:hover{background:#133f2e}.row.between{justify-content:space-between}
-#search{flex:1;min-width:150px;margin:0}#searchForm{margin:13px 0 8px}#lookup{font-size:14px;display:block;margin:0 0 17px}
+#search{margin:0}#searchForm{margin:13px 0 8px}#lookup{font-size:14px;display:block;margin:0 0 17px}
 summary{cursor:pointer}summary::marker{color:#39725b}details.chapter>summary{display:flex;align-items:center;gap:14px;padding:14px 16px}details.chapter>summary::-webkit-details-marker{display:none}
 details.chapter>summary:after{content:"＋";margin-left:auto;color:#40735b}details.chapter[open]>summary:after{content:"−"}
 .num{color:#6d5b37;background:#f6edda;min-width:34px;text-align:center;border-radius:4px;padding:5px}summary strong{font-size:17px;line-height:1.45}summary small{display:block;font-weight:400}
 .scene{border-top:1px solid #e6e7e0;padding:13px 18px;display:flex;align-items:center;gap:12px;justify-content:space-between}.scene p{font-size:14px;color:#606b62;margin-top:3px}.scene a{text-decoration:none;font-weight:600}.scene a:hover{text-decoration:underline}.key{letter-spacing:0;color:#1d604c}.scene button,.tiny{font-size:13px;padding:5px 9px;white-space:nowrap}
-#review{background:#233e34;color:#fff;border-color:#233e34}#review .muted,#review small{color:#d4e0da}#review .term{font:600 27px/1.3 Georgia,serif;margin:16px 0 6px;color:#ffcf84;overflow-wrap:anywhere}#review .row{margin-top:14px}#answer{padding:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}label{display:block;font-size:14px;font-weight:500}#saved>div{padding:10px 0;border-top:1px solid #ddd;overflow-wrap:anywhere}#saved small{display:block}#saved p{white-space:pre-wrap;font-size:15px}footer{padding:10px 0 38px;font-size:14px;color:#606b62}footer p{margin:6px 0}.warning{background:#ffe4bf;padding:10px}#notice{font-size:14px;color:#236149}#notice:not(:empty){margin-top:8px}
-@media(max-width:790px){main{grid-template-columns:1fr;gap:12px}header{padding:24px 0}nav a{padding:6px 10px}aside{display:flex;flex-direction:column}.panel{padding:16px}details.chapter>summary{padding:12px}.scene{padding:12px}.wrap{width:93%}}
+label{display:block;font-size:14px;font-weight:500}#saved>div{padding:10px 0;border-top:1px solid #ddd;overflow-wrap:anywhere}#saved small{display:block}#saved p{white-space:pre-wrap;font-size:15px}.warning{background:#ffe4bf;padding:10px}#notice{font-size:14px;color:#236149}#notice:not(:empty){margin-top:8px}
+@media(max-width:790px){aside{display:flex;flex-direction:column}.panel{padding:16px}details.chapter>summary{padding:12px}.scene{padding:12px}.wrap{width:93%}}
 .ipa{font:400 16px/1.55 "Charis SIL","Arial","Helvetica Neue",sans-serif;color:#526358;overflow-wrap:anywhere;letter-spacing:normal}
-.scene .ipa{margin-left:9px}#review .ipa{font-size:19px;color:#f3e9d2;display:block;margin:0 0 6px}
-#pager[hidden]{display:none}#pager{margin-top:10px}button:disabled{opacity:.5;cursor:default}
-.theme-switch{display:flex;background:#101e1a;border:1px solid #50675d;border-radius:9px;padding:3px;gap:2px}
-.theme-switch button{display:flex;align-items:center;gap:6px;padding:6px 11px;color:#bbc9c1;border:0;background:transparent;font-size:14px}
-.theme-switch svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.theme-switch button:hover{background:#263a31;color:#f0ebdc}
-.theme-switch button[aria-pressed=true]{color:#ffcf84;background:#35483d}
+.scene .ipa{margin-left:9px}
+button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:2px solid #7fba9c;outline-offset:3px}
 :root[data-theme=dark]{color-scheme:dark;--line:#323d37;--soft:#a6b3aa;--green:#92ceb0;--ink:#dbdfd5;--amber:#e4ba7a}
 [data-theme=dark] body{background:#101512;color:var(--ink)}
 [data-theme=dark] header{background:radial-gradient(ellipse at right top,#20362c,transparent 68%),#111d19;color:#e1e2d7;border-bottom:1px solid var(--line)}
-[data-theme=dark] :is(header p,nav a,#review small,#review .muted){color:#bdccc1}
-[data-theme=dark] nav a{border-color:#4e655a}
-[data-theme=dark] nav a:first-child{background:#433825;border-color:#79623e;color:#efcc93}
-[data-theme=dark] nav a:hover{border-color:var(--green);box-shadow:none}
-[data-theme=dark] :is(h1 b,.eyebrow,#review .term){color:var(--amber)}
 [data-theme=dark] :is(.panel,details.chapter){background:#19211d;border-color:var(--line)}
 [data-theme=dark] :is(.scene,#saved>div){border-color:var(--line)}
-[data-theme=dark] :is(.muted,small,.scene p,footer){color:var(--soft)}
+[data-theme=dark] :is(.muted,small,.scene p){color:var(--soft)}
 [data-theme=dark] .ipa{color:#b4c3b9}
 [data-theme=dark] :is(main a,.key,#notice),[data-theme=dark] summary::marker,[data-theme=dark] details.chapter>summary:after{color:var(--green)}
 [data-theme=dark] .num{color:var(--amber);background:#363022}
@@ -68,23 +58,11 @@ details.chapter>summary:after{content:"＋";margin-left:auto;color:#40735b}detai
 [data-theme=dark] :is(main,dialog) .primary{background:#306149;color:#e0f1e5}
 [data-theme=dark] :is(main,dialog) .primary:hover{background:#397355}
 [data-theme=dark] dialog a{color:var(--green)}
-[data-theme=dark] #review{background:#1e332a;color:var(--ink);border-color:#365143}
-[data-theme=dark] #review .ipa{color:#cec9b8}
 [data-theme=dark] .warning{background:#46331f;color:#efd3a9}
-@media(max-width:550px){.theme-switch{margin-left:auto}.theme-switch button{padding:6px 9px}.topline .eyebrow{font-size:11px}}
 /* Full-page vocabulary view, shared with the local review schedule. */
 [hidden]{display:none!important}
 :root{--paper:#fffef9;--edge:#d8ded4;--faint:#eff2e9;--muted:#606b62;--accent:#205e48;--gold:#8b5a18;--ochre:#c68c3d;--tea:#52836e;--selected:#e0ecdf}
 [data-theme=dark]{--paper:#19211d;--edge:#36473d;--faint:#1e2b24;--muted:#a6b3aa;--accent:#98d5b8;--gold:#ebc38b;--ochre:#c99655;--tea:#75ad94;--selected:#253e32}
-body.inbook header{padding:16px 0 20px}
-.inbook .topline .eyebrow,.inbook footer,body:not(.inbook) .backHome{display:none}
-.backHome{color:#c7dbcf;font-size:14px;text-decoration:none}
-.backHome:hover{text-decoration:underline}
-#bookHeading h1{font-size:clamp(24px,3vw,32px);margin:5px 0 0}
-#bookHeading .eyebrow{font-size:12px;margin-left:12px}
-#bookHeading button{background:#f1c582;border-color:#f1c582;color:#243229}
-[data-theme=dark] #bookHeading button{background:#433825;border-color:#79623e;color:#efcc93}
-#bookHeading button:hover{filter:brightness(1.12)}
 #libraryPage{display:block;padding:19px 0 32px}
 .overview{display:grid;grid-template-columns:1.55fr 1fr;gap:15px;margin-bottom:17px}
 #stats,.forecast,#directory{background:var(--paper);border:1px solid var(--edge);border-radius:13px;box-shadow:0 3px 8px #091c1104}
@@ -94,9 +72,6 @@ body.inbook header{padding:16px 0 20px}
 #stats button span{font-size:14px;color:var(--muted)}
 #stats b{font:600 31px/1.15 Georgia,serif;color:var(--accent)}
 #stats button:nth-child(2) b{color:var(--gold)}
-#stats i{height:4px;background:var(--edge);border-radius:5px;width:100%;margin-top:5px;overflow:hidden}
-#stats i:before{display:block;content:"";width:var(--pct);height:100%;background:var(--tea);border-radius:inherit}
-#stats button:nth-child(2) i:before{background:var(--ochre)}
 #stats button:hover,#bars button:hover,#saved .wordgrid:hover{background:var(--faint)}
 #stats button[aria-pressed=true],#bars button[aria-pressed=true]{background:var(--selected)}
 .forecast{padding:11px 16px 8px;font-size:14px}
@@ -109,13 +84,10 @@ body.inbook header{padding:16px 0 20px}
 #bars button:first-child b{color:var(--gold)}
 .filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,29%) 144px auto;gap:10px;padding:15px 18px 12px}
 #directory :is(input,select){margin:0;min-width:0;font-size:14px}
-#pager{position:sticky;top:0;z-index:2;margin:0;background:var(--paper);padding:6px 18px 12px;border-bottom:1px solid var(--edge)}
+#pager{margin:0;background:var(--paper)}
 #pager .row{gap:5px}
 #pager select{width:auto;padding:5px;font-size:13px}
 #pageNum{width:70px;padding:5px 7px}
-#jumpPage{margin-left:6px}
-#numbers button{min-width:31px;padding:5px}
-#numbers [aria-current=page]{color:var(--paper);background:var(--accent);border-color:var(--accent)}
 .wordgrid{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1.94fr) 105px 16px;align-items:center;gap:13px;text-align:left;width:100%}
 #headings{background:var(--faint);padding:7px 20px;color:var(--muted);font-size:12px;font-weight:600}
 #saved .record{padding:0;border-top:1px solid var(--edge)}
@@ -139,17 +111,14 @@ body.inbook header{padding:16px 0 20px}
 #saved .notes .danger{color:#ad4438;margin-left:auto}
 [data-theme=dark] #saved .notes .danger{color:#ffafa5}
 #saved .empty{text-align:center;padding:40px 10px;color:var(--muted)}
-.book-foot{margin-top:16px}
 #editor{width:min(460px,94vw);padding:0;color:inherit;background:var(--paper);border:1px solid var(--edge);border-radius:13px}
 #editor::backdrop{background:#07110ec2}
 #editor .panel{margin:0;border:none}
-#closeEditor{position:absolute;right:16px;top:14px;font-size:20px;padding:0 9px}
 #bookStatus{font-size:14px;color:var(--accent)}
 @media(max-width:830px){
 .overview{grid-template-columns:1.1fr 1fr;gap:8px}
 #stats button{padding:8px}
 .wordgrid{grid-template-columns:49px minmax(0,1fr) minmax(0,1.45fr) 86px 15px;gap:8px}
-#jumpPage{margin-left:0}
 #pager{padding:8px 11px}
 .filters{grid-template-columns:minmax(0,1fr) minmax(0,26%) 120px auto;padding:12px}
 }
@@ -167,9 +136,7 @@ body.inbook header{padding:16px 0 20px}
 #pager .row{gap:4px}
 #pager select{padding:3px}
 #pageInfo{font-size:13px}
-#numbers{display:none}
 #paging{width:100%;justify-content:space-between}
-#jumpPage{margin-left:auto}
 #headings{display:none}
 #saved .wordgrid{grid-template-columns:43px minmax(0,1fr) 74px 12px;gap:5px;padding:12px 9px}
 .wordgrid .definition{grid-column:2/-1;grid-row:2}
@@ -178,11 +145,7 @@ body.inbook header{padding:16px 0 20px}
 .serial{font-size:11px}
 .status .level i{width:10px}
 .notes{padding:10px 14px 15px}
-#bookHeading .eyebrow{display:none}
 #libraryPage{padding:12px 0 26px}
-#bookHeading{margin-top:7px}
-#bookHeading button{padding:7px 10px}
-.inbook .backHome{font-size:13px}
 }
 /* Pronunciation controls stay separate from the detail toggle. */
 .spoken{display:flex;gap:6px;align-items:center;min-width:0}
@@ -195,10 +158,10 @@ main button.listen,[data-theme=dark] main button.listen{
   background:var(--faint);color:var(--accent);cursor:pointer;
 }
 .listen svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
-#review .listen{background:#ffffff18;color:#ffda99;width:33px;height:33px;margin-left:9px}
+
 .scene .listen{margin-left:6px}
-main button.listen:hover,[data-theme=dark] main button.listen:hover,#review .listen:hover{color:var(--paper);background:var(--accent)}
-main button.listen.playing,[data-theme=dark] main button.listen.playing,#review .listen.playing{background:#ebc182;color:#2e392c}
+main button.listen:hover,[data-theme=dark] main button.listen:hover{color:var(--paper);background:var(--accent)}
+main button.listen.playing,[data-theme=dark] main button.listen.playing{background:#ebc182;color:#2e392c}
 @media(prefers-reduced-motion:no-preference){
   .playing svg path:last-child{animation:voiceWave .65s ease-in-out infinite alternate}
   @keyframes voiceWave{to{opacity:.2}}
@@ -206,75 +169,78 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
 #speechHint{position:fixed;z-index:9;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:92vw;background:var(--paper);color:var(--accent);border:1px solid var(--edge);border-radius:10px;box-shadow:0 5px 26px #0003;padding:12px 16px;font-size:14px}
 @media(max-width:700px){#saved .wordgrid .wordtext{font-size:17px;white-space:normal;overflow-wrap:anywhere}.spoken{gap:4px}}
 </style>
-<link rel="stylesheet" href="./anchor.css?v=7">
-<link rel="stylesheet" href="./learning.css?v=8">
+<link rel="stylesheet" href="./anchor.css?v=9">
+<link rel="stylesheet" href="./learning.css?v=9">
 <link rel="stylesheet" href="./vault.css?v=7">
+<link rel="stylesheet" href="./directory.css?v=9">
 <header><div class="wrap">
 <div class="topline row between">
 <a class="brand" href="#games" aria-label="锚点英语 · 游戏库"><svg width="30" height="32" viewBox="0 0 32 34" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="6" r="3.5"/><path d="M16 10v20m-5-17h10M3 15v10l13 6 13-6V15l-9 5M3 15l9 5"/></g></svg>Anchor English</a>
-<div class="topnav"><a href="#games">游戏库</a><a id="studyLink" href="#game/re7">情节回译</a><a href="#vocabulary">生词本</a></div>
-<div class="theme-switch" role="group" aria-label="页面外观">
+<div class="topnav" role="navigation" aria-label="主导航">
+  <a href="#games">游戏库</a>
+  <a href="#review">情节回译<span id="dueBadge" hidden></span></a>
+  <a href="#vocabulary">生词本</a>
+</div>
+<div class="tools row">
+  <button id="newCard" type="button"><span aria-hidden="true">＋</span> 记词</button>
+  <button id="settingsBtn" type="button" aria-label="设置" title="设置 · 外观与备份" aria-haspopup="dialog">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+      <path d="m10 2-1 2.5-2 1-2.6-.3L2.3 9 4 11v2l-1.7 2 2.1 3.8 2.6-.3 2 1 1 2.5h4l1-2.5 2-1 2.6.3 2.1-3.8-1.7-2v-2l1.7-2-2.1-3.8-2.6.3-2-1L14 2z"/><circle cx="12" cy="12" r="3.4"/>
+    </svg><span>设置</span>
+  </button>
+</div></div>
+</div></header>
+<div id="warning" class="warning" hidden>浏览器无法保存记录。关闭本页前请在「设置」中导出备份。</div>
+<div id="backupWarning" class="warning" role="status" hidden></div>
+<dialog id="settings" class="utility" aria-labelledby="settingsHeading">
+  <div class="row between"><h2 id="settingsHeading">设置</h2><button type="button" data-close aria-label="关闭设置">×</button></div>
+  <section><h3>外观</h3><div class="theme-switch" role="group" aria-label="页面外观">
 <button type="button" data-mode="system"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/></svg>跟随系统</button>
 <button type="button" data-mode="light"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>浅色</button>
 <button type="button" data-mode="dark"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11 9.4 9.4 0 1 0 11 11Z"/></svg>深色</button>
-</div></div>
-<div id="bookHeading" class="row between" hidden>
-  <h1>我的生词本</h1>
-  <div class="row"><button data-batch>批量记词</button><button id="newCard">＋ 记一个词</button></div>
-</div>
-</div></header>
-<div id="warning" class="warning" hidden>浏览器无法保存记录。关闭本页前请导出备份。</div>
+</div></section>
+  <section><h3>本机资料</h3>
+    <p>词卡、截图和进度只保存在这个浏览器。更换设备或清除数据前，请先导出备份。</p>
+    <div class="row backupActions"><button id="import">导入资料</button><button id="export">导出备份</button><button data-vault-open>备份历史</button></div>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <small data-vault-status></small><p id="fileStatus" role="status"></p>
+  </section>
+  <section><a href="./sources.html" target="_blank" rel="noreferrer">词典、对白与图片来源 ↗</a></section>
+</dialog>
 <main id="shelf" class="wrap" hidden>
   <div class="row between lead">
-    <div><h1>我的游戏库</h1><p>看中文情节，试着用英语讲出来。</p></div>
-    <div class="row shelfActions">
-      <a class="cta" href="#vocabulary">我的生词本 <span id="wordTotal"></span> ↗</a>
-      <button data-batch class="start">＋ 批量记词</button>
-      <button class="addGame" id="addGame">＋ 添加游戏</button>
-    </div>
+    <div><h1>我的游戏库</h1><p>选择游戏，按章节找对白、记生词。</p></div>
+    <button id="addGame">＋ 添加游戏</button>
   </div>
+  <a id="resume" hidden>
+    <span class="resumeIcon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v5h5M3 9a9 9 0 1 1 1 8M12 7v5l3 2"/></svg></span>
+    <span><strong id="resumeTitle"></strong><small id="resumeCaption"></small></span>
+    <span class="go" id="resumeAction"></span>
+  </a>
   <div id="gameTiles"></div>
-  <section id="queue">
-    <div class="row between"><h2>今天待回译 <span id="queueCount"></span><small id="queueWords"></small></h2><button id="resume" class="start">继续回译 →</button></div>
-    <div id="queueRows"></div>
-    <button id="moreScenes" hidden>展开其余情节</button>
-  </section>
-  <section class="localData row between" aria-label="本机资料">
-    <div><h2>本机资料</h2><p>记录和截图仅保存在当前浏览器。换设备前请导出备份。</p><small data-vault-status></small></div>
-    <div class="row"><button type="button" data-vault-open>备份历史</button><button id="shelfImport">导入资料</button><button id="shelfExport">导出备份</button></div>
-  </section>
+</main>
+<main id="queue" class="wrap" hidden>
+  <div class="row between lead">
+    <div><h1>情节回译</h1><p>看中文情境，用英文讲出来，再对照原句和目标词。</p></div>
+    <button id="addScene">＋ 自建情节</button>
+  </div>
+  <div class="row between queueTools">
+    <div class="segments row" role="group" aria-label="回译范围">
+      <button id="queueDue" aria-pressed="true">今日待练</button><button id="queueAll" aria-pressed="false">全部情节</button>
+    </div>
+    <select id="queueWork" aria-label="按作品筛选情节"></select>
+  </div>
+  <div id="queueRows"></div>
+  <button id="moreScenes" hidden>展开更多</button>
 </main>
 <main id="practice" class="wrap" hidden>
   <div class="row between gameHead">
-    <div><a href="#games">游戏库</a>　/　<span id="gameName"></span></div>
-    <div class="row"><button class="tiny" data-batch="game">批量记词</button><button class="tiny" id="addScene">＋ 添加情节</button></div>
+    <strong id="gameName"></strong>
+    <a id="archiveLink" href="#resources">查本作对白 →</a>
   </div>
-  <section id="seriesPanel" hidden aria-label="作品与英文对白">
-    <div class="workBanner">
-      <img id="workCover" alt="" width="300" height="450">
-      <div class="workName"><h1 id="workTitle"></h1><p id="workEnglish" lang="en"></p></div>
-      <label>切换作品<select id="chooseWork"></select></label>
-    </div>
-    <div class="modeLinks">
-      <a id="archiveLink" href="#resources">对白与词卡</a>
-      <a id="practiceLink" href="#game/re7">情节回译</a>
-    </div>
-    <div class="scriptBar">
-      <div class="row">
-        <select id="chapter" aria-label="选择游戏章节"></select>
-        <a id="scriptLink" target="_blank" rel="noreferrer"></a>
-        <a id="all" href="https://game-scripts-wiki.blogspot.com/2018/12/resident-evil-7-full-transcript.html" target="_blank" rel="noreferrer">单页全文 ↗</a>
-        <a id="filesLink" href="https://www.evilresource.com/resident-evil-7/files" target="_blank" rel="noreferrer">信件与笔记 ↗</a>
-        <a id="videoLink" target="_blank" rel="noreferrer"></a>
-        <button class="tiny" id="gameWord">＋ 记一个词</button>
-      </div>
-      <p id="scriptNote"></p>
-    </div>
-  </section>
   <section id="emptyGame" hidden>
-    <h2>开始第一段回译</h2>
-    <p class="caption">在「对白与词卡」中记下新词，系统会按情节生成练习。也可以自己写一段中文剧情和英文参考译文。</p>
-    <div class="row"><button id="firstScene" class="start">＋ 添加情节</button><button id="emptyImport">导入资料</button><a href="#vocabulary">打开生词本 →</a></div>
+    <h2>还没有回译情节</h2>
+    <p class="caption">记下第一个词，就能从这里开始练习。</p>
   </section>
   <div class="practiceGrid">
     <aside class="sceneIndex">
@@ -292,9 +258,9 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
         <textarea id="translation" rows="5" maxlength="5000" lang="en" spellcheck="false" autocapitalize="sentences" autocomplete="off" placeholder="用自己的话写下来，或者先口述，再展开对照。"></textarea>
         <details id="beforeHint" hidden><summary>回看第一次提示前的回答</summary><p id="beforeText" lang="en"></p></details>
         <div class="row between" id="tryTools">
-          <button id="hintBtn">给我一点提示</button>
+          <button id="hintBtn">提示</button>
           <button id="hearLine" title="使用本机美式语音朗读">听英文朗读</button>
-          <button id="compare" class="start">我译好了，开始对照 →</button>
+          <button id="compare" class="start">对照答案 →</button>
         </div>
         <div id="hintBlock" hidden aria-live="polite"></div>
         <button class="tiny" id="pastRound" hidden>查看上次对照</button>
@@ -306,7 +272,7 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
         <p class="caption" id="refCaption">根据游戏内容改写。标记只检查目标词和常见词形，同义表达也可以成立。</p>
         <h2>你是怎么想起来的？</h2>
         <div id="wordChecks"></div>
-        <div class="row between" id="gradeActions"><small id="gradeNote" role="status"></small><button class="start" id="finish">保存本段回忆</button></div>
+        <div class="row between" id="gradeActions"><small id="gradeNote" role="status"></small><button class="start" id="finish">完成本段</button></div>
       </section>
       <div id="done" hidden></div>
       <div class="row between sceneNav"><button id="previousScene">← 上一段</button><button id="nextScene">下一段 →</button></div>
@@ -318,6 +284,10 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
   <form id="addForm">
     <div class="row between"><h2 id="dialogTitle">添加游戏</h2><button type="button" id="closeAdd" aria-label="关闭">×</button></div>
     <label id="newTitle">游戏名称<input id="gameTitle" maxlength="60" required></label>
+    <div id="sceneScope" class="fieldPair">
+      <label>作品<select id="sceneGame"></select></label>
+      <label id="sceneChapterLabel">章节<select id="sceneChapter"></select></label>
+    </div>
     <label>情节标题<input id="customTitle" maxlength="80" required></label>
     <label>完整中文情节<textarea id="customZh" rows="3" maxlength="2000" required></textarea></label>
     <label>英文参考译文<textarea id="customEn" rows="3" maxlength="3000" lang="en" required></textarea></label>
@@ -328,25 +298,107 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
   </form>
 </dialog>
 <main class="wrap" id="home" hidden>
-<section>
-<div class="row between"><h2>按场景查对白</h2><small id="matchCount" role="status"></small></div>
-<form class="row" id="searchForm"><input type="search" id="search" placeholder="搜章节、画面、人物或英文词" aria-label="筛选场景"><button type="button" id="clear">清空</button></form>
-<button type="button" class="tiny" id="lookupWord" hidden>在原文里找这个词</button>
-<a id="lookup" target="_blank" rel="noreferrer" hidden></a>
-<p class="muted">这里是场景推荐词。输入其他英文词，也可以直接查台词和记词。</p>
-<div id="chapters"></div>
+  <section id="seriesPanel" aria-label="作品与英文对白">
+    <div class="workBanner">
+      <img id="workCover" alt="" width="300" height="450">
+      <div class="workName"><h1 id="workTitle"></h1><p id="workEnglish" lang="en"></p></div>
+      <label>切换作品<select id="chooseWork"></select></label>
+    </div>
+  </section>
+  <section>
+    <div class="row between archiveTitle">
+      <div class="row"><h2>场景对白</h2><small id="matchCount" role="status"></small></div>
+      <a id="practiceLink" hidden></a>
+    </div>
+    <form id="searchForm">
+      <select id="chapter" aria-label="选择游戏章节"></select>
+      <label class="searchBox">
+        <svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+        <input type="search" id="search" placeholder="搜场景、人物或英文词" aria-label="筛选场景">
+        <button type="button" id="clear" hidden aria-label="清空搜索">×</button>
+      </label>
+      <button type="button" id="openSources" aria-haspopup="dialog">原文资料</button>
+    </form>
+    <button type="button" id="lookupWord" hidden></button>
+    <div id="chapters"></div>
+  </section>
+</main>
+<dialog id="resources" class="utility" aria-labelledby="sourcesTitle">
+  <div class="row between"><h2 id="sourcesTitle">原文资料</h2><button type="button" data-close aria-label="关闭资料">×</button></div>
+  <p id="sourceScope"></p>
+  <section class="sourceLinks">
+        <a id="scriptLink" target="_blank" rel="noreferrer"></a>
+        <a id="all" href="https://game-scripts-wiki.blogspot.com/2018/12/resident-evil-7-full-transcript.html" target="_blank" rel="noreferrer">单页全文 ↗</a>
+        <a id="filesLink" href="https://www.evilresource.com/resident-evil-7/files" target="_blank" rel="noreferrer">信件与笔记 ↗</a>
+        <a id="videoLink" target="_blank" rel="noreferrer"></a>
+    <a id="lookup" target="_blank" rel="noreferrer" hidden></a>
+  </section>
+  <p id="scriptNote"></p>
 <details class="panel" id="ending"><summary>另一条结局路线 · 视频核对（含剧透）</summary>
 <p class="muted">两份主线文字稿都跟随选择 Mia 的路线。选了 Zoe 时，可从视频开头对照。</p>
 <div class="row between"><a href="https://www.youtube.com/watch?v=i-eq2m5hRgA&t=0s" target="_blank" rel="noreferrer">Zoe　00:00 ↗</a><a href="https://www.youtube.com/watch?v=i-eq2m5hRgA&t=724s" target="_blank" rel="noreferrer">Mia　12:04 ↗</a></div></details>
 <details class="panel"><summary>只听到一团连读，怎么找？</summary><p class="muted" style="margin:10px 0 0">试试把 going to 换成 gonna，把 got to 换成 gotta，把 out of 换成 outta。不同转写稿的拼法可能不一样。整句搜不到，就只搜一个有辨识度的实词。</p></details>
-</section>
-<aside>
-<section class="panel" id="review" aria-live="polite"></section>
-<section id="entryPanel" class="panel"><h2 id="formTitle">记一个词</h2>
-<p class="muted">输入英文，自动查找这部作品里的原句。</p>
+  <small>链接会在新页面打开。外部转写稿和游戏版本可能有出入。</small>
+</dialog>
+<main id="libraryPage" class="wrap" hidden>
+  <div class="row between lead">
+    <div><h1>生词本</h1><p>点开单词查看原句、笔记和对应的回译练习。</p></div>
+  </div>
+  <div id="bookStatus" role="status"></div>
+  <section id="directory" aria-label="生词目录">
+    <section id="bookOverview" class="overview" aria-label="复习安排">
+      <div id="stats" role="group" aria-label="按复习状态筛选"></div>
+      <button id="weekToggle" type="button" aria-expanded="false" aria-controls="weekPlan">一周安排</button>
+      <div id="weekPlan" class="forecast" hidden>
+        <small>点日期查看当天到期的词。今天包含逾期词卡。</small>
+        <div id="bars" role="group" aria-label="按复习日期筛选"></div>
+      </div>
+    </section>
+    <div id="bookTools">
+      <div class="filters">
+        <input type="search" id="filterWords" placeholder="搜英文、中文、音标或 #编号" aria-label="搜索生词">
+        <select id="workFilter" aria-label="按作品筛选"><option value="">全部作品</option></select>
+        <button id="filterToggle" type="button" aria-controls="moreFilters" aria-expanded="false">筛选与排序</button>
+      </div>
+      <div id="moreFilters" hidden>
+        <label>章节<select id="placeFilter"><option value="">先选作品</option></select></label>
+        <label>排序<select id="sortWords">
+          <option value="number">按编号</option><option value="latest">最近添加</option>
+          <option value="alpha">字母 A–Z</option><option value="due">按复习日期</option>
+        </select></label>
+        <label>每页<select id="perPage"><option value="6">6 词</option><option value="12">12 词</option><option value="24">24 词</option></select></label>
+      </div>
+      <div id="activeFilters" class="row between" hidden>
+        <small id="filterSummary"></small>
+        <button id="resetFilters" type="button">重置</button>
+      </div>
+    </div>
+    <div id="headings" class="wordgrid"><span>编号</span><span>英文 / 美式音标</span><span>释义与出处</span><span>复习进度</span></div>
+    <div id="saved"></div>
+    <div id="pager" class="row between">
+      <small id="pageInfo" role="status"></small>
+      <div id="paging" class="row" role="group" aria-label="分页">
+        <button type="button" id="prev">上一页</button>
+        <select id="pageNum" aria-label="跳到指定页"></select>
+        <button type="button" id="next">下一页</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="editor" aria-labelledby="formTitle">
+  <div class="captureHead row between">
+    <h2 id="formTitle">记词</h2>
+    <div id="captureModes" class="segments row" role="group" aria-label="记词方式">
+      <button id="singleTab" aria-pressed="true" type="button">单个</button>
+      <button id="batchTab" aria-pressed="false" type="button">批量</button>
+    </div>
+    <button type="button" id="closeEditor" aria-label="关闭记词">×</button>
+  </div>
+<section id="entryPanel" class="panel">
 <form id="entry">
-<label id="entryGameLabel" hidden>作品<select id="entryGame"></select></label>
-<label id="entryChapterLabel">章节<select id="place"></select></label>
+<div class="fieldPair"><label id="entryGameLabel">作品<select id="entryGame"></select></label>
+<label id="entryChapterLabel">章节<select id="place"></select></label></div>
 <label>单词或短语<input id="word" required maxlength="150" placeholder="输入英文，自动找原句" autocomplete="off" spellcheck="false" lang="en"></label>
 <section id="matchPanel" hidden>
   <div id="matchStatus" role="status"></div>
@@ -354,68 +406,29 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
   <div class="row" id="matchNav" hidden><button class="tiny" type="button" id="prevMatch">上一处</button><small id="matchNumber"></small><button class="tiny" type="button" id="nextMatch">下一处</button></div>
   <div class="row" id="matchActions"></div>
 </section>
+<label>中文释义或笔记<textarea id="note" rows="2" maxlength="1500" placeholder="匹配后可直接保存，也可补充释义"></textarea></label>
+<label>美式音标<input id="ipa" maxlength="260" spellcheck="false" autocomplete="off" placeholder="从本机资料匹配，也可手填"></label>
+<div id="entryPhoto" class="photoPicker"></div>
 <details id="addPassage">
   <summary>补充原文或字幕</summary>
   <p class="muted">粘贴遇到的原文，或选取本章字幕。自动找出含这个词的句子，仅在本机处理。</p>
   <textarea id="passage" maxlength="5000000" rows="3" lang="en" placeholder="粘贴英文台词、信件或字幕…" aria-label="补充英文原文"></textarea>
   <input type="file" id="subtitleFile" aria-label="选择英文字幕或文本文件" accept=".txt,.vtt,.srt,text/plain">
 </details>
-<label>美式音标 · IPA<input id="ipa" maxlength="260" spellcheck="false" autocomplete="off" placeholder="从本机资料匹配，也可手填"></label>
-
-<label>中文释义或笔记<textarea id="note" rows="2" maxlength="1500" placeholder="匹配后可直接保存，也可补充释义"></textarea></label>
-<div id="entryPhoto" class="photoPicker"></div>
 <details id="personalize"><summary>调整回译场景</summary>
   <label>场景名<input id="customLocation" maxlength="80" placeholder="同章同名的词会一起复习"></label>
   <label>中文回译提示<textarea id="customPrompt" maxlength="1000" rows="2" placeholder="留空时根据原文和场景自动生成"></textarea></label>
 </details>
-<div class="row between"><button class="primary" id="save">存入生词本</button><button type="button" id="cancel" hidden>取消编辑</button><a id="dict" target="_blank" rel="noreferrer">去剑桥词典查询此词 ↗</a></div></form>
-<p id="notice" role="status"></p>
-<small id="sourcePrivacy">查原句时只读取公开章节或字幕，不发送输入的词和笔记。匹配结果保存在本机。</small></section>
-<section class="panel"><a id="count" href="#vocabulary">我的生词本 →</a>
-<p class="muted">词库、回译和复习进度只保存在当前浏览器。换设备或清除数据前，请先导出备份。</p>
-<div class="row"><button id="export" class="tiny">导出备份</button><button id="import" class="tiny">导入备份</button><input type="file" id="file" accept=".json,application/json" hidden style="display:none"></div>
+<small id="sourcePrivacy">记词和匹配在本机完成。打开剑桥词典会将查询词发给该网站。</small>
+<div class="row between">
+  <p id="notice" role="status"></p>
+  <a id="dict" target="_blank" rel="noreferrer">剑桥词典 ↗</a>
+  <button class="primary" id="save">存入生词本</button>
+</div>
+</form>
 </section>
-</aside>
-</main>
-<main id="libraryPage" class="wrap" hidden>
-  <section class="overview" aria-label="生词概览">
-    <div id="stats" role="group" aria-label="按复习状态筛选"></div>
-    <section class="forecast"><div class="row between"><strong>一周复习安排</strong><small>按下次复习日统计</small></div>
-      <div id="bars"></div>
-    </section>
-  </section>
-  <section id="directory" aria-label="生词目录">
-    <div class="filters">
-      <input type="search" id="filterWords" placeholder="搜单词、中文、音标或 #编号" aria-label="搜索生词">
-      <select id="workFilter" aria-label="按作品筛选"><option value="">全部作品</option></select>
-      <select id="placeFilter" aria-label="按章节筛选"><option value="">全部章节</option></select>
-      <select id="sortWords" aria-label="排序方式">
-        <option value="number">编号升序</option><option value="latest">编号降序</option>
-        <option value="alpha">字母 A–Z</option><option value="due">复习日优先</option>
-      </select>
-      <button id="resetFilters">重置</button>
-    </div>
-    <div id="pager" class="row between">
-      <div class="row"><small id="pageInfo" role="status"></small>
-        <select id="perPage" aria-label="每页词数"><option value="6">6 词 / 页</option><option value="12">12 词 / 页</option><option value="24">24 词 / 页</option></select>
-      </div>
-      <div class="row" id="paging">
-        <button class="tiny" id="prev">上一页</button>
-        <div id="numbers" class="row"></div>
-        <button class="tiny" id="next">下一页</button>
-        <form id="jumpPage" class="row"><input type="number" id="pageNum" min="1" aria-label="跳到第几页" placeholder="页码" required><button class="tiny">跳转</button></form>
-      </div>
-    </div>
-    <div id="headings" class="wordgrid"><span>编号</span><span>英文 / 美式音标</span><span>释义和场景</span><span>复习进度</span></div>
-    <div id="saved"></div>
-  </section>
-  <div class="row between book-foot"><small>点开单词查看完整笔记、原文和编辑选项。</small>
-    <div class="row"><small data-vault-status></small><button type="button" data-vault-open class="tiny">备份历史</button><button id="bookExport" class="tiny">导出备份</button><button id="bookImport" class="tiny">导入备份</button></div>
-  </div>
-  <div id="bookStatus" role="status"></div>
-</main>
-<dialog id="batch" aria-labelledby="batchTitle">
-  <div class="batchTop"><div class="row between"><h2 id="batchTitle">批量记词</h2><button id="batchClose" type="button" aria-label="关闭批量记词">×</button></div>
+<section id="batch" hidden>
+  <div class="batchTop">
     <p id="batchInfo" class="caption"></p>
   </div>
   <div id="batchBody">
@@ -425,7 +438,6 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
         <label id="batchChapterLabel">章节<select id="batchChapter"></select></label>
       </div>
       <label>粘贴这一轮的词<textarea id="batchText" rows="8" spellcheck="false" placeholder="power outage&#10;investigation&#10;clearance  通行权限"></textarea></label>
-      <p class="caption">在本机匹配释义、音标和游戏场景。你可以逐条核对，再一起保存。</p>
     </section>
     <section id="batchPreview" hidden>
       <div id="batchPhoto" class="photoPicker" aria-label="给选中的词添加相同的截图"></div>
@@ -434,12 +446,11 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing,#review 
   </div>
   <div class="batchBottom row between">
     <small id="batchMessage" role="status"></small>
-    <div class="row"><button type="button" id="batchBack" hidden>返回修改</button><button id="batchAnalyze" type="button" class="primary">匹配词义与场景 →</button><button id="batchSubmit" class="primary" type="button" hidden>保存</button></div>
+    <div class="row"><button type="button" id="batchBack" hidden>返回修改</button><button id="batchAnalyze" type="button" class="primary">核对词表 →</button><button id="batchSubmit" class="primary" type="button" hidden>保存</button></div>
   </div>
+</section>
 </dialog>
 <div id="savedTip" hidden role="status"></div>
-<dialog id="editor" aria-labelledby="formTitle"><button type="button" id="closeEditor" aria-label="关闭编辑">×</button></dialog>
-<footer class="wrap"><p><a href="./sources.html" target="_blank" rel="noreferrer">章节图片与对白来源 ↗</a>　点击外部链接会打开第三方网站。点击词典链接会将所查的词发给剑桥词典。</p><p>英文资料来自 Dawnborn、Game Scripts Wiki、GameFAQs 等玩家整理稿，以及 Naughty Dog 访谈、Prima Games 和 Gamer Guides 的攻略。版本和分支不同，个别对白可能有出入。</p></footer>
 <div id="speechHint" role="status" hidden></div>
 <script>
 // Optional private files are only read when opening a local copy directly.
@@ -599,7 +610,7 @@ function loadBook(seed=false){
     catch{$('warning').hidden=false}
   }
 }
-function dict(){const word=$('word').value.trim();$('dict').href='https://dictionary.cambridge.org/dictionary/english-chinese-simplified/'+encodeURIComponent(word.toLowerCase().replace(/\s+/g,'-'))}
+function dict(){const word=$('word').value.trim();$('dict').hidden=!word;$('dict').href='https://dictionary.cambridge.org/dictionary/english-chinese-simplified/'+encodeURIComponent(word.toLowerCase().replace(/\s+/g,'-'))}
 // A separate view under the original file URL preserves file-based storage.
 const serialKey=storage+'-serial';
 let lastSerial=0;
@@ -622,13 +633,11 @@ const dateLabel=d=>new Date(d*86400000).toISOString().slice(0,10).replaceAll('-'
 function showView(){
   const active=viewBook();
   if($('editor').open)$('editor').close();
-  document.body.classList.toggle('inbook',active);
-  $('libraryPage').hidden=$('bookHeading').hidden=!active;
+  $('libraryPage').hidden=!active;
   if(active)document.title='我的生词本 · 锚点英语';
   routePractice(!active);
   if(active)renderList();
-  if(location.hash==='#review')$('review').scrollIntoView({block:'center'});
-  else window.scrollTo(0,0);
+  window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',showView);
 function setFilter(value){
@@ -638,7 +647,14 @@ function resetList(){
   $('filterWords').value='';$('workFilter').value='';$('placeFilter').value='';$('sortWords').value='number';
   stateFilter='all';pageIndex=0;
 }
-$('resetFilters').onclick=()=>{resetList();renderList()};
+for(const id of ['filterToggle','weekToggle']){
+  const toggle=$(id),panel=$(toggle.getAttribute('aria-controls'));
+  toggle.onclick=()=>{
+    panel.hidden=!panel.hidden;
+    toggle.setAttribute('aria-expanded',String(!panel.hidden));
+  };
+}
+$('resetFilters').onclick=()=>{resetList();renderList();$('filterWords').focus({preventScroll:true})};
 $('filterWords').oninput=()=>{pageIndex=0;renderList()};
 $('workFilter').onchange=()=>{$('placeFilter').value='';pageIndex=0;renderList()};
 for(const id of ['sortWords','placeFilter','perPage'])$(id).onchange=()=>{pageIndex=0;renderList()};
@@ -648,41 +664,55 @@ function changePage(index){
 }
 $('prev').onclick=()=>changePage(pageIndex-1);
 $('next').onclick=()=>changePage(pageIndex+1);
-$('jumpPage').onsubmit=e=>{e.preventDefault();changePage(Number($('pageNum').value)-1);$('pageNum').value=''};
+$('pageNum').onchange=e=>changePage(Number(e.target.value)-1);
 function pageControls(count,size){
   const pages=Math.max(1,Math.ceil(count/size));
   pageIndex=Math.max(0,Math.min(pageIndex,pages-1));
-  $('pageInfo').textContent=count+' 个词　'+(pageIndex+1)+' / '+pages+' 页';
-  $('paging').hidden=pages<2;
+  const start=pageIndex*size;
+  $('pageInfo').textContent=(pages>1?(start+1)+'–'+Math.min(start+size,count)+' / ':'共 ')+count+' 个词';
+  $('pager').hidden=pages<2;
   $('prev').disabled=!pageIndex;$('next').disabled=pageIndex===pages-1;
-  $('pageNum').max=pages;
-  $('numbers').replaceChildren();
-  const start=Math.max(0,Math.min(pageIndex-2,pages-5));
-  for(let n=start;n<Math.min(start+5,pages);n++){
-    const btn=button(n+1,()=>changePage(n),'tiny');
-    if(n===pageIndex)btn.setAttribute('aria-current','page');
-    $('numbers').append(btn);
+  const selector=$('pageNum');
+  if(selector.length!==pages){
+    selector.replaceChildren(...Array.from({length:pages},(_,i)=>new Option((i+1)+' / '+pages,i+1)));
   }
+  selector.value=String(pageIndex+1);
+}
+function showBookFilters(now,count){
+  const labels=[];
+  if(stateFilter==='due')labels.push('今天到期');
+  else if(stateFilter==='later')labels.push('以后复习');
+  else if(stateFilter.startsWith('day'))labels.push(dateLabel(now+Number(stateFilter.slice(3))).slice(5)+' 到期');
+  if($('placeFilter').value)labels.push($('placeFilter').selectedOptions[0].text);
+  if($('sortWords').value!=='number')labels.push($('sortWords').selectedOptions[0].text);
+  $('activeFilters').hidden=!labels.length&&!$('filterWords').value.trim()&&!$('workFilter').value;
+  $('filterSummary').textContent=labels.concat(count+' 个词').join(' · ');
 }
 function overview(now){
   const week=Array(7).fill(0);
   for(const c of cards)if(c.due<now+7)week[Math.max(0,c.due-now)]++;
+  const focus=document.activeElement;
+  const restore=focus.closest('#stats,#bars')&&focus.dataset.filter;
   $('stats').replaceChildren();$('bars').replaceChildren();
-  for(const [id,name,value] of [['all','全部词卡',cards.length],['due','待复习',week[0]],['later','已排期',cards.length-week[0]]]){
+  for(const [id,name,value] of [['all','全部',cards.length],['due','今天到期',week[0]],['later','以后复习',cards.length-week[0]]]){
     const btn=button('',()=>setFilter(id));
-    btn.setAttribute('aria-pressed',id===stateFilter);
-    btn.append(create('span',name),create('b',value),create('i'));
-    btn.style.setProperty('--pct',value/Math.max(1,cards.length)*100+'%');
-    $('stats').append(btn)
+    btn.dataset.filter='stat-'+id;
+    btn.setAttribute('aria-pressed',String(id===stateFilter));
+    btn.append(create('span',name),create('b',value));
+    $('stats').append(btn);
+    if(restore===btn.dataset.filter)btn.focus({preventScroll:true});
   }
   week.forEach((count,i)=>{
     const id=i?'day'+i:'due',btn=button('',()=>setFilter(stateFilter===id?'all':id));
     const label=i===0?'今天':i===1?'明天':dateLabel(now+i).slice(5);
-    btn.setAttribute('aria-pressed',stateFilter===id);
+    btn.dataset.filter='bar-'+id;
+    btn.setAttribute('aria-pressed',String(stateFilter===id));
     btn.title=(i===0?'今天及逾期':dateLabel(now+i))+' · '+count+' 个词';
+    btn.setAttribute('aria-label',btn.title);
     const bar=create('i');bar.style.height=(count?Math.max(5,30*count/Math.max(...week)):2)+'px';
     if(!count)bar.style.background='var(--edge)';
-    btn.append(create('b',count),bar,create('span',label));$('bars').append(btn)
+    btn.append(create('b',count),bar,create('span',label));$('bars').append(btn);
+    if(restore===btn.dataset.filter)btn.focus({preventScroll:true});
   });
 }
 function record(c,now){
@@ -693,22 +723,24 @@ function record(c,now){
   expand.type='button';expand.setAttribute('aria-expanded','false');
   spoken.append(expand,speaker(c.word));title.append(spoken);
   const ipa=ipaFor(c.word,c.ipa);if(ipa)title.append(ipaTag(ipa));
-  definition.append(create('span',c.note.split(/[。\n]/)[0]||c.note,'gloss'),create('small',c.place));
+  const excerpt=c.note.split(/[。\n]/)[0]||c.note,gloss=create('span',excerpt,'gloss');
+  definition.append(gloss,create('small',c.place));
   const days=c.due-now,when=days<=0?'待复习':days===1?'明天':days+' 天后';
   const status=create('span',when,'status'+(days<=0?' now':''));
   const level=create('span',undefined,'level');
   for(let i=0;i<intervals.length-1;i++)level.append(create('i',undefined,i<c.level?'on':''));
   status.title='复习等级 '+c.level+' / 4 · '+dateLabel(c.due);
   status.append(level);
-  const indicator=create('span','＋','more');
+  const indicator=create('span','','more');indicator.setAttribute('aria-hidden','true');
   row.append(create('span',serialLabel(c),'serial'),title,definition,status,indicator);
   const notes=create('div',undefined,'notes');notes.hidden=true;
   notes.id='note-'+c.serial;expand.setAttribute('aria-controls',notes.id);
   function toggle(){
     notes.hidden=!notes.hidden;
-    expand.setAttribute('aria-expanded',String(!notes.hidden));indicator.textContent=notes.hidden?'＋':'−';
+    expand.setAttribute('aria-expanded',String(!notes.hidden));
+    gloss.textContent=notes.hidden?excerpt:c.note;
     if(notes.hidden||notes.hasChildNodes())return;
-    const actions=create('div',undefined,'row');
+    const actions=create('div',undefined,'row wordActions'),extra=create('div',undefined,'row wordExtras');
     const reading=readings.find(r=>r.place===c.place),work=workForPlace(c.place);
     const context=cardSource(c);
     if(context){
@@ -716,34 +748,37 @@ function record(c,now){
       const preview=create('div',undefined,'savedMatch');
       renderSource(preview,game,ref,c);
       notes.append(preview);
-      if(game.series)actions.append(localLink(archiveURL(game,ref.chapter??''),'查场景 →'));
+      if(game.series)extra.append(localLink(archiveURL(game,ref.chapter??''),'查场景 →'));
     }else if(work){
       const chapter=work.chapters.find(ch=>c.place===work.title+' · '+ch.label||c.place.startsWith(work.title+' · '+ch.label+' · '));
-      if(chapter)actions.append(link(sceneHref(chapter,c.word),chapter.source+' ↗'));
-      else actions.append(link(work.script,work.excerpt?'对白节选 ↗':'英文剧本 ↗'));
-      actions.append(localLink(archiveURL(work,chapter?work.chapters.indexOf(chapter):''),'查场景 →'));
+      if(chapter)extra.append(link(sceneHref(chapter,c.word),chapter.source+' ↗'));
+      else extra.append(link(work.script,work.excerpt?'对白节选 ↗':'英文剧本 ↗'));
+      extra.append(localLink(archiveURL(work,chapter?work.chapters.indexOf(chapter):''),'查场景 →'));
     }
-    else if(reading?.file)actions.append(link(jump('https://www.evilresource.com/resident-evil-7/files/'+reading.file,c.word),'游戏原文 ↗'));
+    else if(reading?.file)extra.append(link(jump('https://www.evilresource.com/resident-evil-7/files/'+reading.file,c.word),'游戏原文 ↗'));
     else{
       const group=groups.find(([zh,,,items])=>items.some(([name])=>zh+' · '+name===c.place));
-      if(group)actions.append(link(jump(re7Index+group[2]+'/',c.word),'章节原文 ↗'))
+      if(group)extra.append(link(jump(re7Index+group[2]+'/',c.word),'章节原文 ↗'))
     }
-    if(!context&&cardGameId(c)&&works.some(g=>g.id===cardGameId(c)))actions.append(button('匹配原句',()=>openEditor(c),'tiny'));
+    const canMatch=!context&&works.some(g=>g.id===cardGameId(c));
     if(!context&&c.photoId){
       const frame=ScenePhotos.picture(null,{},c.word,c,'sourceStill');
       if(frame)notes.append(frame);
     }
     const sceneLink=findPractice(c);
-    if(sceneLink)actions.append(localLink(sceneLink,'回译这段情节 →'));
-    actions.append(link('https://dictionary.cambridge.org/dictionary/english-chinese-simplified/'+encodeURIComponent(c.word.toLowerCase().replace(/\s+/g,'-')),'查词 ↗'));
-    actions.append(button('编辑',()=>openEditor(c),'tiny'),button('删除',async()=>{
+    if(sceneLink)actions.append(localLink(sceneLink,'回译这段 →','wordPractice'));
+    extra.append(link('https://dictionary.cambridge.org/dictionary/english-chinese-simplified/'+encodeURIComponent(c.word.toLowerCase().replace(/\s+/g,'-')),'查词 ↗'));
+    actions.append(button(canMatch?'编辑并匹配原句':'编辑',()=>openEditor(c),'tiny'));
+    extra.append(button('删除',async()=>{
       if(!confirm('从生词本删除 '+c.word+'？'))return;
       if(!await Vault.before('删除前')&&!confirm('本机未能创建备份，仍然删除吗？'))return;
       const old=cards;cards=cards.filter(x=>x!==c);
       if(!persist()){cards=old;invalidateGames();refresh();return notifyBook('删除失败，原词卡已保留。')}
       ScenePhotos.discard(c.photoId);
     },'tiny danger'));
-    notes.append(create('p',c.word+'  '+ipa+'\n'+c.note),create('small',c.place+'　·　复习等级 '+c.level+' / 4　·　复习日 '+dateLabel(c.due)),actions);
+    const more=create('details',undefined,'wordMore');
+    more.append(create('summary','更多操作'),extra);
+    notes.append(create('small','复习等级 '+c.level+' / '+(intervals.length-1)+' · 下次复习 '+dateLabel(c.due)),actions,more);
     PracticeTools.connections(c,notes);
   }
   node.append(row,notes);return node;
@@ -751,6 +786,8 @@ function record(c,now){
 function renderList(){
   if(!viewBook())return;
   const now=day(),size=Number($('perPage').value);
+  $('bookOverview').hidden=$('bookTools').hidden=!cards.length;
+  if(!cards.length)resetList();
   overview(now);
   const inScope=bookScope();
   const q=tidy($('filterWords').value),serial=q.match(/^#(\d+)$/);
@@ -768,27 +805,29 @@ function renderList(){
     if(sort==='due')return a.due-b.due||a.serial-b.serial;
     return sort==='latest'?b.serial-a.serial:a.serial-b.serial;
   });
+  showBookFilters(now,results.length);
+  $('headings').hidden=!results.length;
   pageControls(results.length,size);
   const slice=results.slice(pageIndex*size,(pageIndex+1)*size);
   $('saved').replaceChildren(...slice.map(c=>record(c,now)));
-  if(!slice.length)$('saved').append(create('div',cards.length?'没有符合条件的词卡，试试重置筛选。':'生词本还是空的，点「记一个词」开始吧。','empty'));
+  if(!slice.length)$('saved').append(create('div',cards.length?'没有符合条件的词卡，试试重置筛选。':'点「记词」添加单词或短语，保存后会出现在这里。','empty'));
 }
-$('bookExport').onclick=()=>$('export').click();
-$('bookImport').onclick=()=>$('file').click();
+
 function notifyBook(message){
-  if($('home').hidden&&!viewBook())return speechHint(message);
-  const target=viewBook()?'bookStatus':'notice';
-  $(target).textContent=message;
+  if($('settings').open){$('fileStatus').textContent=message;return}
+  if(viewBook())$('bookStatus').textContent=message;
+  else speechHint(message);
 }
 function refresh(){
-$('count').textContent='我的生词本 · '+cards.length+' 个 →';renderList();
-$('shelfExport').disabled=$('bookExport').disabled=$('export').disabled=!(cards.length||study.material||study.custom.length||Object.keys(study.rounds).length);
-const panel=$('review');panel.replaceChildren();
-if(!$('home').hidden)renderSceneReview(panel);
+  renderList();
+  $('export').disabled=!(cards.length||study.material||study.custom.length||Object.keys(study.rounds).length);
+  updatePracticeLinks();
 }
+$('settingsBtn').onclick=()=>{$('fileStatus').textContent='';$('settings').showModal()};
+$('openSources').onclick=()=>$('resources').showModal();
+for(const close of document.querySelectorAll('[data-close]'))close.onclick=()=>close.closest('dialog').close();
 $('export').onclick=()=>Vault.exportCurrent();
-$('import').onclick=$('shelfImport').onclick=$('emptyImport').onclick=()=>$('file').click();
-$('shelfExport').onclick=()=>$('export').click();
+$('import').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{await mergeBackup(JSON.parse(await f.text()))}
@@ -798,7 +837,7 @@ $('file').onchange=async e=>{
 </script>
 <script src="./dialogues.js?v=7"></script>
 <script src="./catalog.js?v=7"></script>
-<script src="./anchor.js?v=7"></script>
+<script src="./anchor.js?v=9"></script>
 <script src="./source-reader.js?v=7"></script>
 <script src="./line-index.js?v=7"></script>
 <script src="./concordance.js?v=7"></script>
@@ -808,15 +847,15 @@ $('file').onchange=async e=>{
 <script src="./document-titles.js?v=7"></script>
 <script src="./photos.js?v=8"></script>
 <script src="./recall.js?v=8"></script>
-<script src="./study-tools.js?v=8"></script>
-<script src="./entry.js?v=7"></script>
-<script src="./batch.js?v=7"></script>
-<script src="./vault.js?v=7"></script>
-<script src="./library.js?v=7"></script>
+<script src="./study-tools.js?v=9"></script>
+<script src="./entry.js?v=9"></script>
+<script src="./batch.js?v=9"></script>
+<script src="./vault.js?v=9"></script>
+<script src="./library.js?v=9"></script>
 <script>
 const offlineSource=location.protocol==='file:'&&window.RE7_LIBRARY&&window.anchorGames?.[0];
 if(offlineSource)study.material={library:window.RE7_LIBRARY,scenes:offlineSource.scenes};
 applyMaterial();loadBook(!!offlineSource);if(assignSerials())saveLocal();dict();refresh();showView();Vault.init();
-let today=day();window.addEventListener('focus',()=>{if(today!==day()){today=day();invalidateGames();refresh();if(!$('shelf').hidden)renderShelf()}});
+let today=day();window.addEventListener('focus',()=>{if(today!==day()){today=day();invalidateGames();refresh();if(!$('queue').hidden)renderQueue()}});
 </script>
 </html>

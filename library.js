@@ -2,36 +2,19 @@ let tipTimer;
 function showSaved(text,url){
   const host=$('savedTip');
   host.replaceChildren(create('span',text));
-  if(url)host.append(localLink(url,'去回译 →'));
-  host.append(button('×',()=>host.hidden=true,'tiny'));
+  const onShelf=!$('shelf').hidden&&!$('resume').hidden&&$('resume').hash===url;
+  if(url&&!onShelf&&location.hash!==url)host.append(localLink(url,'去回译 →'));
+  const close=button('×',()=>host.hidden=true,'tiny');
+  close.setAttribute('aria-label','关闭通知');host.append(close);
   host.hidden=false;
   clearTimeout(tipTimer);tipTimer=setTimeout(()=>host.hidden=true,6000);
 }
 function syncAfterSave(){
   if(!$('shelf').hidden)renderShelf();
-  if(!$('home').hidden){
-    currentGame=games().find(g=>g.id===currentGame.id);
-    const next=suggested(currentGame);
-    $('practiceLink').textContent='情节回译 · '+currentGame.scenes.length;
-    $('practiceLink').href=$('studyLink').href=sceneURL(currentGame,next);
-  }else if(!$('practice').hidden)routePractice(true);
+  if(!$('queue').hidden)renderQueue();
+  if(!$('home').hidden)currentGame=games().find(g=>g.id===currentGame.id);
+  else if(!$('practice').hidden)routePractice(true);
   refresh();
-}
-function renderSceneReview(panel){
-  const game=games().find(g=>g.id===currentGame.id);
-  const due=game.scenes.filter(s=>available(game,s).pending||available(game,s).due);
-  panel.append(create('div','SCENE RECALL　 /　 '+due.length,'eyebrow'));
-  if(!due.length){
-    panel.append(create('h2',game.scenes.length?'今天的情节已练完':'从一个词开始'),create('p',game.scenes.length?'可随时回看情节，提前练习不会改变复习日。':'点「记词」或批量粘贴，系统会按场景生成回译练习。','muted'));
-    return;
-  }
-  const s=suggested(game),count=due.reduce((n,x)=>n+Recall.dueCount(x),0);
-  const heading=create('div',undefined,'reviewHead');
-  const picture=Recall.image(game,s,'reviewPic');
-  if(picture)heading.append(picture);
-  heading.append(create('h2',s.title));
-  panel.append(heading,create('p','待回译 '+due.length+' 段情节 · '+count+' 个表达','muted'),
-    localLink(sceneURL(game,s),'开始情节回译 →','reviewStart'));
 }
 
 // Normal JSON imports merge. Replacing the entire browser library is a

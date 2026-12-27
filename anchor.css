@@ -1,7 +1,14 @@
 :root{--bg:#f5f4ec;--ink:#192f28;--dim:#5b6b61;--glint:#966020;--panel:#fffef9;--softbg:#edece0;--focus:#1d5945;--focusText:#faf8ed;--tag:#f7ebd2}
 :root[data-theme=dark]{--bg:#101713;--ink:#e1e5d9;--dim:#a4b4a8;--glint:#e7bf7c;--panel:#19231e;--softbg:#222e28;--focus:#acd7ba;--focusText:#153126;--tag:#3b3426}
 body{background:var(--bg);color:var(--ink)}
-header,body.inbook header{padding:0;background:#112b24}
+header{padding:0;background:#112b24}
+@media(min-height:640px){
+  header{position:sticky;top:0;z-index:5}
+  html{scroll-padding-top:74px}
+}
+@media(min-height:640px) and (max-width:780px){
+  html{scroll-padding-top:108px}
+}
 .topline{min-height:72px;gap:32px}
 .brand,.topnav a{display:flex;align-items:center;text-decoration:none;color:#f9f6e9}
 .brand{gap:10px;font:600 22px Georgia,serif;letter-spacing:-.8px}
@@ -9,38 +16,25 @@ header,body.inbook header{padding:0;background:#112b24}
 .topnav{display:flex;gap:24px;margin-right:auto}
 .topnav a{font-size:15px;padding:0 3px;color:#bdcfc5;min-height:72px;border-bottom:3px solid transparent}
 .topnav a.selected,.topnav a:hover{color:#ffda98;border-color:#e9bb74}
-#bookHeading{padding:2px 0 17px}
-#shelf,#practice{display:block}
+#shelf,#practice,#home,#queue{display:block}
 #shelf{padding:34px 0 48px}
 .lead{margin-bottom:22px}
 .lead h1{font-size:32px;line-height:1.35;margin:0 0 6px}
 .lead p,.caption{color:var(--dim);font-size:15px}
-.cta{border:1px solid var(--edge);background:var(--paper);text-decoration:none;border-radius:9px;display:flex;align-items:center;gap:10px;padding:9px 15px;font-size:14px}
-.cta:hover{border-color:var(--accent)}
-.cta span,#queueCount{font:600 14px/1.55 ui-monospace,monospace;color:var(--accent);background:var(--selected);padding:1px 8px;border-radius:5px}
 #gameTiles{display:grid;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr))}
 #gameTiles .tile{display:flex;flex-direction:column;border-radius:16px;position:relative;overflow:hidden;isolation:isolate;padding:23px;min-height:256px;text-decoration:none;color:#fff6e6;box-shadow:0 8px 22px #172d2110}
-#gameTiles .tile:hover .tileBtn{background:#ffdfa2}
 #gameTiles .featured{padding-right:41%;background:linear-gradient(90deg,#0e1419f2,#0e1419a6 47%,#0e141922 100%),#172629 var(--hero) center/cover}
 .featured .cover{position:absolute;right:5%;top:50%;transform:translateY(-50%);height:auto;width:min(34%,133px);border-radius:5px;box-shadow:0 8px 23px #0008}
-.shelfActions button{font-size:14px;padding:10px 15px;border-radius:9px}
-.localData{margin-top:18px;border:1px solid var(--edge);border-radius:14px;background:var(--panel);padding:17px 22px}
-.localData h2{font-size:16px;margin-bottom:3px}
-.localData p{font-size:14px;color:var(--dim)}
-.localData button{font-size:14px}
 #emptyGame{padding:clamp(24px,5vw,52px);border-radius:14px;background:var(--panel);border:1px solid var(--edge)}
 #emptyGame p{margin:10px 0 22px}
 #emptyGame a{font-size:14px}
 .personal{background:linear-gradient(60deg,#122f30,#38544c)}
 .personal:before{position:absolute;inset:0;content:'';background:repeating-radial-gradient(ellipse at 120% -40%,transparent 0 22px,#d9c7902e 23px 24px);z-index:-1}
-.tileNo,#origin,.subtitle{letter-spacing:.14em;font:600 12px/1.5 ui-monospace,Menlo,monospace}
-.tileNo{color:#f6ca83}
-.tile strong{font-size:clamp(24px,2.35vw,29px);line-height:1.25;margin-top:19px;letter-spacing:.025em;overflow-wrap:anywhere}
+#origin,.subtitle{letter-spacing:.14em;font:600 12px/1.5 ui-monospace,Menlo,monospace}
+.tile strong{font-size:clamp(24px,2.35vw,29px);line-height:1.25;margin-top:9px;letter-spacing:.025em;overflow-wrap:anywhere}
 .subtitle{margin-top:6px;color:#e6e7df;font-size:11px;letter-spacing:.1em}
 .tileInfo{font-size:13px;margin:12px 0 18px;color:#e2e9df}
-.tileFoot{margin-top:auto;display:flex;align-items:flex-start;flex-direction:column;gap:5px;font-size:12px;color:#e5e9df}
-.tileBtn{background:#f5c77e;border-radius:8px;color:#1e352b;font-weight:650;padding:8px 15px;font-size:14px}
-#queue{margin-top:32px}
+#queue{padding:32px 0 48px}
 #queue h2{display:flex;align-items:center;gap:10px}
 #queueRows,.exercise,.sceneIndex{border:1px solid var(--edge);border-radius:14px;background:var(--panel)}
 #queueRows{margin-top:14px;overflow:hidden}
@@ -54,11 +48,9 @@ header,body.inbook header{padding:0;background:#112b24}
 #queue #moreScenes{display:block;margin:12px auto;background:none;color:var(--accent);border:0;font-size:14px}
 main .start,[data-theme=dark] main .start,#addForm .start{background:var(--focus);color:var(--focusText);border:1px solid var(--focus);border-radius:8px;padding:10px 18px;font-weight:600}
 main .start:enabled:hover,[data-theme=dark] main .start:enabled:hover,#addForm .start:hover{background:color-mix(in srgb,var(--focus) 91%,var(--focusText))}
-#queue #resume{font-size:14px;padding:8px 14px}
 #practice{padding-top:22px}
 .gameHead{margin-bottom:18px;font-size:15px;overflow-wrap:anywhere}
 .gameHead a,.sceneIndex a{text-decoration:none}
-.gameHead .row{gap:20px}
 #seriesPanel{margin-bottom:20px;background:var(--panel);border:1px solid var(--edge);border-radius:15px;overflow:hidden}
 .workBanner{display:flex;align-items:center;padding:19px 26px;gap:20px;background:linear-gradient(90deg,#0e1419ee 4%,#0e1419ac 43%,#0e141959 63%,#0e1419e0),#1f2927 var(--hero) center 42%/cover;color:#fff9ec}
 #workCover{height:102px;width:68px;border-radius:4px;box-shadow:0 3px 12px #0006}
@@ -66,11 +58,7 @@ main .start:enabled:hover,[data-theme=dark] main .start:enabled:hover,#addForm .
 .workName p{font:500 15px/1.45 Georgia,serif;color:#f3dab1}
 .workBanner label{margin-left:auto;font-size:13px;color:#fff}
 #chooseWork{width:min(31vw,290px);margin:5px 0 0;font-size:14px;cursor:pointer;background:#151f20cf;color:white;border-color:#ffffff73;color-scheme:dark}
-.scriptBar{padding:17px 26px}
-.scriptBar .row{gap:12px 23px}
 #chapter{margin:0;width:auto;min-width:156px;cursor:pointer;font-size:14px;padding:7px 11px}
-.scriptBar a{font-size:14px;font-weight:600}
-#gameWord{margin-left:auto}
 #scriptNote{margin-top:9px;color:var(--dim);font-size:13px}
 .practiceGrid{display:grid;grid-template-columns:minmax(275px,29%) minmax(0,1fr);align-items:start;gap:22px}
 .sceneIndex{padding:18px 11px}
@@ -115,7 +103,7 @@ main .start:enabled:hover,[data-theme=dark] main .start:enabled:hover,#addForm .
 #addError{color:var(--glint)}
 #closeAdd{font-size:20px;padding:2px 10px}
 @media(max-width:900px){
-.topline{gap:15px}.topnav{gap:12px}.theme-switch button{padding:6px}
+.topline{gap:15px}.topnav{gap:12px}
 #gameTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 #gameTiles .tile{padding-left:19px;min-height:240px}
 .practiceGrid{gap:14px}
@@ -125,7 +113,7 @@ main .start:enabled:hover,[data-theme=dark] main .start:enabled:hover,#addForm .
 .topline{gap:2px;padding-top:12px;flex-wrap:wrap}
 .topnav{order:3;width:100%;gap:24px}
 .topnav a{min-height:45px;font-size:14px}
-.theme-switch button{font-size:12px}
+
 .practiceGrid{display:block}
 #sceneList{display:none}#chooseScene{display:block;margin:0;width:100%;font-size:16px}
 .sceneIndex{margin-bottom:12px;padding:0;border:0;background:transparent}.sceneIndex>.row{display:none}
@@ -135,13 +123,11 @@ main .start:enabled:hover,[data-theme=dark] main .start:enabled:hover,#addForm .
 }
 @media(max-width:640px){
 #shelf{padding-top:21px}
-.lead{position:relative}.lead h1{font-size:25px}.lead p{font-size:14px}.lead .cta{display:none}
+.lead{position:relative}.lead h1{font-size:25px}.lead p{font-size:14px}
 #gameTiles{grid-template-columns:1fr;gap:12px}
 #gameTiles .tile{min-height:214px;padding:17px 18px}
 .featured .cover{width:min(33%,122px)}
 .tile .tileInfo{margin:9px 0 14px}
-.shelfActions{position:absolute;top:0;right:0}
-.shelfActions button{padding:6px 11px;font-size:13px}
 .lead p{margin-top:10px}
 .workBanner{padding:16px;gap:12px;flex-wrap:wrap}
 #workCover{height:78px;width:52px}
@@ -149,11 +135,7 @@ main .start:enabled:hover,[data-theme=dark] main .start:enabled:hover,#addForm .
 .workName p{font-size:13px}
 .workBanner label{width:100%;display:flex;align-items:center;gap:12px}
 #chooseWork{width:0;flex:1;padding:7px;margin:0}
-.scriptBar{padding:14px 16px}
-.scriptBar .row{display:grid;grid-template-columns:1fr auto;gap:12px}
 #chapter{grid-area:1/1;min-width:0;width:100%}
-#gameWord{grid-area:1/2}
-.localData{padding:16px}
 .tile strong{margin-top:14px}
 #queue{margin-top:22px}#queue h2{font-size:18px}
 #practice{padding-top:13px}
@@ -163,10 +145,10 @@ main .start:enabled:hover,[data-theme=dark] main .start:enabled:hover,#addForm .
 #translation{font-size:17px;padding:10px}
 .gameHead{gap:9px;font-size:14px}.gameHead .row{gap:10px}
 .brand{font-size:19px}.brand svg{width:24px}
-.theme-switch button{padding:6px 7px}.theme-switch svg{display:none}
+
 #draftStatus{font-size:12px}
 }
-@media(max-width:390px){.brand{font-size:17px;gap:5px}.theme-switch button{padding:5px 4px}.topnav{gap:20px}.gameHead{font-size:13px}}
+@media(max-width:390px){.brand{font-size:17px;gap:5px}.topnav{gap:20px}.gameHead{font-size:13px}}
 #pastRound{margin-top:15px}
 #beforeHint{font-size:14px;color:var(--dim)}
 #beforeText{white-space:pre-wrap;margin-top:10px}
@@ -176,13 +158,9 @@ main .start:enabled:hover,[data-theme=dark] main .start:enabled:hover,#addForm .
   .tileInfo{font-size:12px}
 }
 
-/* Scene lookup and recall use the same work and chapter picker. */
-#practice.browsing,#home{padding-bottom:0}
+/* Chapter list and matching sources. */
 #home{padding-top:0}
 #home>section,#home>aside{min-width:0}
-.modeLinks{display:flex;gap:25px;padding:0 26px;border-bottom:1px solid var(--edge)}
-.modeLinks a{font-weight:600;font-size:15px;text-decoration:none;color:var(--dim);padding:13px 0 10px;border-bottom:3px solid transparent}
-.modeLinks a[aria-current]{border-bottom-color:var(--accent);color:var(--accent)}
 #chapter{max-width:min(100%,320px)}
 #home summary .rowCount{margin-left:auto;white-space:nowrap;font-size:13px}
 #home .chapter>summary:after{margin-left:0}
@@ -193,12 +171,8 @@ main .start:enabled:hover,[data-theme=dark] main .start:enabled:hover,#addForm .
 #home .scene .tiny{flex:none}
 @media(max-width:790px){
   #home{grid-template-columns:minmax(0,1fr)}
-  #home aside{gap:0}
-  #entryPanel{order:-1}
 }
 @media(max-width:640px){
-  .modeLinks{padding:0 15px;gap:16px}
-  .modeLinks a{font-size:14px}
   #chapter{max-width:100%}
   #home summary strong{font-size:14px}
   #home .chapter>summary{gap:9px}
@@ -206,8 +180,6 @@ main .start:enabled:hover,[data-theme=dark] main .start:enabled:hover,#addForm .
   #home .scene .ipa{margin-left:4px}
   #home .scene .key{font-size:14px}
   #home h2{font-size:18px}
-  #practice.browsing #seriesPanel{margin-bottom:15px}
-  .scriptBar .row{grid-template-columns:minmax(0,1fr) auto}
 }
 
 /* Identifiable stills and an inline concordance for the same active game. */
@@ -216,7 +188,6 @@ main .start:enabled:hover,[data-theme=dark] main .start:enabled:hover,#addForm .
 .chapterShot,.sourceStill{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:6px;background:var(--faint)}
 .chapterArt .num{position:absolute;bottom:5px;left:5px;min-width:24px;padding:2px 6px;color:#fff9e8;background:#0f211ded;font:600 12px/1.45 system-ui}
 #home summary strong{min-width:0;overflow-wrap:anywhere}
-#lookupWord{background:var(--faint);margin:0 8px 8px 0}
 #entryPanel{min-width:0}
 #entryPanel label,#addPassage summary{font-size:14px}
 #entryPanel select{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -240,13 +211,8 @@ main .start:enabled:hover,[data-theme=dark] main .start:enabled:hover,#addForm .
 .original blockquote{margin:10px 0 6px;padding:0 0 0 12px;border-left:3px solid var(--tea);font:500 17px/1.6 Georgia,serif}
 .original mark{border-radius:3px;background:#ffe3a4;color:#342712;padding:0 2px}
 .original a{font-size:13px;display:inline-block;margin-top:6px}
-#review .original a{color:inherit}
-#review .original{margin-bottom:8px}
-#review .original .listen{color:var(--accent);background:var(--paper)}
 #editor{max-height:90dvh;width:min(500px,95vw);overscroll-behavior:contain}
-#editor #formTitle{padding-right:24px}
 #editor .row.between{gap:7px}
-#editor #entry>.row.between{position:sticky;bottom:-1px;background:var(--paper);padding:10px 0 7px;z-index:1}
 #entry .primary{flex-shrink:0}
 #entry #dict{font-size:13px}
 #entryPanel .original .listen{vertical-align:middle}
@@ -257,14 +223,151 @@ main .start:enabled:hover,[data-theme=dark] main .start:enabled:hover,#addForm .
  #home .chapter>summary .rowCount{font-size:12px}
  .chapterArt{flex-basis:31%}
  .chapterArt .num{font-size:11px;padding:1px 4px;min-width:20px}
- #editor>.panel{padding:14px}
 }
-#editor #entryPanel{overflow:visible}
-#editor #entry>.row.between{box-shadow:0 -6px 9px var(--paper)}
 #editor .original .listen{min-width:29px;width:29px;height:29px;padding:4px}
-#directory .filters{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) minmax(106px,.65fr) auto}
-@media(max-width:800px){
- #directory .filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
- #filterWords{grid-column:1/3}
- #sortWords{grid-column:3;grid-row:1}
+/* Primary destinations stay in the same position across views. */
+.topnav{gap:30px}
+.topnav a{gap:7px;white-space:nowrap}
+#dueBadge{font:600 12px/1.6 system-ui;min-width:20px;padding-inline:5px;border-radius:10px;background:#f4ce89;color:#1d342b;text-align:center}
+.tools{gap:10px}
+.tools button{display:flex;align-items:center;justify-content:center;min-height:42px;gap:6px;padding:8px 15px;border-radius:9px;font-size:15px}
+#newCard{border-color:transparent;background:#f7cc82;color:#173328}
+#newCard:hover{background:#ffdd9a}
+#newCard span{font-size:19px;line-height:1}
+#settingsBtn{border:0;background:none;color:#e0eae3;padding-inline:10px}
+#settingsBtn:hover{background:#ffffff15}
+#shelf,#queue,#libraryPage{padding-top:38px}
+.lead{margin-bottom:26px;gap:15px}
+.lead p{margin:3px 0 0}
+.lead>button{min-height:42px;border:1px solid var(--edge);border-radius:9px;padding:8px 15px;background:transparent;color:var(--accent)}
+.lead>button:hover{background:var(--selected)}
+#gameTiles .tile{min-height:250px;justify-content:center;padding-block:29px;transition:box-shadow .15s}
+#gameTiles .tile:hover{box-shadow:0 5px 18px #0a251936}
+#gameTiles .subtitle{margin:0;color:#f8d39a}
+.tile .tileInfo{margin:11px 0 28px;color:#e6eae4}
+.tileFoot{display:flex;align-items:center;gap:10px;font-weight:550;font-size:14px;margin-top:auto;color:#ffda9d}
+.tileBtn{font-size:19px;line-height:1.1;transition:transform .16s}
+.tile:hover .tileBtn{transform:translateX(4px)}
+#resume{display:flex;align-items:center;gap:15px;padding:18px 22px;margin-bottom:22px;border:1px solid var(--edge);border-radius:14px;background:var(--panel);text-decoration:none;color:var(--ink)}
+#resume:hover{border-color:var(--tea)}
+#resume>span:nth-child(2){min-width:0}
+#resume strong,#resume small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.resumeIcon{display:grid;place-items:center;min-width:45px;height:45px;background:var(--selected);color:var(--accent);border-radius:50%}
+#resume .go{margin-left:auto;flex:none;border-radius:9px;background:var(--focus);color:var(--focusText);font-weight:600;font-size:14px;padding:10px 16px}
+.segments,.theme-switch{display:inline-flex;align-items:stretch;flex-wrap:nowrap;border:0;border-radius:10px;background:var(--softbg);padding:4px;gap:3px}
+.segments button,#settings .theme-switch button{border:0;display:flex;align-items:center;justify-content:center;min-height:36px;border-radius:7px;padding:6px 17px;font-size:14px;color:var(--dim);background:transparent;white-space:nowrap}
+.segments button:hover,#settings .theme-switch button:hover{color:var(--accent)}
+.segments button[aria-pressed=true],#settings .theme-switch button[aria-pressed=true]{background:var(--panel);color:var(--accent);box-shadow:0 1px 4px #0e231823;font-weight:650}
+#queueWork{max-width:290px;width:100%;margin:0;min-height:44px}
+#queue .emptyQueue{padding:56px 20px;text-align:center}
+#queue .emptyQueue h2{justify-content:center;font-size:19px}
+#queue .emptyQueue p{padding:6px 0 0}
+#queueRows .queueLine:hover .arrow{transform:translateX(3px)}
+#practice .gameHead{font-size:18px;gap:10px;margin:5px 0 18px}
+#archiveLink,#practiceLink{font-size:14px;font-weight:600;text-decoration:none;color:var(--accent)}
+#archiveLink:hover,#practiceLink:hover{text-decoration:underline}
+/* Only browse controls are shown while reading scenes. */
+#home{padding:26px 0 44px}
+#seriesPanel{margin-bottom:28px}
+.workBanner{padding:22px 26px}
+#chooseWork{min-height:44px}
+.archiveTitle{margin-bottom:13px}
+#searchForm{display:grid;grid-template-columns:minmax(195px,30%) minmax(0,1fr) auto;align-items:center;gap:12px;margin:0 0 18px}
+#searchForm #chapter,#searchForm #search,#openSources{width:100%;max-width:none;min-width:0;height:45px;border-radius:9px;font-size:15px;margin:0}
+#openSources{padding:8px 18px;white-space:nowrap}
+.searchBox{display:block;position:relative;min-width:0;margin:0}
+.searchBox svg,#clear{position:absolute;top:50%;transform:translateY(-50%);color:var(--dim)}
+.searchBox svg{left:13px;pointer-events:none}
+#searchForm #search{padding-inline:42px}
+#search::-webkit-search-cancel-button{display:none}
+#clear{right:2px;width:40px;height:40px;background:none;border:0;font-size:20px;padding:0}
+#lookupWord{margin:0 0 15px;font-size:14px;background:var(--selected);border:0;color:var(--accent);padding:10px 15px;overflow-wrap:anywhere}
+#home details.chapter{margin-bottom:12px;border-radius:13px;border-color:var(--edge)}
+#home .chapter>summary{padding:12px 19px 12px 14px;gap:18px}
+#home .chapter>summary:hover{background:var(--faint)}
+#home .chapterArt{flex-basis:130px}
+#home summary strong{font-size:17px}
+#home .scene{padding:18px 22px;gap:18px}
+#home .sceneTitle{color:var(--ink);font-size:16px}
+#home .scene p{margin-top:5px;line-height:1.75}
+#home .scene .key{font:bold 18px Georgia,serif}
+#home .scene .tiny{min-height:40px;min-width:70px;border-radius:8px;background:var(--selected);border-color:transparent;color:var(--accent);font-size:14px}
+#home .scene .tiny:hover{border-color:var(--tea)}
+.utility{padding:23px 25px;max-height:90dvh;width:min(92vw,485px);color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:16px}
+.utility::backdrop{background:#061b17b8}
+.utility>section{padding:18px 0;border-top:1px solid var(--edge)}
+.utility>.row:first-child{margin-bottom:17px}
+.utility h3{font-size:16px;margin-bottom:10px}
+.utility p,.utility small{color:var(--dim);font-size:14px}
+.utility a{font-size:15px}
+.utility>section:last-child{padding-bottom:0}
+#settings .theme-switch{width:100%}
+#settings .theme-switch button{padding-inline:9px;flex:1}
+#settings .backupActions{margin:14px 0 9px;gap:7px}
+#settings .backupActions button{flex:1;min-height:42px;padding-inline:5px;font-size:14px}
+#settings #fileStatus:not(:empty){color:var(--accent);margin-top:12px}
+#resources #sourceScope{margin:-7px 0 14px}
+#resources .sourceLinks{display:grid;gap:5px;padding:12px 0}
+#resources .sourceLinks a{padding:9px 12px;text-decoration:none;border-radius:8px;color:var(--accent);background:var(--faint);margin:0;overflow-wrap:anywhere}
+#resources .sourceLinks a:hover{background:var(--selected)}
+#resources .panel{margin:8px 0;padding:12px 14px;font-size:14px}
+#resources .muted{margin:8px 0 0}
+.utility [data-close],#editor #closeEditor,#composer #closeAdd{position:static;padding:0;border:0;display:grid;place-items:center;line-height:1;width:38px;height:38px;color:var(--dim);background:var(--faint);border-radius:50%;font-size:21px}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:900px){
+  .topnav{gap:16px}
+  #gameTiles .tile{min-height:225px}
+  #searchForm{gap:9px}
 }
+@media(max-width:780px){
+  .topline{gap:9px;padding-top:10px}
+  .topnav{gap:14px;justify-content:space-around}
+  .topnav a{font-size:15px;min-height:46px;padding-inline:10px}
+  #newCard{min-height:40px;padding:7px 12px;font-size:14px;gap:4px}
+  #settingsBtn{width:40px;padding:0;min-height:40px}
+  #settingsBtn span{display:none}
+  .tools{gap:4px}
+  #shelf,#queue,#libraryPage{padding-top:22px}
+  .lead{margin-bottom:19px}
+  #home{padding-top:17px}
+  .workBanner{padding:16px}
+  #home .scene{padding:14px;gap:12px}
+  #home .chapterArt{flex-basis:105px}
+  #queueWork{flex:1;min-width:135px}
+}
+@media(max-width:640px){
+  #gameTiles .tile{min-height:196px;padding-block:20px}
+  .tile .tileInfo{margin:8px 0 17px}
+  .lead{align-items:flex-start;gap:0;display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .lead>div{display:contents}
+  .lead h1{grid-column:1;grid-row:1;align-self:center;margin:0}
+  .lead p{grid-column:1/-1;grid-row:2;margin:7px 0 0}
+  .lead>button{grid-column:2;grid-row:1;padding:8px 12px;font-size:14px}
+  #resume{padding:14px;gap:8px;margin-bottom:15px}
+  #resume .go{padding:9px 11px;font-size:13px}
+  #resume strong{font-size:15px}
+  #resume small{font-size:12px}
+  .resumeIcon{display:none}
+  #seriesPanel{margin-bottom:20px}
+  #searchForm{grid-template-columns:minmax(0,1fr) auto;margin-bottom:13px}
+  #searchForm .searchBox{grid-column:1/-1;grid-row:2}
+  #searchForm #chapter,#searchForm #search,#chooseWork,#queueWork{font-size:16px}
+  #home .chapter>summary{gap:9px;padding:10px}
+  #home .chapterArt{flex-basis:82px}
+  #home summary strong,#home .sceneTitle{font-size:15px}
+  #home .scene{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px}
+  #home .scene>div{grid-column:1/-1;grid-row:1}
+  #home .scene .tiny{grid-column:2}
+  #home .scene .cueFrame{width:94px}
+  #home .scene:not(:has(.cueFrame))>div{grid-column:1}
+  #home .scene:not(:has(.cueFrame)) .tiny{grid-row:1}
+  #home .scene:has(.cueFrame) .tiny{width:100%}
+  #home .scene:has(.cueFrame){grid-template-columns:1fr 1fr}
+  #home .scene:has(.cueFrame) .cueFrame{width:100%;max-width:146px}
+  #queueWork{flex:1 0 100%;max-width:100%}
+  .queueTools .segments{width:100%}
+  .queueTools .segments button{flex:1}
+  .utility{padding:18px}
+  .utility #sourceScope,.utility small{font-size:13px}
+}
+@media(max-width:355px){.topnav{gap:5px}.topnav a{padding-inline:4px}.brand{font-size:16px}.brand svg{width:21px}}

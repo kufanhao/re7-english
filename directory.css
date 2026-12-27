@@ -1,0 +1,66 @@
+/* 生词本 */
+#libraryPage{padding:32px 0 50px}
+#bookStatus:not(:empty){margin-bottom:14px}
+#directory{overflow:hidden;scroll-margin-top:12px}
+#bookOverview{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 14px;padding:14px 18px 0;margin:0}
+#bookOverview :is(#stats,.forecast){border:0;box-shadow:none;border-radius:0;background:transparent;padding:0}
+#stats{display:flex;gap:6px}
+#stats button{flex-direction:row;align-items:center;gap:8px;min-height:42px;padding:7px 14px}
+#stats button span{font-weight:500}
+#stats button[aria-pressed=true] span{color:var(--accent)}
+#stats b{font:600 15px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#weekToggle,#resetFilters{font-size:14px;min-height:40px;border:0;background:none;padding:5px 8px;color:var(--accent)}
+#weekToggle:hover,#resetFilters:hover{background:var(--faint)}
+#weekPlan{grid-column:1/-1;margin:5px 0 2px}
+#bars button{border-radius:6px}
+#directory .filters{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:10px;padding:14px 18px}
+#directory :is(#filterWords,#workFilter,#filterToggle){grid-column:auto;grid-row:auto;min-height:44px}
+#directory :is(#filterToggle,#weekToggle){white-space:nowrap;font-size:14px}
+#directory :is(#filterToggle,#weekToggle)::after,#saved .more::after{display:inline-block;content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:0 3px 3px 10px}
+#directory :is(#filterToggle,#weekToggle)[aria-expanded=true]::after,#saved .wordgrid:has([aria-expanded=true]) .more::after{transform:rotate(225deg);margin-bottom:0}
+#saved .more::after{margin-left:0}
+#moreFilters{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(108px,.6fr);gap:10px;padding:0 18px 15px}
+#moreFilters label{min-width:0;font-size:13px;color:var(--dim)}
+#directory #moreFilters select{margin-top:4px;grid-column:auto;grid-row:auto;min-height:42px;color:var(--ink)}
+#activeFilters{gap:8px;padding:0 18px 6px;margin-top:-8px}
+#filterSummary{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+#directory #pager{position:static;padding:12px 18px;border-top:1px solid var(--edge);border-bottom:0}
+#directory #paging :is(button,select){min-height:40px;padding:6px 12px;font-size:14px}
+#directory #pageNum{width:auto;min-width:75px;text-align:center}
+#saved .wordgrid>span{min-width:0}
+#saved .notes .wordActions,#saved .notes .wordExtras{gap:10px}
+#saved .notes .wordActions{display:inline-flex;vertical-align:middle}
+#saved .notes .wordMore{display:inline-block;vertical-align:middle;margin:10px 0 0 14px}
+#saved .notes .wordMore[open]{display:block;margin-left:0}
+#saved .notes .wordMore summary{font-size:14px;color:var(--accent);padding:7px 0}
+#saved .notes .wordExtras{border-top:1px solid var(--edge);margin-top:2px;padding-top:8px}
+#saved .notes .wordPractice{font-weight:600;text-decoration:none;min-height:38px;display:flex;align-items:center}
+#saved .notes .wordPractice:hover{text-decoration:underline}
+#saved .notes :is(.wordActions,.wordExtras) button{min-height:38px;padding:7px 13px}
+#saved .wordgrid:has([aria-expanded=true]) .definition :is(.gloss,small){white-space:pre-wrap;overflow-wrap:anywhere}
+#saved .record .wordgrid{padding-block:14px}
+#saved .record .listen{width:34px;height:34px}
+@media(max-width:700px){
+  #libraryPage{padding-top:20px}
+  #bookOverview{padding:10px 10px 0;gap:8px}
+  #stats{justify-content:space-between;gap:3px}
+  #stats button{padding:6px 7px;gap:5px}
+  #stats button span{font-size:13px}
+  #directory .filters{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px}
+  #directory #filterWords{grid-column:1/-1}
+  #directory :is(input,select){font-size:16px}
+  #moreFilters{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;padding:0 10px 12px}
+  #moreFilters label:first-child{grid-column:1/-1}
+  #activeFilters{padding:0 10px 5px;margin-top:-4px}
+  #directory #pager{padding:12px 10px;gap:8px}
+  #directory #paging :is(button,select){padding-inline:8px;min-height:44px}
+  #saved .record .listen{width:38px;height:38px}
+  #saved .record .wordgrid{padding:12px 10px}
+  #saved .notes .wordMore{margin-left:9px}
+}
+@media(max-width:550px){
+  #stats button{flex-direction:column;gap:1px;flex:1;padding:6px 2px;min-height:57px}
+  #stats button span{font-size:12px;white-space:nowrap}
+  #stats b{font-size:18px}
+  #directory #weekToggle{padding:5px 2px;font-size:13px}
+}

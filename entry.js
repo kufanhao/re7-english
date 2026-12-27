@@ -1,7 +1,5 @@
-// The form is shared by the chapter sidebar and the notebook dialog.
-// Its chapter options are rebuilt from one work; old cards never become options.
-const drafts=new Map();
-let entry={},inlineDraft,lookTimer,lookupVersion=0;
+// One dialog owns the two capture modes. Switching modes preserves unfinished input.
+let entry={},lookTimer,lookupVersion=0;
 const same=(a,b)=>tidy(a.word)===tidy(b.word)&&a.place===b.place;
 function cardGameId(card){
   if(card.customGame)return card.customGame;
@@ -50,17 +48,6 @@ function captureDraft(){
     photoId:entry.photoId,photoData:entry.photoData,sceneName:$('customLocation').value,promptZh:$('customPrompt').value,
     autoNote:entry.autoNote,scene:entry.scene,passage:$('passage').value,ref:entry.matches?.[entry.cursor]};
 }
-function switchEntry(game,chapter){
-  if(entry.game?.id!==game.id){
-    if(entry.game)drafts.set(entry.game.id,captureDraft());
-    const prior=drafts.get(game.id);
-    startEntry(game,chapter===''?prior?.chapter||'':chapter,prior||{});
-  }else{
-    const data=captureDraft();
-    if(data.chapter!==chapter){delete data.ref;delete data.scene;delete data.passage}
-    startEntry(game,chapter,data);
-  }
-}
 function startEntry(game,chapter='',data={},card=null){
   edit=card;
   if(game?.free)game=null;
@@ -72,20 +59,14 @@ function startEntry(game,chapter='',data={},card=null){
   const choices=game?.chapters||[];
   const free=!game?.series;
   const all=games().filter(g=>!g.free);
-  const inBook=$('editor').open&&viewBook();
-  $('entryGameLabel').hidden=!inBook;
-  $('entryGame').replaceChildren();
-  if(inBook){
-    $('entryGame').add(new Option('自由记录',''));
-    for(const g of all)$('entryGame').add(new Option(g.title,g.id));
-    $('entryGame').value=game?.id||'';
-  }
+  $('entryGame').replaceChildren(...all.map(g=>new Option(g.title,g.id)),new Option('自由记录',''));
+  $('entryGame').value=game?.id||'';
   $('entryChapterLabel').hidden=free;
   $('place').replaceChildren(new Option(free?'自由记录':'自动匹配 · 本作全部章节',''),
     ...choices.map((ch,i)=>new Option(chapterTitle(ch),String(i))));
   if(choices[chapter])$('place').value=String(chapter);
-  $('formTitle').textContent=edit?'编辑词卡 '+serialLabel(edit):'记一个词';
-  $('formTitle').nextElementSibling.textContent=game?.series&&!inBook?game.title:'输入英文词或短语，查找对应原文。';
+  $('formTitle').textContent=edit?'编辑词卡 '+serialLabel(edit):'记词';
+  $('captureModes').hidden=!!edit;
   $('word').value=data.word||'';$('note').value=data.note||'';
   if(!data.note)autoMeaning();
   $('ipa').value=data.ipa||ipaFor($('word').value,edit?.ipa);
@@ -93,34 +74,59 @@ function startEntry(game,chapter='',data={},card=null){
   $('passage').value=data.passage||'';$('subtitleFile').value='';
   $('addPassage').open=!!data.passage;
   $('sourcePrivacy').hidden=free;
-  $('cancel').hidden=!edit;
   dict();
   const ref=data.ref||card&&cardSource(card)?.ref;
   searchEntry(ref&&ref.chapter!==''&&chapter!==''&&ref.chapter!==Number(chapter)?null:ref);
 }
-function openEditor(card,game,chapter='',word=''){
-  inlineDraft=captureDraft();
-  $('editor').append($('entryPanel'));$('editor').showModal();
+function captureMode(batch){
+  $('batch').hidden=!batch;
+  $('entryPanel').hidden=batch;
+  $('singleTab').setAttribute('aria-pressed',String(!batch));
+  $('batchTab').setAttribute('aria-pressed',String(batch));
+  $('editor').classList.toggle('bulk',batch);
+}
+function openEditor(card,game,chapter='',word='',preset={}){
   if(card){
     game=games().find(g=>g.id===cardGameId(card));
     chapter=cardChapter(card,game);
-  }else if(!game)game=currentGame;
-  startEntry(game,chapter,card||{word},card);
-  $('editor').scrollTop=0;
+  }
+  captureMode(false);
+  startEntry(game,chapter,card||{word,...preset},card);
+  $('editor').showModal();
+  $('editor').scrollTop=$('entryPanel').scrollTop=0;
   $('word').focus({preventScroll:true});
 }
-$('editor').onclose=()=>{
-  $('review').after($('entryPanel'));
-  const draft=inlineDraft||{};
-  startEntry(draft.game,draft.chapter,draft);
-  if(!$('home').hidden&&currentGame?.id!==entry.game?.id)syncPlace();
+$('newCard').onclick=()=>{
+  const inWork=!$('home').hidden||!$('practice').hidden;
+  const filtered=viewBook()?$('workFilter').value:!$('queue').hidden?$('queueWork').value:'';
+  const id=filtered||currentGame?.id;
+  const game=games().find(g=>g.id===id)||games()[0];
+  const chapter=inWork?(!$('home').hidden?$('chapter').value:currentScene?.chapter??''):viewBook()?$('placeFilter').value:'';
+  openEditor(null,game,String(chapter));
 };
-$('newCard').onclick=()=>openEditor(null);
-$('cancel').onclick=$('closeEditor').onclick=()=>$('editor').close();
+$('batchTab').onclick=()=>{
+  if(!$('batch').hidden||edit)return;
+  captureMode(true);
+  Batch.open(entry.game,$('place').value);
+};
+$('singleTab').onclick=()=>{
+  if($('batch').hidden||!$('batchPreview').hidden)return;
+  captureMode(false);
+  const draft=captureDraft();
+  if(!draft.word&&!draft.note&&!draft.ipa&&!draft.photoData&&!draft.passage&&!draft.sceneName&&!draft.promptZh){
+    startEntry(games().find(g=>g.id===$('batchWork').value),$('batchChapter').value);
+  }
+  $('word').focus({preventScroll:true});
+};
+$('editor').addEventListener('close',()=>{
+  lookupVersion++;clearTimeout(lookTimer);
+  edit=null;entry={};
+  $('entryPhoto').replaceChildren();
+});
 $('entryGame').onchange=()=>{
   const game=games().find(g=>g.id===$('entryGame').value);
-  const {word,ipa,note,autoNote,photoId,photoData}=captureDraft();
-  startEntry(game,'',{word,ipa,note:note===autoNote?'':note,photoId,photoData},edit);
+  const {word,ipa,note,autoNote,photoId,photoData,sceneName,promptZh}=captureDraft();
+  startEntry(game,'',{word,ipa,note:note===autoNote?'':note,photoId,photoData,sceneName,promptZh},edit);
 };
 $('place').onchange=()=>{
   entry.scene=undefined;autoMeaning();
@@ -221,8 +227,8 @@ function showMatch(version){
       $('place').value='';$('place').onchange();
     },'tiny'));
     if(!clip){
-      const url=game.chapters[scope]?.url||game.full||game.script;
-      $('matchActions').append(link(jump(url,word),'到原文中查找 ↗'));
+      const chapter=game.chapters[scope];
+      $('matchActions').append(link(chapter?sceneHref(chapter,word):jump(game.full||game.script,word),'到原文中查找 ↗'));
     }
   }else if(ref.unverified){
     status.textContent=entry.loading?'正在核对完整短语…':'无法核对完整短语。';
@@ -233,9 +239,6 @@ function showMatch(version){
   }
   if(!ref||ref.unverified||ref.kind==='cue'){
     if(!edit)$('save').textContent=entry.loading?'正在匹配…':'暂存待定位';
-    if(!clip)$('matchActions').append(button('补充原文',()=>{
-      $('addPassage').open=true;$('passage').focus();
-    },'tiny'));
   }
   if(ref?.kind==='subtitle'&&ref.text){
     $('matchActions').append(button('更正章节',()=>{
@@ -364,7 +367,6 @@ $('entry').onsubmit=async e=>{
   }
   if(!edit){resetList();$('sortWords').value='latest'}
   ScenePhotos.discard(before?.photoId);syncAfterSave();applySavedLine(card,game,card.origin);
-  if($('editor').open)$('editor').close();
-  else startEntry(game,scope);
+  $('editor').close();
   showSaved((changed?'已更新 ':'已收录 ')+c.word+(ref&&ref.kind!=='cue'?'，已关联原文。':game?.series?'，原句待定位。':'。'),findPractice(card));
 };

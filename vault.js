@@ -12,6 +12,8 @@ window.Vault=(()=>{
     return work;
   };
   function report(text,error=false){
+    $('backupWarning').hidden=!error;
+    $('backupWarning').textContent=error?text:'';
     for(const el of document.querySelectorAll('[data-vault-status]')){
       el.textContent=text;
       el.classList.toggle('vaultWarn',error);
@@ -302,11 +304,7 @@ window.Vault=(()=>{
           const saved=await saveSnapshot('手动备份');
           await render();
           status.textContent=saved?'已在本机备份。':'还没有可备份的资料。';
-        }),'tiny primary'),
-        button('导出当前资料',()=>run(async()=>{
-          download(await current());
-          status.textContent='已生成备份文件，请在下载列表中查看。';
-        }),'tiny')
+        }),'tiny primary')
       );
       status=create('p');status.setAttribute('role','status');
       list=create('div',undefined,'vaultList');

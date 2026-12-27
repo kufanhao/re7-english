@@ -15,6 +15,43 @@ for(const name of names)vm.runInContext(read(name+'.js'),scope,{filename:name+'.
 const {works,sourceIndex,Concordance,Lexicon,Recall,sceneArt,documentTitles}=vm.runInContext(
   '({works,sourceIndex,Concordance,Lexicon,Recall,sceneArt,documentTitles})',scope);
 
+test('page controls are unique and shared navigation has no missing targets',()=>{
+  const html=read('RE7 英文对白复习.html');
+  const ids=Array.from(html.matchAll(/\bid="([^"]+)"/g),m=>m[1]);
+  const all=new Set(ids);
+  assert.equal(all.size,ids.length);
+  for(const [,id] of html.matchAll(/\b(?:for|aria-controls|aria-labelledby)="([^"]+)"/g))assert.ok(all.has(id),id);
+  for(const script of [html,...['anchor','entry','batch','library','study-tools','photos','vault'].map(n=>read(n+'.js'))]){
+    for(const [,id] of script.matchAll(/\$\('([^']+)'\)/g))assert.ok(all.has(id),id);
+  }
+});
+
+test('series covers still open the script after practice becomes available',()=>{
+  const links=[];
+  const ui=vm.createContext({
+    works,
+    localStorage:{getItem:()=>null},
+    create:()=>({style:{setProperty(){}},append(){}}),
+    $:id=>id==='gameTiles'?{append:tile=>links.push(tile.href)}:{}
+  });
+  vm.runInContext(read('anchor.js'),ui);
+  const groups=new Map();
+  for(const work of works){
+    if(!groups.has(work.series))groups.set(work.series,[]);
+    groups.get(work.series).push({...work,scenes:[]});
+  }
+  for(const members of groups.values()){
+    const first=members[0],cover={title:first.title,art:first.art};
+    ui.renderTile(cover,members);
+    first.scenes.push({id:'test'});
+    ui.renderTile(cover,members);
+    const destination='#resources/'+first.id;
+    assert.deepEqual(links.splice(0),[destination,destination]);
+  }
+  ui.renderTile({title:'Local'},[{id:'custom',scenes:[{id:'test'}]}]);
+  assert.deepEqual(links,['#game/custom']);
+});
+
 test('each suggested expression has a gloss, pronunciation and a source candidate',()=>{
   for(const g of works){
     for(const [i,ch] of g.chapters.entries()){

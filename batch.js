@@ -1,6 +1,6 @@
 // One pasted list belongs to one work. Never send it to a dictionary or a translator.
 const Batch=(()=>{
-  const dialog=$('batch'),list=$('batchRows');
+  const dialog=$('editor'),list=$('batchRows');
   let rows=[],game,scope,run=0,picture={},saving=false;
   function split(text){
     const parts=text.replace(/\r/g,'').replace(/\\?\n/g,'\n').replace(/(^|\s)\d{1,4}\\?[.)、]\s*/g,'\n').split(/\n|[;；]+/);
@@ -21,7 +21,7 @@ const Batch=(()=>{
     }).filter(Boolean);
   }
   function setGame(id,chapter=''){
-    game=games().find(g=>g.id===id)||games()[0];
+    game=games().find(g=>g.id===id&&!g.free)||games()[0];
     $('batchWork').value=game.id;
     $('batchChapter').replaceChildren(new Option('自动匹配 · 全部章节',''),...(game.chapters||[]).map((ch,i)=>new Option(chapterTitle(ch),i)));
     $('batchChapterLabel').hidden=!game.chapters;
@@ -30,23 +30,24 @@ const Batch=(()=>{
   }
   function open(g,chapter=''){
     const options=games().filter(g=>!g.free);
+    if(game&&$('batchText').value.trim())scope=$('batchChapter').value;
     $('batchWork').replaceChildren(...options.map(g=>new Option(g.title,g.id)));
-    setGame(g?.id||$('workFilter').value||currentGame?.id,chapter);
+    if(!$('batchText').value.trim()||!game)setGame(g?.id,chapter);
+    else setGame(game.id,scope);
     $('batchPreview').hidden=true;$('batchInput').hidden=false;
     $('batchMessage').textContent='';$('batchSubmit').hidden=true;$('batchAnalyze').hidden=false;
     $('batchBack').hidden=true;$('batchInfo').textContent='每行一个单词或短语，可带编号、音标和中文释义。';
-    $('batchTitle').textContent='批量记词';
-    if(!dialog.open)dialog.showModal();
-    dialog.scrollTop=0;$('batchText').focus({preventScroll:true});
+    $('captureModes').hidden=false;
+    $('batchBody').scrollTop=0;$('batchText').focus({preventScroll:true});
   }
   function back(){
     if(saving)return;
     run++;
     $('batchInput').hidden=false;$('batchPreview').hidden=true;
     $('batchSubmit').hidden=$('batchBack').hidden=true;$('batchAnalyze').hidden=false;
-    $('batchMessage').textContent='';$('batchTitle').textContent='批量记词';
+    $('batchMessage').textContent='';$('formTitle').textContent='记词';$('captureModes').hidden=false;
     $('batchInfo').textContent='返回后可重新选择作品、修改词表。';
-    dialog.scrollTop=0;
+    $('batchBody').scrollTop=0;
   }
   function locationKey(ref){
     if(!ref)return '';
@@ -194,11 +195,11 @@ const Batch=(()=>{
     rank();
     const skipped=rows.filter(r=>r.skip).length;
     $('batchInfo').textContent=game.title+' · '+(scope===''?'全部章节':chapterTitle(game.chapters[scope]))+' · 识别 '+rows.length+' 行，跳过 '+skipped+' 行';
-    $('batchTitle').textContent='核对场景和释义';
+    $('formTitle').textContent='核对场景和释义';$('captureModes').hidden=true;
     $('batchPreview').hidden=false;$('batchInput').hidden=true;
     $('batchSubmit').hidden=$('batchBack').hidden=false;$('batchAnalyze').hidden=true;
     picture={};ScenePhotos.picker($('batchPhoto'),picture);
-    list.replaceChildren();dialog.scrollTop=0;
+    list.replaceChildren();$('batchBody').scrollTop=0;
     for(const r of rows){
       if(!r.skip)r.initial=r.refs.slice();
       render(r,session);
@@ -245,9 +246,10 @@ const Batch=(()=>{
   $('batchAnalyze').onclick=analyze;$('batchSubmit').onclick=save;
   $('batchWork').onchange=()=>setGame($('batchWork').value);
   $('batchBack').onclick=back;
-  $('batchClose').onclick=()=>{if(!saving)dialog.close()};
-  dialog.oncancel=e=>{if(saving)e.preventDefault()};
-  dialog.onclose=()=>{run++;rows=[];list.replaceChildren();picture={};$('batchPhoto').replaceChildren()};
-  for(const el of document.querySelectorAll('[data-batch]'))el.onclick=()=>el.dataset.batch==='game'?open(currentGame,$('chapter').value):open();
+  $('closeEditor').onclick=()=>{if(!saving&&!$('save').disabled)dialog.close()};
+  dialog.oncancel=e=>{if(saving||$('save').disabled)e.preventDefault()};
+  dialog.addEventListener('close',()=>{
+    run++;rows=[];list.replaceChildren();picture={};$('batchPhoto').replaceChildren();
+  });
   return {open,split};
 })();
