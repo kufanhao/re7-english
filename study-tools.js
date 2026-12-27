@@ -92,10 +92,12 @@ const PracticeTools=(()=>{
     if(!scene.auto)return;
     const hasLines=scene.parts.some(p=>p.original);
     bar.hidden=false;
-    const msg=create('small',hasLines?'按中文情境回译，可只写目标表达。':'按中文情境写出目标表达。展开后可核对出处。');
+    const sources=[...new Set(scene.parts.map(p=>p.promptSource))].join('、');
+    const caption=sources+' · '+(hasLines?'试着回译整句，也可以只写目标表达。':'写出目标表达，再展开核对出处。');
+    const msg=create('small',caption);
     bar.append(msg);
     const tool=globalThis.Translator;
-    if(!writing||!tool||!hasLines)return;
+    if(!writing||!tool||!scene.parts.some((p,i)=>p.original&&!isText(scene.members[i].promptZh)))return;
     async function translate(){
       try{
         if(!engine){
@@ -116,12 +118,15 @@ const PracticeTools=(()=>{
         const original=scene.zh;
         $('chinese').textContent=chinese;
         let full=true;
+        const translated='本机翻译 · 可对照原句校正';
+        msg.textContent=translated;
         const toggle=button('看情节提示',()=>{
           full=!full;
           $('chinese').textContent=full?chinese:original;
+          msg.textContent=full?translated:caption;
           toggle.textContent=full?'看情节提示':'看整句翻译';
         },'tiny');
-        bar.replaceChildren(create('small','本机翻译 · 可对照原句校正'),toggle);
+        bar.replaceChildren(msg,toggle);
       }catch{
         loading=null;
         if(token===version)msg.textContent='本机翻译暂不可用，仍可按照中文情境回译。';

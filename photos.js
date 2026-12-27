@@ -62,13 +62,16 @@ const ScenePhotos=(()=>{
     get(card.photoId).then(url=>{
       if(validImage(url)&&img.dataset.photo===card.photoId){
         img.src=url;img.hidden=false;img.alt='我的场景截图';
-        img.classList.remove('artifact');img.classList.add('ownFrame');
+        img.classList.add('ownFrame');
       }
     }).catch(()=>{});
   }
+  // A readable title and passage are the cue for a document. Never substitute
+  // an unrelated chapter still when there is no personal screenshot.
+  const isDocument=ref=>ref.kind==='file'||!!ref.file;
   function art(game,ref={},word=''){
+    if(isDocument(ref))return;
     const rows=sceneArt[game?.id]||[];
-    if(ref.file)return rows.find(r=>r.term===ref.file);
     const terms=[word,ref.term].filter(isText).map(tidy);
     const chapter=game?.chapters?.[ref.chapter];
     if(!chapter)return;
@@ -83,14 +86,13 @@ const ScenePhotos=(()=>{
   function picture(game,ref,word,card,cls='sourceStill',fineOnly=false){
     ref=ref||{};
     const pick=art(game,ref,word);
-    const chapter=game?.chapters?.[ref.chapter];
-    if(!pick&&!card?.photoId&&(fineOnly||!chapter))return null;
+    const chapter=!isDocument(ref)&&game?.chapters?.[ref.chapter];
+    if(!pick&&!validId(card?.photoId)&&(fineOnly||!chapter))return null;
     const img=create('img',undefined,cls);
     img.loading='lazy';img.decoding='async';
     if(pick){
-      img.src='./assets/scenes/'+game.id+'/'+pick.file;
-      img.alt=ref.file?'游戏内档案':'场景实机画面';
-      if(ref.file)img.classList.add('artifact');
+      img.src='./assets/scenes/'+game.id+'/'+pick.file+(game.id==='re7'?'?v=8':'');
+      img.alt='场景实机画面';
     }else if(chapter){
       img.src='./assets/chapters/'+game.id+'/'+ref.chapter+'.jpg';img.alt=chapterTitle(chapter)+' · 章节画面';
     }else img.hidden=true;
@@ -120,7 +122,7 @@ const ScenePhotos=(()=>{
     const choose=button('＋ 添加截图',()=>input.click(),'tiny');
     const remove=button('移除',()=>{
       state.photoData=null;state.photoId=null;
-      update();status.textContent='保存后将恢复默认画面。';
+      update();status.textContent='保存后将移除这张截图。';
     },'tiny');
     const status=create('small','可粘贴截图，仅存本机');
     function update(){

@@ -97,10 +97,10 @@ const Recall=(()=>{
       const detail=cue[2].split('。').slice(1).join('。').trim();
       prompt=detail||cue[0];
     }
+    if(!prompt&&ref?.kind==='file')prompt=(game.id==='re7'&&passages[ref.file]?.[ref.line])||documents[ref.file]?.[1];
+    const promptSource=isText(c.promptZh)?'自定义提示':prompt?'预写情境':'词义提示';
     if(!prompt&&ref?.kind==='file'){
-      const title=titleFor(game,c,ref);
-      prompt=(game.id==='re7'&&passages[ref.file]?.[ref.line])||documents[ref.file]?.[1]||
-        '翻到《'+title+'》'+(ref.line?'的第 '+ref.line+' 段':'')+'，试着说出里面的关键信息。';
+      prompt='翻到《'+titleFor(game,c,ref)+'》'+(ref.line?'的第 '+ref.line+' 段':'')+'，试着说出里面的关键信息。';
     }
     if(!prompt&&ref?.text){
       const speaker=people[ref.who]||'角色';
@@ -109,7 +109,7 @@ const Recall=(()=>{
       prompt=(ref.kind==='clip'?'根据你补充的片段，':'结合画面，')+'试着替'+speaker+action+'。';
     }
     if(!prompt)prompt=ref?'回想这一幕中出现的表达。':'试着用英文说出下面的意思。';
-    return {prompt,meaning:meaning||'暂缺释义',en:ref?.text||ref?.term||c.word,original:!!ref?.text};
+    return {prompt,promptSource,meaning:meaning||'暂缺释义',en:ref?.text||ref?.term||c.word,original:!!ref?.text};
   }
   function refFor(c,game){
     if(c.origin&&isText(c.origin.term)&&['line','file','clip','subtitle','cue'].includes(c.origin.kind)&&
@@ -117,7 +117,7 @@ const Recall=(()=>{
     if(game.id==='re7'){
       const r=readings.find(x=>x.place===c.place);
       const file=r&&sourceIndex.re7.files.find(f=>f.slug===r.file);
-      if(file)return {kind:'file',file:file.slug,who:file.title,chapter:file.ch[0],term:c.word};
+      if(r?.file)return {kind:'file',file:r.file,who:file?.title||r.place,chapter:file?.ch[0],term:c.word};
     }
     const ch=cardChapter(c,game);
     if(ch!=='')return {kind:'cue',chapter:Number(ch),term:c.word};
@@ -192,7 +192,15 @@ const Recall=(()=>{
     const missing=clues.filter(clue=>!context.includes(clue));
     const zh=context+(missing.length?'\n尝试用上「'+missing.join('」「')+'」。':clues.length?'':'\n暂缺释义，可以先看提示，稍后编辑词卡。');
     const en=[...new Set(parts.map(p=>p.en))].join('\n');
-    return {...scene,targets,parts,zh:safeZh(zh,targets),en,title:safeZh(scene.title,targets),
+    const file=selected[0].ref?.file;
+    const name=documentTitles[game.id]?.[file];
+    let source=scene.source;
+    if(name&&selected.every(t=>t.ref?.file===file)){
+      const numbers=[...new Set(selected.map(t=>t.ref.line).filter(Number.isInteger))];
+      if(name!==scene.title)source+=' · '+name;
+      if(numbers.length)source+=' · 第 '+numbers.join('、')+' 段';
+    }
+    return {...scene,source:safeZh(source,targets),targets,parts,zh:safeZh(zh,targets),en,title:safeZh(scene.title,targets),
       refs:selected.map(t=>t.ref),members:selected.map(t=>t.card)};
   }
   function image(game,scene,cls){

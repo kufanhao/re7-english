@@ -40,6 +40,23 @@ test('file names and scene images resolve within their game',()=>{
     }
   }
 });
+test('documents never use archive thumbnails or fallback chapter stills',()=>{
+  const photos=vm.runInContext(read('photos.js')+';ScenePhotos',vm.createContext({
+    window:{},document:{addEventListener(){}},sceneArt,
+    isText:scope.isText,tidy:scope.tidy,create:()=>({})
+  }));
+  for(const g of works){
+    for(const file of sourceIndex[g.id].files){
+      const ref={kind:'file',chapter:file.ch[0],file:file.slug};
+      assert.equal(photos.art(g,ref),undefined);
+      assert.equal(photos.picture(g,ref),null);
+    }
+  }
+  const g=works.find(game=>game.id==='re7');
+  assert.equal(photos.picture(g,{kind:'file',chapter:1},'feast'),null);
+  assert.equal(photos.picture(g,{file:'unknown',chapter:1},'feast'),null);
+  assert.match(photos.picture(g,{kind:'line',chapter:1},'feast').src,/1-feast\.jpg/);
+});
 test('nearby lines form one exercise while distant lines and other chapters stay separate',()=>{
   const g={...works[0],scenes:[]};
   const cards=['dark','light','river','rain'].map((word,i)=>({

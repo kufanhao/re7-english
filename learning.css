@@ -17,11 +17,11 @@
 #review .reviewStart{background:#ffd598;color:#193227;font-size:14px;border-radius:7px;font-weight:650;padding:8px 14px;display:inline-block;text-decoration:none}
 #scenePicture:empty{display:none}
 .exercise .story{display:flow-root;padding:24px 28px}
-#scenePicture{float:right;width:38%;margin:0 0 12px 20px;cursor:zoom-in;background:#111d19;border:0;border-radius:8px;overflow:hidden;padding:0}
+#scenePicture{float:right;width:45%;margin:0 0 12px 20px;cursor:zoom-in;background:#111d19;border:0;border-radius:8px;overflow:hidden;padding:0}
 #scenePicture img{object-fit:contain;border-radius:0}
 #largeFrame{max-width:96vw;width:fit-content;padding:0;overflow:hidden;border:0;cursor:zoom-out;background:#0c0e11}
 #largeFrame::backdrop{background:#051512de}
-#largeFrame img{display:block;width:min(92vw,1200px);max-height:88dvh;object-fit:contain}
+#largeFrame img{display:block;width:auto;max-width:min(92vw,1440px);max-height:88dvh;object-fit:contain}
 #largeFrame button{position:absolute;top:10px;right:10px;font-size:22px;line-height:1;padding:5px 10px}
 #hearLine{background:none;border:none;color:var(--accent);padding:8px 4px;font-size:14px}
 #hearLine.playing{text-decoration:underline}
@@ -31,7 +31,8 @@
 #translationMode button{padding:4px 8px}
 #sourceNotes{gap:7px 16px;font-size:14px;margin:10px 0}
 #sceneList{max-height:65vh;overflow-y:auto}
-.artifact,#home .artifact,#scenePicture .artifact{object-fit:contain;background:#0c0e11}
+#queueRows .queueNo{width:fit-content;justify-self:center}
+#queueRows .queueLine:has(.queueNo){padding-block:18px}
 #entry .photoPicker,#personalize{margin:6px 0 12px}
 #personalize summary{color:var(--accent);font-size:14px}
 #personalize label{margin-top:8px}
@@ -99,6 +100,8 @@
   #shelf .localData button,#shelf .shelfActions button,#shelf .cta{font-size:13px;padding:8px 10px}
   #queueRows .queueLine{grid-template-columns:73px minmax(0,1fr) auto;gap:4px 10px;padding:10px}
   #queueRows .queueLine :is(.queueFrame,.queueNo){width:73px;grid-row:1/3;grid-column:1}
+  #queueRows .queueLine:has(.queueNo){grid-template-columns:26px minmax(0,1fr) auto;padding-block:12px}
+  #queueRows .queueLine .queueNo{width:auto}
   #queueRows .queueLine strong{grid-column:2;grid-row:1}
   #queueRows .queueLine small{grid-row:2;grid-column:2/4;font-size:12px}
   #queueRows .queueLine .qty{grid-row:1;grid-column:3;font-size:12px}
