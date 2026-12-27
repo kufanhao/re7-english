@@ -170,12 +170,13 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing{backgrou
 #speechHint{position:fixed;z-index:9;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:92vw;background:var(--paper);color:var(--accent);border:1px solid var(--edge);border-radius:10px;box-shadow:0 5px 26px #0003;padding:12px 16px;font-size:14px}
 @media(max-width:700px){#saved .wordgrid .wordtext{font-size:17px;white-space:normal;overflow-wrap:anywhere}.spoken{gap:4px}}
 </style>
-<link rel="stylesheet" href="./anchor.css?v=9">
-<link rel="stylesheet" href="./learning.css?v=11">
+<link rel="stylesheet" href="./anchor.css?v=13">
+<link rel="stylesheet" href="./learning.css?v=13">
 <link rel="stylesheet" href="./vault.css?v=7">
 <link rel="stylesheet" href="./directory.css?v=9">
 <link rel="stylesheet" href="./journey.css?v=1">
-<link rel="stylesheet" href="./contexts.css?v=1">
+<link rel="stylesheet" href="./contexts.css?v=2">
+<link rel="stylesheet" href="./viewer.css?v=1">
 <header><div class="wrap">
 <div class="topline row between">
 <a class="brand" href="#games" aria-label="锚点英语 · 游戏库"><svg width="30" height="32" viewBox="0 0 32 34" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="6" r="3.5"/><path d="M16 10v20m-5-17h10M3 15v10l13 6 13-6V15l-9 5M3 15l9 5"/></g></svg>Anchor English</a>
@@ -252,7 +253,7 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing{backgrou
     </aside>
     <section class="exercise">
       <article class="story">
-        <button type="button" id="scenePicture" aria-label="放大场景画面" title="放大场景画面"></button>
+        <button type="button" class="zoomThumb" id="scenePicture" aria-haspopup="dialog" aria-label="放大场景画面" title="放大场景画面"></button>
         <div id="origin"></div><h1 id="storyTitle"></h1><p id="chinese"></p>
         <section id="targetLines" aria-label="原句译文" hidden></section>
         <div id="translationMode" class="row"></div>
@@ -283,7 +284,15 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing{backgrou
     </section>
   </div>
 </main>
-<dialog id="largeFrame" aria-label="场景画面"><button type="button" aria-label="关闭大图">×</button><img alt=""></dialog>
+<dialog id="largeFrame" aria-label="查看大图">
+  <div id="frameStage"><img draggable="false" alt=""></div>
+  <button type="button" id="frameClose" aria-label="关闭大图" title="关闭大图 (Esc)" autofocus>×</button>
+  <div class="frameControls" role="group" aria-label="图片缩放">
+    <button type="button" id="frameMinus" aria-label="缩小" title="缩小 (−)">−</button>
+    <button type="button" id="frameFit" aria-label="恢复适屏大小" title="恢复适屏大小 (0)">100%</button>
+    <button type="button" id="framePlus" aria-label="放大" title="放大 (+)">+</button>
+  </div>
+</dialog>
 <dialog id="composer" aria-labelledby="dialogTitle">
   <form id="addForm">
     <div class="row between"><h2 id="dialogTitle">添加游戏</h2><button type="button" id="closeAdd" aria-label="关闭">×</button></div>
@@ -304,7 +313,7 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing{backgrou
 <main class="wrap" id="home" hidden>
   <section id="seriesPanel" aria-label="作品与英文对白">
     <div class="workBanner">
-      <img id="workCover" alt="" width="300" height="450">
+      <button type="button" class="zoomThumb" aria-haspopup="dialog" aria-label="放大游戏封面" title="放大游戏封面"><img id="workCover" alt="" width="300" height="450"></button>
       <div class="workName"><h1 id="workTitle"></h1><p id="workEnglish" lang="en"></p></div>
       <label>切换作品<select id="chooseWork"></select></label>
     </div>
@@ -774,7 +783,7 @@ function record(c,now){
     const canMatch=!context&&works.some(g=>g.id===cardGameId(c));
     if(!context&&c.photoId){
       const frame=ScenePhotos.picture(null,{},c.word,c,'sourceStill');
-      if(frame)notes.append(frame);
+      if(frame)notes.append(zoomButton(frame));
     }
     const sceneLink=findPractice(c);
     if(sceneLink)actions.append(localLink(sceneLink,'回译这段 →','wordPractice'));
@@ -850,7 +859,8 @@ $('file').onchange=async e=>{
 <script src="./dialogues.js?v=7"></script>
 <script src="./catalog.js?v=7"></script>
 <script src="./journey.js?v=1"></script>
-<script src="./anchor.js?v=12"></script>
+<script src="./viewer.js?v=1"></script>
+<script src="./anchor.js?v=13"></script>
 <script src="./source-reader.js?v=10"></script>
 <script src="./line-index.js?v=7"></script>
 <script src="./concordance.js?v=12"></script>
@@ -858,14 +868,14 @@ $('file').onchange=async e=>{
 <script src="./lexicon.js?v=7"></script>
 <script src="./scene-art.js?v=8"></script>
 <script src="./document-titles.js?v=7"></script>
-<script src="./photos.js?v=8"></script>
+<script src="./photos.js?v=13"></script>
 <script src="./scene-prompts.js?v=1"></script>
 <script src="./line-translations.js?v=2"></script>
 <script src="./idioms.js?v=1"></script>
 <script src="./recall.js?v=12"></script>
-<script src="./study-tools.js?v=12"></script>
-<script src="./contexts.js?v=1"></script>
-<script src="./entry.js?v=12"></script>
+<script src="./study-tools.js?v=13"></script>
+<script src="./contexts.js?v=2"></script>
+<script src="./entry.js?v=13"></script>
 <script src="./batch.js?v=12"></script>
 <script src="./vault.js?v=12"></script>
 <script src="./library.js?v=12"></script>

@@ -3,15 +3,6 @@
 const PracticeTools=(()=>{
   const options={sourceLanguage:'en',targetLanguage:'zh'};
   let engine,loading,version=0;
-  const viewer=$('largeFrame');
-  $('scenePicture').onclick=()=>{
-    const img=$('scenePicture').querySelector('img');
-    if(!img?.src)return;
-    const full=viewer.querySelector('img');full.src=img.src;full.alt=img.alt;
-    viewer.showModal();
-  };
-  viewer.onclick=()=>viewer.close();
-  viewer.onclose=()=>viewer.querySelector('img').removeAttribute('src');
   $('hearLine').onclick=()=>pronounce(currentScene.en,$('hearLine'));
   const matchKey=word=>ContextPractice.key(word);
   function connections(c,host){
@@ -36,7 +27,7 @@ const PracticeTools=(()=>{
         const row=create('div',undefined,'relatedFrame');
         const ref=Recall.refFor(x,game);
         const img=ScenePhotos.picture(game,ref,x.word,x);
-        if(img)row.append(img);
+        if(img)row.append(zoomButton(img));
         const body=create('div');
         const title=create('strong',game.title+' · '+serialLabel(x));
         body.append(title,create('small',x.word+'　'+(x.sceneName||x.place)),create('p',ref?.text||x.note));

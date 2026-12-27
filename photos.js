@@ -143,10 +143,12 @@ const ScenePhotos=(()=>{
       finally{state.photoBusy=choose.disabled=remove.disabled=false;input.value=''}
     }
     input.onchange=()=>load(input.files[0]);
-    controls.append(choose,remove,status);host.replaceChildren(controls,image,input);
+    image.alt='我的场景截图';
+    controls.append(choose,remove,status);host.replaceChildren(controls,zoomButton(image),input);
     pickers.set(host,load);update();
   }
   document.addEventListener('paste',e=>{
+    if(document.getElementById('largeFrame')?.open)return;
     const image=Array.from(e.clipboardData?.files||[]).find(f=>f.type.startsWith('image/'));
     if(!image)return;
     const dialog=document.querySelector('dialog[open]');

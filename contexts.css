@@ -22,7 +22,8 @@
 #contextPractice .contextMeta{font-size:13px;color:var(--glint);margin-bottom:10px}
 .contextMeta span:first-child{flex:1}
 .contextStory{display:flow-root}
-.contextPicture{float:right;width:34%;object-fit:contain;border-radius:8px;margin:2px 0 6px 16px}
+.contextStory .zoomThumb{float:right;width:34%;margin:2px 0 6px 16px}
+.contextPicture{width:100%;height:auto;border-radius:8px}
 .contextTask{background:var(--tag);border-radius:9px;padding:13px 16px;margin:16px 0}
 #contextPractice .translatedLine{font-size:18px;line-height:1.8}
 .contextTask strong{font-weight:750;color:var(--focus);background:color-mix(in srgb,var(--focus) 10%,transparent);padding:1px 2px;border-radius:3px}
@@ -45,5 +46,5 @@
   .contextMain{padding:16px 16px 12px}
   #contextPractice .contextNotice{padding-inline:16px}
   #contextPractice .contextMain h3{font-size:18px}
-  .contextPicture{width:40%;margin-left:10px}
+  .contextStory .zoomThumb{width:40%;margin-left:10px}
 }

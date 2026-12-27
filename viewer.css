@@ -1,0 +1,47 @@
+/* Keep the magnifier on the thumbnail, outside the reading controls. */
+:where(main,dialog) button.zoomThumb{
+  position:relative;display:block;cursor:zoom-in;padding:0;border:0;
+  background:transparent;line-height:0;min-width:0;touch-action:manipulation;
+}
+button.zoomThumb:has(>img[hidden]),button.zoomThumb:empty{display:none}
+.zoomThumb>img{display:block}
+.zoomThumb::after{
+  content:"";position:absolute;right:4px;bottom:4px;pointer-events:none;
+  width:22px;height:22px;border-radius:50%;box-shadow:0 1px 4px #0004;
+  background:#081711b8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6M7 10h6M10 7v6'/%3E%3C/svg%3E") center/15px no-repeat;
+}
+.zoomThumb:is(:hover,:focus-visible)::after{background-color:#124c39}
+#largeFrame{
+  position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;
+  border:0;border-radius:0;margin:0;padding:0;overflow:hidden;background:transparent;
+  color:#fff;user-select:none;overscroll-behavior:contain;
+}
+#largeFrame::backdrop{background:rgb(4 12 10 / .94)}
+#frameStage{
+  position:absolute;inset:max(54px,env(safe-area-inset-top)) 12px max(70px,env(safe-area-inset-bottom));
+  display:flex;align-items:center;justify-content:center;touch-action:none;cursor:zoom-out;
+}
+#frameStage img{
+  flex:none;display:block;max-width:none;max-height:none;cursor:zoom-in;
+  object-fit:contain;-webkit-user-drag:none;touch-action:none;
+}
+#frameStage.enlarged img{cursor:grab}
+#frameStage.enlarged img:active{cursor:grabbing}
+#largeFrame .frameControls,#largeFrame #frameClose{
+  position:absolute;display:flex;align-items:center;justify-content:center;
+  background:#15221ff5;border:1px solid #ffffff40;border-radius:28px;box-shadow:0 3px 16px #0003;
+}
+#largeFrame .frameControls{bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:2px}
+#largeFrame button{
+  border:0;background:transparent;color:#fff;cursor:pointer;border-radius:50%;padding:0;
+  width:44px;height:44px;line-height:1;font-size:24px;font-weight:400;touch-action:manipulation;
+}
+#largeFrame #frameClose{right:max(14px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));font-size:27px}
+#largeFrame #frameFit{width:70px;font-size:15px;font-variant-numeric:tabular-nums;border-radius:24px}
+#largeFrame button:disabled{cursor:default;opacity:.4}
+#largeFrame button:not(:disabled):hover,#largeFrame #frameClose:hover{background:#355d50}
+@media(max-height:460px) and (orientation:landscape){
+  #frameStage{inset:8px 66px}
+  #largeFrame .frameControls{left:auto;right:max(10px,env(safe-area-inset-right));transform:none;flex-direction:column}
+  #largeFrame #frameFit{width:44px;font-size:13px}
+}

@@ -249,7 +249,7 @@ const ContextPractice=(()=>{
         const story=create('div',undefined,'contextStory');
         story.append(meta);
         const image=ScenePhotos.picture(game,ref,c.word,c,'contextPicture',true);
-        if(image)story.append(image);
+        if(image)story.append(zoomButton(image));
         story.append(create('h3',safe(info.title)),create('p',safe(info.prompt)));
         const task=create('div',undefined,'contextTask');
         if(info.part.sentence)task.append(PracticeTools.lineText(info.part.sentence,[target]));

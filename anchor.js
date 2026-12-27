@@ -132,18 +132,20 @@ function suggested(game){
 function renderTile(entry,members){
   const first=members[0],isSeries=!!first.series;
   const tile=localLink(isSeries?archiveURL(first):sceneURL(first),'','tile '+(entry.art?'featured':'personal'));
+  const slot=create('div',undefined,'tileSlot');
+  slot.append(tile);
   if(entry.art){
     tile.style.setProperty('--hero','url("./assets/'+entry.art+'-hero.jpg")');
     const cover=create('img',undefined,'cover');
-    cover.src='./assets/'+entry.art+'-cover.jpg';cover.alt='';cover.width=300;cover.height=450;
-    tile.append(cover);
+    cover.src='./assets/'+entry.art+'-cover.jpg';cover.alt=entry.title+'封面';cover.width=300;cover.height=450;
+    slot.append(zoomButton(cover));
   }
   const indexed=members.reduce((n,g)=>n+(scenePrompts[g.id]?.chapters||[]).reduce((c,rows)=>c+rows.length,0),0);
   const info=isSeries?members.length+' 部作品　·　'+indexed+' 段情节':first.scenes.length+' 段情节';
   tile.append(create('span',entry.subtitle||'个人游戏','subtitle'),create('strong',entry.title),create('span',info,'tileInfo'));
   const foot=create('div',undefined,'tileFoot');
   foot.append(create('span',isSeries?'查对白':'练习情节'),create('span','→','tileBtn'));
-  tile.append(foot);$('gameTiles').append(tile);
+  tile.append(foot);$('gameTiles').append(slot);
 }
 function reviewRows(id=''){
   return games().filter(g=>!id||g.id===id).flatMap(g=>g.scenes.map(s=>({g,s,st:available(g,s)})));
@@ -197,11 +199,14 @@ function renderQueue(){
   const rows=showAllScenes?all:ready;
   $('queueRows').replaceChildren();
   for(const [i,{g,s,st}] of rows.slice(0,moreOpen?rows.length:10).entries()){
-    const a=localLink(sceneURL(g,s),'','queueLine');
+    const row=create('div',undefined,'queueLine');
+    const name=create('strong');
+    name.append(localLink(sceneURL(g,s),s.title));
+    const image=Recall.image(g,s,'queueFrame');
     const status=st.pending?'继续练习':st.due?Recall.dueCount(s)+' 个表达':st.label;
-    a.append(Recall.image(g,s,'queueFrame')||create('span',pad(i+1),'queueNo'),create('strong',s.title),
+    row.append(image?zoomButton(image):create('span',pad(i+1),'queueNo'),name,
       create('small',g.title+'　/　'+s.source),create('span',status,'qty'),create('span','→','arrow'));
-    $('queueRows').append(a);
+    $('queueRows').append(row);
   }
   if(!rows.length){
     const empty=create('div',undefined,'emptyQueue');
@@ -275,7 +280,10 @@ function renderSeries(game,index,page){
   $('workTitle').textContent=game.title;
   $('workEnglish').textContent=game.subtitle||'本机学习记录';
   $('workCover').hidden=!game.art;
-  if(game.art)$('workCover').src='./assets/'+game.art+'-cover.jpg';
+  if(game.art){
+    $('workCover').src='./assets/'+game.art+'-cover.jpg';
+    $('workCover').alt=game.title+'封面';
+  }
   $('seriesPanel').style.setProperty('--hero',game.art?'url("./assets/'+game.art+'-hero.jpg")':'none');
   $('chapter').replaceChildren(new Option('全部章节',''),...(game.chapters||[]).map((ch,i)=>new Option(chapterTitle(ch),String(i))));
   if(game.chapters?.[index])$('chapter').value=String(index);
@@ -331,8 +339,9 @@ function renderScenes(){
     const badge=numbered?pad(numbered[1]):ch.label.startsWith('序章')?'序':
       ch.label==='尾声'?'终':ch.label.startsWith('DLC')?'DLC':
       ch.personal&&i>=7?'D'+(i-6):pad(i+1);
-    const shot=create('span',undefined,'chapterArt');
-    shot.append(still(currentGame,i),create('span',badge,'num'));
+    const shot=zoomButton(still(currentGame,i));
+    shot.classList.add('chapterArt');
+    shot.append(create('span',badge,'num'));
     head.append(shot,title,create('small',rows.length+' 处','rowCount'));
     details.append(head);
     for(const [scene,key,note,ipa] of rows){
@@ -340,7 +349,7 @@ function renderScenes(){
       p.append(create('span',key,'key'),speaker(key),ipaTag(ipaFor(key,ipa)),create('br'),document.createTextNode(note));
       desc.append(create('strong',scene,'sceneTitle'),p);
       const image=ScenePhotos.picture(currentGame,{chapter:i},key,null,'cueFrame',true);
-      if(image)row.append(image);
+      if(image)row.append(zoomButton(image,'放大场景画面 · '+scene));
       const add=button('记词',()=>openEditor(null,currentGame,String(i),key,{note,ipa:ipaFor(key,ipa),scene}),'tiny');
       add.setAttribute('aria-label','记词 '+key);
       row.append(desc,add);

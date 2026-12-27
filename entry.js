@@ -181,7 +181,7 @@ function renderSource(host,game,ref,card){
   const box=create('div',undefined,'original');
   const head=create('div',undefined,'sourceHead');
   const img=ScenePhotos.picture(game,ref,card?.word||ref.term,card);
-  if(img)head.append(img);
+  if(img)head.append(zoomButton(img));
   const caption=create('div');
   caption.append(create('strong',ch?chapterTitle(ch):'本机补充'));
   const kind={line:ref.sourceId==='alternate'?'对白 · 备用稿':'对白',file:'档案',clip:'补充原文',cue:ch?.source||'场景线索',subtitle:ref.corrected?'字幕 · 自选章节':'字幕 · 按场景推定'}[ref.kind];

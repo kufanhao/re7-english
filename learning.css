@@ -1,18 +1,13 @@
 /* Study from a visual cue first. The English is revealed on demand. */
 #queueRows .queueLine{grid-template-columns:92px minmax(0,1.1fr) minmax(0,1.5fr) 104px 20px;padding:12px 18px}
 .queueFrame,.cueFrame,.pickPreview,.storyFrame{display:block;object-fit:cover;aspect-ratio:16/9;width:100%;border-radius:6px;background:#10221d}
-.queueFrame{width:92px}
-.cueFrame{width:104px;flex:none}
+.scene .zoomThumb{width:104px;flex:none}
 #home .scene>div{flex:1}
 #home .scene .tiny{margin-left:auto}
 #scenePicture:empty{display:none}
 .exercise .story{display:flow-root;padding:24px 28px}
 #scenePicture{float:right;width:45%;margin:0 0 12px 20px;cursor:zoom-in;background:#111d19;border:0;border-radius:8px;overflow:hidden;padding:0}
 #scenePicture img{object-fit:contain;border-radius:0}
-#largeFrame{max-width:96vw;width:fit-content;padding:0;overflow:hidden;border:0;cursor:zoom-out;background:#0c0e11}
-#largeFrame::backdrop{background:#051512de}
-#largeFrame img{display:block;width:auto;max-width:min(92vw,1440px);max-height:88dvh;object-fit:contain}
-#largeFrame button{position:absolute;top:10px;right:10px;font-size:22px;line-height:1;padding:5px 10px}
 #hearLine{background:none;border:none;color:var(--accent);padding:8px 4px;font-size:14px}
 #hearLine.playing{text-decoration:underline}
 #tryTools{gap:9px}
@@ -35,7 +30,8 @@
 #personalize label{margin-top:8px}
 .photoPicker .row{gap:8px}
 .photoPicker small{font-size:12px}
-.pickPreview{max-width:340px;max-height:172px;object-fit:contain;margin:9px 0}
+.zoomThumb:has(>.pickPreview){width:100%;max-width:340px;margin:9px 0}
+.pickPreview{max-height:172px;object-fit:contain}
 #savedTip{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:13px;z-index:20;width:max-content;max-width:94vw;border:1px solid #698375;background:#193c30;box-shadow:0 8px 30px #0003;color:#fff8e8;border-radius:14px;padding:12px 16px;font-size:14px;overflow-wrap:anywhere}
 #savedTip button,#savedTip a{color:#ffcf84;white-space:nowrap}
 #savedTip button{border:none;background:none;padding:3px;font-size:18px}
@@ -63,7 +59,7 @@
 #batchRows .original{padding:11px 14px;background:var(--faint);border-radius:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 12px}
 #batchRows .original blockquote{grid-column:1/-1;grid-row:2;margin:3px 0}
 #batchRows .original a{margin-top:0}
-#batchRows .sourceStill{width:85px}
+#batchRows .sourceHead .zoomThumb{width:85px}
 .batchBottom{border-top:1px solid var(--edge);gap:8px}
 .batchBottom>.row{margin-left:auto}
 #batchRows .batchMore{margin-top:10px;color:var(--ink)}
@@ -73,7 +69,7 @@
 .connections .row:first-child{margin:0}
 .connections small{display:block}
 .relatedFrame{display:flex;align-items:start;gap:13px;background:var(--panel);border-radius:9px;padding:14px;margin:12px 0}
-.relatedFrame img{margin-top:3px}
+.relatedFrame .zoomThumb{margin-top:3px}
 .relatedFrame p{margin:5px 0}
 .relatedFrame strong,.alsoFound strong{font-size:15px}
 .alsoFound>div{border-top:1px solid var(--edge);padding-top:11px;gap:8px}
@@ -84,7 +80,7 @@
   #scenePicture{float:none;width:100%;margin:0 0 15px}
   #queueRows .arrow{display:none}
   #queueRows .queueLine{grid-template-columns:73px minmax(0,1fr) auto;gap:4px 10px;padding:10px}
-  #queueRows .queueLine :is(.queueFrame,.queueNo){width:73px;grid-row:1/3;grid-column:1}
+  #queueRows .queueLine :is(.zoomThumb,.queueNo){width:73px;grid-row:1/3;grid-column:1}
   #queueRows .queueLine:has(.queueNo){grid-template-columns:26px minmax(0,1fr) auto;padding-block:12px}
   #queueRows .queueLine .queueNo{width:auto}
   #queueRows .queueLine strong{grid-column:2;grid-row:1}
@@ -92,7 +88,7 @@
   #queueRows .queueLine .qty{grid-row:1;grid-column:3;font-size:12px}
   #home .scene{flex-wrap:wrap;gap:9px}
   #home .scene>div{flex:1 1 170px}
-  .cueFrame{width:75px}
+  .scene .zoomThumb{width:75px}
   .batchTop,.batchBottom,#batchBody{padding:12px 14px}
   #batch .batchFields,#batchPreview .batchFields{grid-template-columns:minmax(0,1fr);gap:1px}
   #batchPreview .batchFields input{margin:5px 0}
@@ -103,10 +99,10 @@
   #batchInfo,#batchMessage{font-size:12px}
   #savedTip{bottom:10px;font-size:13px;gap:10px;padding:10px 13px}
   .relatedFrame{display:block}
-  .relatedFrame img{width:115px;margin:0 0 10px}
+  .relatedFrame .zoomThumb:has(>.sourceStill){width:115px;margin:0 0 10px}
 }
 @media(max-width:410px){
-  #home .scene .cueFrame{width:65px}
+  #home .scene .zoomThumb{width:65px}
   #home .scene>div{flex-basis:145px}
 }
 /* Both ways to save words share the heading, scope and footer placement. */
