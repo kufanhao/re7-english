@@ -22,7 +22,7 @@ test('page controls are unique and shared navigation has no missing targets',()=
   const all=new Set(ids);
   assert.equal(all.size,ids.length);
   for(const [,id] of html.matchAll(/\b(?:for|aria-controls|aria-labelledby)="([^"]+)"/g))assert.ok(all.has(id),id);
-  for(const script of [html,...['anchor','entry','batch','library','study-tools','photos','vault','journey','contexts','viewer'].map(n=>read(n+'.js'))]){
+  for(const script of [html,...['anchor','entry','batch','library','study-tools','photos','vault','journey','contexts','viewer','voices/playback'].map(n=>read(n+'.js'))]){
     for(const [,id] of script.matchAll(/\$\('([^']+)'\)/g))assert.ok(all.has(id),id);
   }
 });

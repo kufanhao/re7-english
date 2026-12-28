@@ -527,7 +527,7 @@ function showReference(){
     text.append(en.slice(pos,hit.index),create('mark',hit[0]));pos=hit.index+hit[0].length;
   }
   text.append(en.slice(pos));
-  const audio=speaker(en);audio.title='听参考译文';audio.setAttribute('aria-label',audio.title);
+  const audio=speaker(PracticeTools.speechParts(currentScene));audio.title='听参考译文';audio.setAttribute('aria-label',audio.title);
   $('refTools').replaceChildren(audio);
   PracticeTools.reference(currentGame,currentScene);
   if(currentScene.auto)return;

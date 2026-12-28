@@ -2,7 +2,7 @@
 <html lang="zh-CN" spellcheck="false">
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="connect-src https://cdn.jsdelivr.net/gh/Davis24/video-game-text-dataset@e576ec7a26d66bacc9eb4fe5dc2e5f138f713c47/series/ https://www.dawnborn.com/wp-json/wp/v2/pages https://cdn.jsdelivr.net/gh/Rokinas14/tlou-part1-translation@0cd980d27597c61a34307a2712bf497659c19257/data/; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self'; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://upload.wikimedia.org/wikipedia/commons/ https://cdn.jsdelivr.net/gh/Davis24/video-game-text-dataset@e576ec7a26d66bacc9eb4fe5dc2e5f138f713c47/series/ https://www.dawnborn.com/wp-json/wp/v2/pages https://cdn.jsdelivr.net/gh/Rokinas14/tlou-part1-translation@0cd980d27597c61a34307a2712bf497659c19257/data/; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self'; img-src 'self' data: blob:">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>锚点英语 · 游戏库</title>
 <link rel="icon" href="./assets/anchor.svg" type="image/svg+xml">
@@ -170,13 +170,14 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing{backgrou
 #speechHint{position:fixed;z-index:9;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:92vw;background:var(--paper);color:var(--accent);border:1px solid var(--edge);border-radius:10px;box-shadow:0 5px 26px #0003;padding:12px 16px;font-size:14px}
 @media(max-width:700px){#saved .wordgrid .wordtext{font-size:17px;white-space:normal;overflow-wrap:anywhere}.spoken{gap:4px}}
 </style>
-<link rel="stylesheet" href="./anchor.css?v=13">
+<link rel="stylesheet" href="./anchor.css?v=14">
 <link rel="stylesheet" href="./learning.css?v=13">
 <link rel="stylesheet" href="./vault.css?v=7">
 <link rel="stylesheet" href="./directory.css?v=9">
 <link rel="stylesheet" href="./journey.css?v=1">
 <link rel="stylesheet" href="./contexts.css?v=2">
 <link rel="stylesheet" href="./viewer.css?v=1">
+<link rel="stylesheet" href="./voices/playback.css?v=1">
 <header><div class="wrap">
 <div class="topline row between">
 <a class="brand" href="#games" aria-label="锚点英语 · 游戏库"><svg width="30" height="32" viewBox="0 0 32 34" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="6" r="3.5"/><path d="M16 10v20m-5-17h10M3 15v10l13 6 13-6V15l-9 5M3 15l9 5"/></g></svg>Anchor English</a>
@@ -203,6 +204,14 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing{backgrou
 <button type="button" data-mode="light"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>浅色</button>
 <button type="button" data-mode="dark"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11 9.4 9.4 0 1 0 11 11Z"/></svg>深色</button>
 </div></section>
+  <section id="voiceSettings">
+    <h3>美式发音</h3>
+    <p>单词和短语优先播放真人录音。整句对白和缺少录音的词用 Kokoro 美式女声朗读。加载失败时尝试系统美音。</p>
+    <div class="row"><button id="prepareVoice" type="button">提前下载</button><small id="voiceStatus" role="status">首次需要时会自动准备，建议使用 Wi-Fi。</small></div>
+    <label><input type="checkbox" id="localVoices">只用站内录音和本机语音</label>
+    <small>部分真人录音按需从维基共享资源读取，对方会收到录音文件名。勾选后不向该站请求音频。</small>
+    <div class="row"><a href="./voices/credits.html" target="_blank" rel="noreferrer">真人录音来源 ↗</a><a href="./voices/licenses/index.html" target="_blank" rel="noreferrer">合成语音许可 ↗</a></div>
+  </section>
   <section><h3>本机资料</h3>
     <p>词卡、截图和进度只保存在这个浏览器。更换设备或清除数据前，请先导出备份。</p>
     <div class="row backupActions"><button id="import">导入资料</button><button id="export">导出备份</button><button data-vault-open>备份历史</button></div>
@@ -264,7 +273,7 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing{backgrou
         <details id="beforeHint" hidden><summary>回看第一次提示前的回答</summary><p id="beforeText" lang="en"></p></details>
         <div class="row between" id="tryTools">
           <button id="hintBtn">提示</button>
-          <button id="hearLine" title="使用本机美式语音朗读">听英文朗读</button>
+          <button id="hearLine" title="听美式发音，再点一次停止">听英文朗读</button>
           <button id="compare" class="start">对照答案 →</button>
         </div>
         <div id="hintBlock" hidden aria-live="polite"></div>
@@ -471,7 +480,7 @@ main button.listen.playing,[data-theme=dark] main button.listen.playing{backgrou
 </section>
 </dialog>
 <div id="savedTip" hidden role="status"></div>
-<div id="speechHint" role="status" hidden></div>
+<div id="speechHint" popover="manual" role="status" hidden></div>
 <script>
 // Optional private files are only read when opening a local copy directly.
 if(location.protocol==='file:'){
@@ -511,68 +520,6 @@ function ipaFor(word,custom=''){
 const val=custom.trim().replace(/^\/+|\/+$/g,'').trim()||pronunciations.get(tidy(word).replace(/-/g,' ').replace(/[.?!]+$/,''));return val?'/'+val+'/':Lexicon.lookup(word).ipa
 }
 function ipaTag(value){const el=create('span',value,'ipa');el.lang='en-US';el.title='美式音标 · IPA';return el}
-const speech=window.speechSynthesis;
-let activeSpeech=null,hintTimer;
-function speechHint(message){
-  clearTimeout(hintTimer);
-  $('speechHint').textContent=message;
-  $('speechHint').hidden=false;
-  hintTimer=setTimeout(()=>{$('speechHint').hidden=true},6000);
-}
-function americanVoice(){
-  const voices=speech.getVoices().filter(v=>v.localService&&/^en[-_]US\b/i.test(v.lang));
-  const natural=v=>/Samantha|Ava\b|Allison|Alex\b|Zira|David|Aria|Jenny|Google US English/i.test(v.name);
-  return voices.find(v=>/Samantha/i.test(v.name))||voices.find(natural)||voices.find(v=>v.default)||voices[0];
-}
-function clearSpeech(){
-  if(!activeSpeech)return;
-  clearTimeout(activeSpeech.timer);
-  activeSpeech.btn.classList.remove('playing');
-  activeSpeech=null;
-}
-function stopSpeech(){
-  if(!activeSpeech)return;
-  clearSpeech();
-  speech.cancel();
-}
-function pronounce(word,btn){
-  if(!speech||!window.SpeechSynthesisUtterance){
-    speechHint('这个浏览器不支持朗读。请用 Safari、Chrome 或 Edge 打开网页。');return;
-  }
-  $('speechHint').hidden=true;
-  const failed=()=>{clearSpeech();speechHint('未能播放美式发音。请检查设备是否已安装英语（美国）语音，再试一次。')};
-  try{
-    stopSpeech();
-    const utterance=new SpeechSynthesisUtterance(word.trim());
-    const voice=americanVoice();
-    if(!voice){speechHint('请在设备上安装英语（美国）语音后重试。朗读只使用本机语音。');return}
-    utterance.voice=voice;
-    utterance.lang='en-US';
-    utterance.rate=0.9;
-    const current={btn,utterance};
-    activeSpeech=current;
-    btn.classList.add('playing');
-    // Late events from a cancelled word must not interrupt the next one.
-    utterance.onend=()=>{if(activeSpeech===current)clearSpeech()};
-    utterance.onerror=()=>{if(activeSpeech===current)failed()};
-    current.timer=setTimeout(()=>{
-      if(activeSpeech===current){stopSpeech();failed()}
-    },Math.max(12000,word.length*450));
-    if(speech.paused)speech.resume();
-    speech.speak(utterance);
-  }catch{failed()}
-}
-function speaker(word){
-  const btn=button('',event=>{event.stopPropagation();pronounce(word,btn)},'listen');
-  btn.title='听美式发音 · '+word;
-  btn.setAttribute('aria-label',btn.title);
-  btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.7a5 5 0 0 1 0 6.6"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
-  return btn;
-}
-// Some browsers fill the list asynchronously. Re-read it on every click.
-try{speech?.getVoices()}catch{}
-window.addEventListener('pagehide',stopSpeech);
-window.addEventListener('hashchange',stopSpeech);
 const storage='re7-english-cards-v1';
 const day=()=>{let d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000};
 const intervals=[1,3,7,14,30];
@@ -860,7 +807,12 @@ $('file').onchange=async e=>{
 <script src="./catalog.js?v=7"></script>
 <script src="./journey.js?v=1"></script>
 <script src="./viewer.js?v=1"></script>
-<script src="./anchor.js?v=13"></script>
+<script src="./voices/recordings.js?v=1"></script>
+<script src="./voices/quick.js?v=1"></script>
+<script src="./voices/pack.js?v=1"></script>
+<script src="./voices/kokoro.js?v=1"></script>
+<script src="./voices/playback.js?v=1"></script>
+<script src="./anchor.js?v=14"></script>
 <script src="./source-reader.js?v=10"></script>
 <script src="./line-index.js?v=7"></script>
 <script src="./concordance.js?v=12"></script>
@@ -872,10 +824,10 @@ $('file').onchange=async e=>{
 <script src="./scene-prompts.js?v=1"></script>
 <script src="./line-translations.js?v=2"></script>
 <script src="./idioms.js?v=1"></script>
-<script src="./recall.js?v=12"></script>
-<script src="./study-tools.js?v=13"></script>
-<script src="./contexts.js?v=2"></script>
-<script src="./entry.js?v=13"></script>
+<script src="./recall.js?v=13"></script>
+<script src="./study-tools.js?v=14"></script>
+<script src="./contexts.js?v=14"></script>
+<script src="./entry.js?v=14"></script>
 <script src="./batch.js?v=12"></script>
 <script src="./vault.js?v=12"></script>
 <script src="./library.js?v=12"></script>

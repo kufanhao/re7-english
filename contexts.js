@@ -296,7 +296,7 @@ const ContextPractice=(()=>{
               for(const hit of text.matchAll(targetPattern(target))){
                 line.append(text.slice(pos,hit.index),create('mark',hit[0]));pos=hit.index+hit[0].length;
               }
-              line.append(text.slice(pos),speaker(text));compare.append(line);
+              line.append(text.slice(pos),speaker(text,'line'));compare.append(line);
             }else{
               const url=ref&&Concordance.href(game,ref);
               compare.append(create('small','暂缺完整原句。'));

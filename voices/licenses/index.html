@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>合成语音来源与许可 · 锚点英语</title>
+  <link rel="icon" href="../../assets/anchor.svg" type="image/svg+xml">
+  <style>
+    :root{color-scheme:light dark;--bg:#f6f4ec;--panel:#fffefa;--ink:#172f26;--link:#135d47;--line:#d3dfd4}
+    @media(prefers-color-scheme:dark){:root{--bg:#101713;--panel:#19231e;--ink:#e1e5d9;--link:#adddc1;--line:#34463c}}
+    body{margin:auto;width:min(92%,760px);background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,"PingFang SC",sans-serif;padding:28px 0 55px;overflow-wrap:anywhere}
+    a{color:var(--link);text-underline-offset:3px}
+    nav,.links{display:flex;flex-wrap:wrap;gap:6px 20px}
+    nav{justify-content:space-between}
+    h1{font-size:26px;margin:20px 0 6px}
+    h2{font-size:19px;margin:0 0 6px}
+    p{margin:6px 0}
+    section{border-radius:14px;border:1px solid var(--line);margin-top:16px;padding:clamp(14px,3vw,22px);background:var(--panel)}
+    .links{font-size:.94em;margin:12px 0 0}
+    details{margin:18px 2px 0;font-size:.94em}
+    summary{cursor:pointer;font-weight:600}
+  </style>
+</head>
+<body>
+  <nav><a href="../../index.html">← 回到锚点英语</a><a href="../credits.html">真人美音录音与署名</a></nav>
+  <main>
+    <h1>合成语音来源与许可</h1>
+    <p>单词优先播放真人美音。缺少录音的单词和整句对白由 Kokoro 合成，使用美式英语女声 Heart。部分推荐词已提前生成音频，其余内容按需在浏览器中朗读。</p>
+    <section>
+      <h2>声音模型 · Kokoro-82M v1.0</h2>
+      <p>模型由 <a href="https://huggingface.co/hexgrad/Kokoro-82M">hexgrad</a> 发布。本站采用 <a href="https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/tree/1939ad2a8e416c0acfeecc08a694d14ef25f2231">ONNX Community 的量化版本</a>，使用 <a href="https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md#american-english">af_heart 音色</a>和该版本的音素编码表。</p>
+      <p class="links"><a href="Apache-2.0.txt">Apache 2.0 许可原文</a></p>
+      <details>
+        <summary>模型训练数据致谢</summary>
+        <p><a href="https://huggingface.co/hexgrad/Kokoro-82M#creative-commons-attribution">模型说明</a>列出了两组需署名的训练语料，包括 <a href="https://github.com/koniwa/koniwa">Koniwa 的 tnc</a>（<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>）和 <a href="https://datashare.ed.ac.uk/handle/10283/2353">SIWIS</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）。</p>
+      </details>
+    </section>
+    <section>
+      <h2>英文发音规则 · misaki-js 0.2.0</h2>
+      <p><a href="https://github.com/CrealikaCom/misaki-js/tree/77b3faf88db8938089e4860adf46f9dad413541c">Crealika 的 misaki-js</a> 负责把英文转换为音素。它使用 hexgrad 的 <a href="https://github.com/hexgrad/misaki/tree/fba1236">misaki</a> 发音规则和词典、<a href="https://github.com/explosion/spaCy">spaCy</a> 分词规则，以及 <a href="https://huggingface.co/PeterReid/graphemes_to_phonemes_en_us">PeterReid 的美式英语模型</a>来推断生词的读音。本站仅打包英文模块与美音数据。</p>
+      <p class="links"><a href="Apache-2.0.txt">Apache 2.0 许可原文</a><a href="misaki-NOTICE.txt">版权与改动声明</a><a href="misaki-ThirdPartyNotices.txt">第三方声明</a><a href="spaCy-MIT.txt">spaCy MIT 许可原文</a></p>
+    </section>
+    <section>
+      <h2>浏览器运行环境 · ONNX Runtime Web 1.22.0</h2>
+      <p><a href="https://github.com/microsoft/onnxruntime/tree/v1.22.0/js/web">Microsoft 的 ONNX Runtime Web</a> 通过 WebAssembly 在设备上运行模型。本站将运行脚本和加载程序合并，改为从站内读取资源。</p>
+      <p class="links"><a href="ONNX-Runtime-MIT.txt">MIT 许可原文</a><a href="ONNX-ThirdPartyNotices.txt">第三方声明</a></p>
+    </section>
+    <details>
+      <summary>本站如何打包与生成音频</summary>
+      <p><a href="https://github.com/kufanhao/re7-english/blob/main/tools/pack-heart.cjs">打包脚本</a>提取 tokenizer.json 的编码表，合并并压缩 JavaScript，将模型、音色和 WebAssembly 文件分块存放。分块和压缩保留了原始权重。</p>
+      <p><a href="https://github.com/kufanhao/re7-english/blob/main/tools/build-quick.py">预生成脚本</a>使用 <a href="https://www.npmjs.com/package/phonemizer/v/1.2.1">phonemizer 1.2.1</a> 转换推荐词的读音，再用 Kokoro 合成音频。这个转换工具仅在制作音频时使用，浏览器无需下载。</p>
+    </details>
+  </main>
+</body>
+</html>

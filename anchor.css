@@ -307,7 +307,8 @@ main .start:enabled:hover,[data-theme=dark] main .start:enabled:hover,#addForm .
 .utility a{font-size:15px}
 .utility>section:last-child{padding-bottom:0}
 #settings .theme-switch{width:100%}
-#settings .theme-switch button{padding-inline:9px;flex:1}
+#settings .theme-switch button{padding-inline:5px;flex:1;gap:4px}
+#settings .theme-switch svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
 #settings .backupActions{margin:14px 0 9px;gap:7px}
 #settings .backupActions button{flex:1;min-height:42px;padding-inline:5px;font-size:14px}
 #settings #fileStatus:not(:empty){color:var(--accent);margin-top:12px}

@@ -138,12 +138,16 @@ const Recall=(()=>{
     text+=value.slice(pos);
     if(ranges.length&&!/[【】]/.test(text))return {text,ranges};
   }
-  function originals(parts){
+  function englishParts(parts){
     // Match the order of the Chinese prompts, even when cards were saved
     // in reverse order or grading still follows a previous draft.
     const rows=parts.slice().sort((a,b)=>a.sentence&&b.sentence?orderLines(a.sentence,b.sentence):
       Number(!!b.sentence)-Number(!!a.sentence));
-    return [...new Set(rows.map(p=>p.en))].join('\n');
+    const lines=new Set(rows.filter(p=>p.original).map(p=>p.en));
+    return [...new Set(rows.map(p=>p.en))].map(text=>({text,kind:lines.has(text)?'line':'word'}));
+  }
+  function originals(parts){
+    return englishParts(parts).map(p=>p.text).join('\n');
   }
   function mergeSentences(parts){
     const groups=new Map();
@@ -376,5 +380,5 @@ const Recall=(()=>{
     if(saved.members?.some(id=>ids.includes(id))){r.text=saved.text;r.original=saved.original}
     return r;
   }
-  return {gloss,contextGloss,matchCue,sceneFor,sentenceFor,markedText,readCorrection,originals,titleFor,partFor,refFor,build,exercise,image,dueCount,roundFor,safeZh};
+  return {gloss,contextGloss,matchCue,sceneFor,sentenceFor,markedText,readCorrection,originals,englishParts,titleFor,partFor,refFor,build,exercise,image,dueCount,roundFor,safeZh};
 })();

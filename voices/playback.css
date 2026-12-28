@@ -1,0 +1,13 @@
+#speechHint{inset:auto auto 20px 50%;margin:0;max-height:40vh;background:var(--panel);color:var(--ink);border-color:var(--edge);font-size:14px;padding:10px 16px}
+#speechHint a{color:var(--focus)}
+#settings #voiceSettings .row{margin-top:10px;gap:10px 16px}
+#voiceSettings .row small{flex:1 1 135px}
+#voiceSettings label{display:flex;align-items:center;font-size:14px;cursor:pointer;margin-top:15px;gap:8px}
+#voiceSettings input{width:16px;height:16px;accent-color:var(--focus);margin:0}
+#voiceSettings label+small{display:block;margin:5px 0;line-height:1.5}
+#voiceSettings .row a{font-size:14px}
+:is(main,dialog) button.listen.playing{background:#ebc182;color:#2e392c}
+#hearLine.voiceLoading{text-decoration:underline dotted}
+.listen.voiceLoading svg{display:none}
+.listen.voiceLoading::before{content:"";display:block;width:13px;height:13px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent}
+@media(prefers-reduced-motion:no-preference){.listen.voiceLoading::before{animation:voiceSpin .8s linear infinite}@keyframes voiceSpin{to{transform:rotate(360deg)}}}

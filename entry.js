@@ -195,7 +195,7 @@ function renderSource(host,game,ref,card){
     const span=Concordance.range(ref.text,Concordance.words(ref.term));
     if(!span)q.textContent=ref.text;
     else q.append(document.createTextNode(ref.text.slice(0,span[0])),create('mark',ref.text.slice(...span)),document.createTextNode(ref.text.slice(span[1])));
-    q.append(speaker(ref.text));box.append(q);
+    q.append(speaker(ref.text,'line'));box.append(q);
   }else if(ref.title)box.append(create('p',ref.title,'sourceCaption'));
   const url=Concordance.href(game,ref);
   if(url)box.append(link(url,ref.kind==='file'?'查看档案原文 ↗':ref.kind==='cue'?'查看场景出处 ↗':'对照原文 ↗'));

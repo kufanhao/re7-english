@@ -1,0 +1,4 @@
+# Compressed site data is encoded as script for file:// support.
+voices/heart-*/*.js binary
+voices/recordings.js linguist-generated=true
+voices/quick.js linguist-generated=true

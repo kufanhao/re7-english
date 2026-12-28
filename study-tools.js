@@ -3,7 +3,8 @@
 const PracticeTools=(()=>{
   const options={sourceLanguage:'en',targetLanguage:'zh'};
   let engine,loading,version=0;
-  $('hearLine').onclick=()=>pronounce(currentScene.en,$('hearLine'));
+  const speechParts=scene=>scene.auto?Recall.englishParts(scene.parts):[{text:scene.en,kind:'line'}];
+  $('hearLine').onclick=()=>pronounce(speechParts(currentScene),$('hearLine'));
   const matchKey=word=>ContextPractice.key(word);
   function connections(c,host){
     const own=ContextPractice.related(c);
@@ -165,5 +166,5 @@ const PracticeTools=(()=>{
       $('sourceNotes').append(link('https://www.youtube.com/watch?v='+game.video+'&t='+game.chapters[scene.chapter].seconds+'s','听本章实机对白 ↗'));
     }
   }
-  return {guide,reference,connections,matchKey,lineText};
+  return {guide,reference,connections,matchKey,lineText,speechParts};
 })();
